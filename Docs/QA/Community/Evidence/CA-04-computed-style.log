@@ -1,0 +1,5 @@
+# CA-04 computed style (Playwright, Chromium 1280x800, /account/delete, form filled so the button is enabled)
+button "চিরতরে মুছে ফেলুন" (Delete permanently)
+className contains both: "... bg-primary text-primary-foreground hover:bg-primary/90 ... bg-destructive hover:bg-destructive/90"
+getComputedStyle(button).backgroundColor = rgb(63, 122, 43)      # the brand green (primary)
+a test element with class "bg-destructive" resolves to oklch(0.577 0.245 27.325)   # the red that was intended

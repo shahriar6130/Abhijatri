@@ -1,0 +1,6 @@
+# CA-06 API evidence: a Community post retried with the same client_id in another community (local API, 21 Dec 2026)
+POST /api/v1/communities/solo-travel/posts  (client_id already used by the same author in another community)
+-> 409 {"error":{"code":"DUPLICATE_CLIENT_ID","message":"এই খরচটি আগে অন্য তথ্য দিয়ে পাঠানো হয়েছিল।", ...}}
+   ("This expense was sent before with different details." - the Community has no expenses)
+Source: backend/app/errors.py:107  "DUPLICATE_CLIENT_ID": (409, "এই খরচটি আগে অন্য তথ্য দিয়ে পাঠানো হয়েছিল।", "This entry was already sent with different details.")
+Automated reproduction: backend/tests/test_community_audit_findings.py::test_duplicate_client_id_message_is_not_about_expenses (XFAIL strict)

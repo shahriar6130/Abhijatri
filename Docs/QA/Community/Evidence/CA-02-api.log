@@ -1,0 +1,8 @@
+# CA-02 API evidence (direct HTTP to the local API, 21 Dec 2026 ~04:57 UTC)
+# Farhan (owner) asks a question in a private community; Tanvir replies; Farhan blocks Tanvir.
+POST /api/v1/communities/p-927g5zte63/posts            -> 201 id f9c81ecf-48aa-4f62-b3c4-1bd7336d9dd0 (PUBLISHED)
+POST /api/v1/community-posts/f9c81ecf-.../replies      -> 201 (Tanvir)
+POST /api/v1/community-blocks {"user_id": <Tanvir>}    -> 200 {"blocked": true}
+GET  /api/v1/communities/p-927g5zte63/posts  (as Farhan) -> item f9c81ecf... "reply_count": 1
+GET  /api/v1/community-posts/f9c81ecf-.../replies (as Farhan) -> 200 {"items": [], "next_cursor": null}
+# Automated reproduction: backend/tests/test_community_audit_findings.py::test_reply_count_matches_the_replies_a_blocked_viewer_can_see (XFAIL strict)

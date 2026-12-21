@@ -1,0 +1,9 @@
+# CA-01 network trace (Playwright, Chromium 1366x900, member "Tanvir", local stack, 21 Dec 2026 ~04:57 UTC)
+# Storage upload URL answered 503 by a Playwright route, standing in for a failed Supabase Storage upload.
+# Mutating Community requests only, as recorded by page.on('response'):
+POST /api/v1/communities/solo-travel/posts -> 201 {"id":"f9bcf07a-8110-481c-8d40-2aabe9731077", ... "status":"PENDING" ...}
+POST /api/v1/community-posts/f9bcf07a-8110-481c-8d40-2aabe9731077/media-intents -> 201 {"media_id":"2e2e0e32-529f-40d6-8aa3-469c8db0be71","kind":"image","upload_url":"http://storage.test/upload/review-media/quarantine/community/f9bcf07a-..."}
+PUT  http://storage.test/upload/... -> 503 (composer throws "upload failed (503)", shows the generic error)
+# user removes the photo and presses Post again:
+POST /api/v1/communities/solo-travel/posts -> 409 {"error":{"code":"DUPLICATE_CLIENT_ID","message":"এই খরচটি আগে অন্য তথ্য দিয়ে পাঠানো হয়েছিল।",...}}
+# My posts afterwards lists "Boat ghat at Kaptai lake" as PENDING (waiting for review) with no photo.
