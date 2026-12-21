@@ -20,8 +20,8 @@ are refused, unverified members cannot join, post or block). All automated check
 | Priority | P0 0, P1 0, **P2 1**, P3 5 |
 | Production readiness | **Ready, with one P2 fix recommended first** (CA-01, photo upload failure). No finding blocks release. |
 
-Production itself was not tested: its address is not reachable from the audit environment and no test credentials exist
-there (section 4.4).
+Production was checked read-only and signed out: the Community API is switched on there (section 4.4). No signed-in
+production journeys were run, because no test accounts exist there and they would create real content.
 
 ## 2. Commit Review
 
@@ -63,8 +63,8 @@ A merge commit with exactly the tree of `e1879e0` on top of `5e87b64`; no confli
 
 **Quality.** The bundle is reproducible: building `staff/` from this tree with `VITE_API_BASE_URL= npm run build -- --base=./`
 produced the same file names (`index-BHAfzgCZ.js`, `index-BvsRC_Nx.css`), so the committed bundle matches the reviewed source.
-The commit message again does not describe the change (no endpoints are tested in it). The production-flag claim could not be
-verified from here (section 4.4).
+The commit message again does not describe the change (no endpoints are tested in it). A signed-out check of the production API confirms the flag is on
+(section 4.4).
 
 ### 2.4 `12aa418` merge of PR #130
 
@@ -185,7 +185,7 @@ No console errors from the Community screens other than the expected `4xx` answe
 
 | What | Why |
 | --- | --- |
-| Production site and API | The API host is not on this environment's network allow-list, and there are no production test accounts. Testing there would also create real content. The claim in `42ade03` that `community` is in production `FEATURE_FLAGS` is unverified. |
+| Production, signed in | No production test accounts, and testing there would create real content. **Signed-out check done (21 Dec 2026, about 05:20 UTC):** `GET https://abhijatri-backend.up.railway.app/api/v1/health` -> 200; `GET /api/v1/communities` -> **401 `AUTH_REQUIRED`**. The local app answers 404 with the flag off and 401 with it on, so `community` **is** in production `FEATURE_FLAGS`, as `42ade03` says. |
 | Real Supabase Auth and Storage | Only the repository's stand-ins were used. A successful photo upload in the browser could not be tested, because the stand-in upload URL is not a real server; photo approval is covered by the backend tests. |
 | Email notifications | Not tested. In-app notifications appeared (bell count 2 for the member whose request and post were approved, see `CA-01-2`). |
 | Firefox, Safari, real phones, screen readers | Only Chromium was available. Keyboard and screen-reader passes are still open (also noted in Frontend-Implemented.md). |
@@ -238,8 +238,8 @@ mobile connection is common.
 
 **Lower priority (P3):** CA-02 to CA-06.
 
-**Before relying on production:** confirm that migrations `0028` and `0029` ran on Supabase and that `FEATURE_FLAGS`
-contains `community` (claimed in `42ade03`, not verified here), and run one photo post against real Storage.
+**Before relying on production:** the Community API is live there (flag confirmed on, section 4.4). Confirm that migrations
+`0028` and `0029` ran on Supabase and run one photo post against real Storage.
 
 ## 8. Recommendations (in order)
 
