@@ -31,3 +31,16 @@ Not tested: photo upload (local run has no storage bucket, so uploads return 503
 | CUX-10 | Field report "Date you saw it" starts blank and blocks posting, though most reports are about today | low | P3 | CUX-10-1 |
 
 Each finding has a GitHub issue with steps, expected result and a suggested fix. The issue numbers are listed at the end of this file.
+
+## Issues
+
+- CUX-01: #208
+- CUX-02: #209
+- CUX-03: #210
+- CUX-04: #211
+- CUX-05: #212
+- CUX-06: #213
+- CUX-07: #214
+- CUX-08: #215
+- CUX-09: #216
+- CUX-10: #217
