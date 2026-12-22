@@ -39,3 +39,14 @@
 - System messages show "seen by N".
 
 The issue numbers are at the end of this file.
+
+## Issues
+
+- TUX-01: #218
+- TUX-02: #219
+- TUX-03: #220
+- TUX-04: #221
+- TUX-05: #222
+- TUX-06: #223
+- TUX-07: #224
+- TUX-08: #225
