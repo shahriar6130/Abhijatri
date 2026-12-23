@@ -136,7 +136,7 @@ top_rec = ["Bring the tour-page crash fix (06b5a47) to `main` and add a non-memb
  "Reserve space on Offline packs (F2) and remove the boot text overlap (F9)."]
 best = ["Offline packs: save, interrupted-save recovery with automatic retry, cancel and delete all work; guides open in 163 ms after an offline restart.",
  "Shared-phone safety: sign-out warns about unsent chat messages and wipes chat and outbox (#146, #147 fixed).",
- "Responsive layout: 0 horizontal overflow across 11 viewports x 5 key routes and the 1,700+ layout checks.",
+ "Responsive layout: 0 horizontal overflow across 11 viewports x 5 key routes and the 1,245 layout checks of the UI sweep.",
  "Cross-browser: Firefox and WebKit pass 28 of 28 smoke checks each.",
  "API latency on the local server: every timed read has a median of 24 ms or less.",
  "Broadband launch: LCP 116-164 ms, TBT 0, CLS 0 on every measured page.",
