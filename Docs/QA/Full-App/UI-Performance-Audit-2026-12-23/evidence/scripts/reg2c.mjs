@@ -1,0 +1,12 @@
+// Follow-ups: #208 via the bell; #213 does the reply exist and show after a reload?
+import { chromium, B, people, ctxOpts, prefs, session, Rec, shot } from './lib23.mjs';
+const R = new Rec('regression_ui_fix', { kind: 'regression' }); const br = await chromium.launch();
+{ const c = await br.newContext({ ...ctxOpts('390x844'), storageState: await session(br, 'REQ') }); await prefs(c, 'bn', 'light'); const p = await c.newPage(); await p.goto(`${B}/overview`); await p.waitForTimeout(2500);
+  await p.locator('header button[aria-label*="বিজ্ঞপ্তি"], header button[aria-haspopup]').first().click(); await p.waitForTimeout(1500); const pop = await p.locator('[role=dialog], [role=menu], [data-radix-popper-content-wrapper]').first().innerText().catch(() => '');
+  const g = pop || await p.evaluate(() => document.body.innerText); const m = g.match(/[^\n]*প্রকাশ হয়নি[^\n]*\n?[^\n]*/);
+  R.add('TC-REG-204', 'Community', '#208 Author opens the bell after their held post is rejected as spam', 'The notice names the post and the reason in plain words', `notice: ${(m ? m[0] : g.slice(0, 200)).replace(/\n/g, ' | ')}; names the post=${/সাজেক থেকে|ঢাকা|post title/.test(m?.[0] || '') }; reason (spam) shown=${/স্প্যাম/.test(g)}`, /স্প্যাম/.test(g), { issue: '#208', evidence: await shot(p, 'regression', 'REG-208-bell') }); await c.close(); }
+{ const c = await br.newContext({ ...ctxOpts('390x844'), storageState: await session(br, 'VER') }); await prefs(c, 'bn', 'light'); const p = await c.newPage(); await p.goto(`${B}/communities/posts/${people.POST_Q}`); await p.waitForTimeout(3000);
+  const api = await p.evaluate(async (id) => { const r = await fetch(`/api/v1/community-posts/${id}/replies?limit=100`, { credentials: 'include' }); const d = await r.json(); return (d.items || []).filter(x => /নতুন উত্তর পরীক্ষা/.test(x.body || '')).map(x => x.body); }, people.POST_Q);
+  const after = (await p.evaluate(() => document.body.innerText)).match(/নতুন উত্তর পরীক্ষা \d+/g) || [];
+  R.add('TC-REG-205b', 'Community', '#213 control: the same reply after a manual reload', 'The reply exists and shows after a reload (proves the earlier check waited for a real reply)', `server has ${api.length} such reply; after reload shown: ${after.join(', ') || 'none'}`, api.length > 0 && after.length > 0, { issue: '#213', evidence: await shot(p, 'regression', 'REG-213-after-reload', { fullPage: true }) }); await c.close(); }
+R.done(); await br.close();

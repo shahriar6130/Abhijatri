@@ -1,0 +1,452 @@
+[
+ {
+  "run": 1,
+  "doneMs": 1407,
+  "events": [
+   {
+    "m": "GET",
+    "path": "/api/v1/auth/csrf",
+    "sent": 51
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/auth/csrf",
+    "start": null,
+    "end": 204,
+    "status": 200
+   },
+   {
+    "m": "POST",
+    "path": "/api/v1/ledgers/{id}/expenses",
+    "sent": 207
+   },
+   {
+    "m": "POST",
+    "path": "/api/v1/ledgers/{id}/expenses",
+    "start": null,
+    "end": 384,
+    "status": 201
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "sent": 399
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "start": null,
+    "end": 556,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "sent": 586
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/health",
+    "sent": 607
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/expenses/{id}",
+    "sent": 607
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "start": null,
+    "end": 745,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "sent": 763
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/changes",
+    "sent": 763
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/expenses/{id}",
+    "sent": 767
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/health",
+    "start": null,
+    "end": 774,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/health/ready",
+    "sent": 775
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/expenses/{id}",
+    "start": null,
+    "end": 776,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/changes",
+    "start": null,
+    "end": 924,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "start": null,
+    "end": 931,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/expenses/{id}",
+    "start": null,
+    "end": 947,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/health/ready",
+    "start": null,
+    "end": 954,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "sent": 996
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "start": null,
+    "end": 1157,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/changes",
+    "sent": 1173
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/changes",
+    "start": null,
+    "end": 1329,
+    "status": 200
+   }
+  ]
+ },
+ {
+  "run": 2,
+  "doneMs": 1348,
+  "events": [
+   {
+    "m": "GET",
+    "path": "/api/v1/auth/csrf",
+    "sent": 49
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/auth/csrf",
+    "start": null,
+    "end": 200,
+    "status": 200
+   },
+   {
+    "m": "POST",
+    "path": "/api/v1/ledgers/{id}/expenses",
+    "sent": 202
+   },
+   {
+    "m": "POST",
+    "path": "/api/v1/ledgers/{id}/expenses",
+    "start": null,
+    "end": 374,
+    "status": 201
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "sent": 384
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "start": null,
+    "end": 545,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "sent": 573
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/health",
+    "sent": 588
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/expenses/{id}",
+    "sent": 588
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "start": null,
+    "end": 733,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "sent": 744
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/expenses/{id}",
+    "sent": 746
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/health",
+    "start": null,
+    "end": 749,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/health/ready",
+    "sent": 750
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/expenses/{id}",
+    "start": null,
+    "end": 760,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/changes",
+    "sent": 763
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "start": null,
+    "end": 905,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/health/ready",
+    "start": null,
+    "end": 913,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/expenses/{id}",
+    "start": null,
+    "end": 927,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/changes",
+    "start": null,
+    "end": 935,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "sent": 951
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "start": null,
+    "end": 1115,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/changes",
+    "sent": 1132
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/changes",
+    "start": null,
+    "end": 1288,
+    "status": 200
+   }
+  ]
+ },
+ {
+  "run": 3,
+  "doneMs": 1345,
+  "events": [
+   {
+    "m": "GET",
+    "path": "/api/v1/auth/csrf",
+    "sent": 47
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/auth/csrf",
+    "start": null,
+    "end": 204,
+    "status": 200
+   },
+   {
+    "m": "POST",
+    "path": "/api/v1/ledgers/{id}/expenses",
+    "sent": 207
+   },
+   {
+    "m": "POST",
+    "path": "/api/v1/ledgers/{id}/expenses",
+    "start": null,
+    "end": 371,
+    "status": 201
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "sent": 383
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "start": null,
+    "end": 542,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "sent": 572
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/health",
+    "sent": 586
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/expenses/{id}",
+    "sent": 587
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "start": null,
+    "end": 730,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "sent": 742
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/expenses/{id}",
+    "sent": 745
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/health",
+    "start": null,
+    "end": 745,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/health/ready",
+    "sent": 746
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/expenses/{id}",
+    "start": null,
+    "end": 757,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/changes",
+    "sent": 761
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "start": null,
+    "end": 903,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/health/ready",
+    "start": null,
+    "end": 910,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/expenses/{id}",
+    "start": null,
+    "end": 919,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/changes",
+    "start": null,
+    "end": 933,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "sent": 966
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}",
+    "start": null,
+    "end": 1127,
+    "status": 200
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/changes",
+    "sent": 1143
+   },
+   {
+    "m": "GET",
+    "path": "/api/v1/ledgers/{id}/changes",
+    "start": null,
+    "end": 1300,
+    "status": 200
+   }
+  ]
+ }
+]

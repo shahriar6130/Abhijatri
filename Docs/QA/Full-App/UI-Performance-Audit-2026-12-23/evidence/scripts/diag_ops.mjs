@@ -1,0 +1,11 @@
+// Where does the time go? Network timeline around "Publish a reply" and "Calculate an estimate" (broadband).
+import { chromium, B, DEST, people, ctxOpts, prefs, session } from './lib23.mjs';
+const br = await chromium.launch();
+async function trace(who, url, act, doneSel, label) { const ss = await session(br, who); const c = await br.newContext({ ...ctxOpts('390x844'), storageState: ss }); await prefs(c, 'en', 'light'); const p = await c.newPage();
+  await p.goto(B + url); await p.waitForTimeout(1500); const t0 = Date.now(); const ev = []; p.on('request', r => { if (r.url().includes('/api/')) ev.push(`+${Date.now() - t0}ms → ${r.method()} ${new URL(r.url()).pathname}`); }); p.on('response', r => { if (r.url().includes('/api/')) ev.push(`+${Date.now() - t0}ms ← ${r.status()} ${new URL(r.url()).pathname}`); });
+  const ui = []; const iv = setInterval(async () => { const s = await p.evaluate(() => { const b = document.querySelector('main form button[type=submit], main button[aria-busy]'); return (b ? `btn="${b.innerText.trim().slice(0, 25)}" disabled=${b.disabled}` : '') + ' ' + (document.querySelector('[role=status],[role=alert]')?.innerText || '').slice(0, 60); }).catch(() => ''); ui.push(`+${Date.now() - t0}ms ${s}`); }, 250);
+  await act(p); await p.locator(doneSel).first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => ev.push('TIMEOUT')); ev.push(`+${Date.now() - t0}ms DONE visible`); clearInterval(iv);
+  console.log('\n##', label); console.log(ev.join('\n')); console.log('UI states:', [...new Set(ui.map(x => x.replace(/^\+\d+ms /, '')))].join(' || ')); await c.close(); }
+await trace('CMOD', '/communities/posts/' + people.POST_Q, async (p) => { await p.locator('main textarea').last().fill('Trace reply ' + Date.now() % 1e5); await p.getByRole('button', { name: 'Reply', exact: true }).click(); }, 'main :text("Trace reply")', 'Publish a reply');
+await trace('VER', '/planner', async (p) => { await p.selectOption('#planner-destination_id', DEST.sajek); await p.waitForTimeout(800); await p.fill('#planner-start_date', new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10)).catch(() => 0); await p.locator('form button[type=submit]').click(); }, 'main :text-matches("Estimated|estimate", "i")', 'Calculate an estimate');
+await br.close();

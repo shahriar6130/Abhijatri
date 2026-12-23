@@ -1,0 +1,38 @@
+{
+ "/communities/sajek-travellers/moderation": {
+  "light": [
+   {
+    "id": "aria-required-children",
+    "impact": "critical",
+    "n": 1,
+    "help": "Certain ARIA roles must contain particular children",
+    "eg": [
+     {
+      "html": "<div role=\"tablist\" class=\"flex flex-wrap gap-2\">",
+      "why": "Element has children which are not allowed: a",
+      "target": "div[role=\"tablist\"]"
+     }
+    ]
+   }
+  ],
+  "dark": [
+   {
+    "id": "aria-required-children",
+    "impact": "critical",
+    "n": 1,
+    "help": "Certain ARIA roles must contain particular children",
+    "eg": [
+     {
+      "html": "<div role=\"tablist\" class=\"flex flex-wrap gap-2\">",
+      "why": "Element has children which are not allowed: a",
+      "target": "div[role=\"tablist\"]"
+     }
+    ]
+   }
+  ]
+ },
+ "/communities/sajek-travellers/members": {
+  "light": [],
+  "dark": []
+ }
+}

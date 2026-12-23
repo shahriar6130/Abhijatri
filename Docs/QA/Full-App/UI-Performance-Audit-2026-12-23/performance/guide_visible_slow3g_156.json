@@ -1,0 +1,43 @@
+{
+ "profile": {
+  "lat": 400,
+  "down": 400000,
+  "up": 400000,
+  "cpu": 4,
+  "label": "Slow 3G: 400 ms, 400 kbps, CPU ×4"
+ },
+ "samples": [
+  {
+   "run": 1,
+   "nameAndSummaryVisibleMs": 5507,
+   "fcp": 1756
+  },
+  {
+   "run": 2,
+   "nameAndSummaryVisibleMs": 5504,
+   "fcp": 1712
+  },
+  {
+   "run": 3,
+   "nameAndSummaryVisibleMs": 5532,
+   "fcp": 1752
+  },
+  {
+   "run": 4,
+   "nameAndSummaryVisibleMs": 5534,
+   "fcp": 1752
+  },
+  {
+   "run": 5,
+   "nameAndSummaryVisibleMs": 5500,
+   "fcp": 1752
+  }
+ ],
+ "stats": {
+  "n": 5,
+  "median": 5507,
+  "min": 5500,
+  "max": 5534,
+  "p95": null
+ }
+}

@@ -1,0 +1,1250 @@
+{
+ "/destinations": [
+  {
+   "lcp": [
+    {
+     "t": 692,
+     "size": 5704,
+     "el": "SPAN লোড হচ্ছে… একটু অপেক্ষা করুন",
+     "loadTime": 0
+    },
+    {
+     "t": 1608,
+     "size": 12600,
+     "el": "P সূত্র ও তারিখসহ দ্বিভাষিক তথ্য, নিরাপত্তা সতর্কতা ও জরুরি যোগাযোগ।",
+     "loadTime": 0
+    },
+    {
+     "t": 1668,
+     "size": 18744,
+     "el": "P ওক্রাডং ও নাফাখুম জলপ্রপাত; মারমা, বম, ম্রো ও অন্যান্য জনগোষ্ঠীর আবাস।",
+     "loadTime": 0
+    },
+    {
+     "t": 1696,
+     "size": 62656,
+     "el": "IMG http://localhost:4173/images/destinations/bandarban.webp",
+     "loadTime": 1668
+    }
+   ],
+   "shifts": [],
+   "imgsDom": [
+    {
+     "src": "/localhost:4173/images/destinations/bandarban.webp",
+     "w": 390,
+     "h": 219,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 640px) 40rem, 100vw"
+    },
+    {
+     "src": "localhost:4173/images/destinations/coxs-bazar.webp",
+     "w": 390,
+     "h": 259,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 640px) 40rem, 100vw"
+    },
+    {
+     "src": "calhost:4173/images/destinations/sajek-valley.webp",
+     "w": 390,
+     "h": 260,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 640px) 40rem, 100vw"
+    },
+    {
+     "src": "localhost:4173/images/destinations/sundarbans.webp",
+     "w": 390,
+     "h": 259,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 640px) 40rem, 100vw"
+    },
+    {
+     "src": "p://localhost:4173/images/destinations/sylhet.webp",
+     "w": 390,
+     "h": 259,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 640px) 40rem, 100vw"
+    }
+   ],
+   "imgs": [
+    {
+     "url": "/images/destinations/bandarban.webp",
+     "kb": 58,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/coxs-bazar.webp",
+     "kb": 22,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/sajek-valley.webp",
+     "kb": 89,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/sundarbans.webp",
+     "kb": 161,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/sylhet.webp",
+     "kb": 179,
+     "type": "image/webp"
+    }
+   ]
+  },
+  {
+   "lcp": [
+    {
+     "t": 664,
+     "size": 5704,
+     "el": "SPAN লোড হচ্ছে… একটু অপেক্ষা করুন",
+     "loadTime": 0
+    },
+    {
+     "t": 1588,
+     "size": 12600,
+     "el": "P সূত্র ও তারিখসহ দ্বিভাষিক তথ্য, নিরাপত্তা সতর্কতা ও জরুরি যোগাযোগ।",
+     "loadTime": 0
+    },
+    {
+     "t": 1644,
+     "size": 18744,
+     "el": "P ওক্রাডং ও নাফাখুম জলপ্রপাত; মারমা, বম, ম্রো ও অন্যান্য জনগোষ্ঠীর আবাস।",
+     "loadTime": 0
+    },
+    {
+     "t": 1676,
+     "size": 62656,
+     "el": "IMG http://localhost:4173/images/destinations/bandarban.webp",
+     "loadTime": 1643
+    }
+   ],
+   "shifts": [],
+   "imgsDom": [
+    {
+     "src": "/localhost:4173/images/destinations/bandarban.webp",
+     "w": 390,
+     "h": 219,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 640px) 40rem, 100vw"
+    },
+    {
+     "src": "localhost:4173/images/destinations/coxs-bazar.webp",
+     "w": 390,
+     "h": 259,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 640px) 40rem, 100vw"
+    },
+    {
+     "src": "calhost:4173/images/destinations/sajek-valley.webp",
+     "w": 390,
+     "h": 260,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 640px) 40rem, 100vw"
+    },
+    {
+     "src": "localhost:4173/images/destinations/sundarbans.webp",
+     "w": 390,
+     "h": 259,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 640px) 40rem, 100vw"
+    },
+    {
+     "src": "p://localhost:4173/images/destinations/sylhet.webp",
+     "w": 390,
+     "h": 259,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 640px) 40rem, 100vw"
+    }
+   ],
+   "imgs": [
+    {
+     "url": "/images/destinations/bandarban.webp",
+     "kb": 58,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/coxs-bazar.webp",
+     "kb": 22,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/sajek-valley.webp",
+     "kb": 89,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/sundarbans.webp",
+     "kb": 161,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/sylhet.webp",
+     "kb": 179,
+     "type": "image/webp"
+    }
+   ]
+  },
+  {
+   "lcp": [
+    {
+     "t": 664,
+     "size": 5704,
+     "el": "SPAN লোড হচ্ছে… একটু অপেক্ষা করুন",
+     "loadTime": 0
+    },
+    {
+     "t": 1588,
+     "size": 12600,
+     "el": "P সূত্র ও তারিখসহ দ্বিভাষিক তথ্য, নিরাপত্তা সতর্কতা ও জরুরি যোগাযোগ।",
+     "loadTime": 0
+    },
+    {
+     "t": 1640,
+     "size": 18744,
+     "el": "P ওক্রাডং ও নাফাখুম জলপ্রপাত; মারমা, বম, ম্রো ও অন্যান্য জনগোষ্ঠীর আবাস।",
+     "loadTime": 0
+    },
+    {
+     "t": 1672,
+     "size": 62656,
+     "el": "IMG http://localhost:4173/images/destinations/bandarban.webp",
+     "loadTime": 1640
+    }
+   ],
+   "shifts": [],
+   "imgsDom": [
+    {
+     "src": "/localhost:4173/images/destinations/bandarban.webp",
+     "w": 390,
+     "h": 219,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 640px) 40rem, 100vw"
+    },
+    {
+     "src": "localhost:4173/images/destinations/coxs-bazar.webp",
+     "w": 390,
+     "h": 259,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 640px) 40rem, 100vw"
+    },
+    {
+     "src": "calhost:4173/images/destinations/sajek-valley.webp",
+     "w": 390,
+     "h": 260,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 640px) 40rem, 100vw"
+    },
+    {
+     "src": "localhost:4173/images/destinations/sundarbans.webp",
+     "w": 390,
+     "h": 259,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 640px) 40rem, 100vw"
+    },
+    {
+     "src": "p://localhost:4173/images/destinations/sylhet.webp",
+     "w": 390,
+     "h": 259,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 640px) 40rem, 100vw"
+    }
+   ],
+   "imgs": [
+    {
+     "url": "/images/destinations/bandarban.webp",
+     "kb": 58,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/coxs-bazar.webp",
+     "kb": 22,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/sajek-valley.webp",
+     "kb": 89,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/sundarbans.webp",
+     "kb": 161,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/sylhet.webp",
+     "kb": 179,
+     "type": "image/webp"
+    }
+   ]
+  }
+ ],
+ "/destinations/ea432771-6cdb-542b-88f7-48815c949a43": [
+  {
+   "lcp": [
+    {
+     "t": 664,
+     "size": 5704,
+     "el": "SPAN লোড হচ্ছে… একটু অপেক্ষা করুন",
+     "loadTime": 0
+    },
+    {
+     "t": 1664,
+     "size": 20130,
+     "el": "P ে ভোরে মেঘ পাহাড়ের নিচে ভাসে। রুইলুই পাড়া ও কংলাক পাড়া প্রধান বসতি।",
+     "loadTime": 0
+    },
+    {
+     "t": 2168,
+     "size": 33550,
+     "el": "P । জেলা প্রশাসনের ঘোষণা ছাড়া রওনা দেবেন না বা বুকিংয়ের টাকা দেবেন না।",
+     "loadTime": 0
+    },
+    {
+     "t": 3192,
+     "size": 62656,
+     "el": "IMG http://localhost:4173/images/destinations/sajek-valley.webp",
+     "loadTime": 3180
+    }
+   ],
+   "shifts": [
+    {
+     "t": 3082,
+     "v": 0.0001,
+     "src": [
+      "A inline-flex max-w-full shrink-0 items-center justi \"মানচিত্র\" 535.25->535.25 h40->40",
+      "A inline-flex max-w-full shrink-0 items-center justi \"রিভিউ\" 535.25->535.25 h40->40"
+     ]
+    }
+   ],
+   "imgsDom": [
+    {
+     "src": "calhost:4173/images/destinations/sajek-valley.webp",
+     "w": 390,
+     "h": 260,
+     "shownW": 356,
+     "loading": "eager",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 640px) 40rem, 100vw"
+    },
+    {
+     "src": "",
+     "w": 0,
+     "h": 0,
+     "shownW": 224,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": false,
+     "sizes": ""
+    },
+    {
+     "src": "",
+     "w": 0,
+     "h": 0,
+     "shownW": 224,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": false,
+     "sizes": ""
+    },
+    {
+     "src": "",
+     "w": 0,
+     "h": 0,
+     "shownW": 224,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": false,
+     "sizes": ""
+    },
+    {
+     "src": "",
+     "w": 0,
+     "h": 0,
+     "shownW": 224,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": false,
+     "sizes": ""
+    },
+    {
+     "src": "https://tile.openstreetmap.org/12/3097/1773.png",
+     "w": 256,
+     "h": 256,
+     "shownW": 256,
+     "loading": "auto",
+     "fetchpriority": null,
+     "srcset": false,
+     "sizes": ""
+    },
+    {
+     "src": "https://tile.openstreetmap.org/12/3098/1773.png",
+     "w": 256,
+     "h": 256,
+     "shownW": 256,
+     "loading": "auto",
+     "fetchpriority": null,
+     "srcset": false,
+     "sizes": ""
+    },
+    {
+     "src": "https://tile.openstreetmap.org/12/3097/1774.png",
+     "w": 256,
+     "h": 256,
+     "shownW": 256,
+     "loading": "auto",
+     "fetchpriority": null,
+     "srcset": false,
+     "sizes": ""
+    }
+   ],
+   "imgs": [
+    {
+     "url": "/12/3097/1773.png",
+     "kb": 1,
+     "type": "image/png"
+    },
+    {
+     "url": "/12/3098/1773.png",
+     "kb": 8,
+     "type": "image/png"
+    },
+    {
+     "url": "/12/3097/1774.png",
+     "kb": 6,
+     "type": "image/png"
+    },
+    {
+     "url": "/12/3098/1774.png",
+     "kb": 9,
+     "type": "image/png"
+    },
+    {
+     "url": "/images/destinations/sajek-valley.webp",
+     "kb": 89,
+     "type": "image/webp"
+    }
+   ]
+  },
+  {
+   "lcp": [
+    {
+     "t": 676,
+     "size": 5704,
+     "el": "SPAN লোড হচ্ছে… একটু অপেক্ষা করুন",
+     "loadTime": 0
+    },
+    {
+     "t": 1676,
+     "size": 20130,
+     "el": "P ে ভোরে মেঘ পাহাড়ের নিচে ভাসে। রুইলুই পাড়া ও কংলাক পাড়া প্রধান বসতি।",
+     "loadTime": 0
+    },
+    {
+     "t": 2196,
+     "size": 33550,
+     "el": "P । জেলা প্রশাসনের ঘোষণা ছাড়া রওনা দেবেন না বা বুকিংয়ের টাকা দেবেন না।",
+     "loadTime": 0
+    },
+    {
+     "t": 3200,
+     "size": 62656,
+     "el": "IMG http://localhost:4173/images/destinations/sajek-valley.webp",
+     "loadTime": 3181
+    }
+   ],
+   "shifts": [
+    {
+     "t": 3077,
+     "v": 0.0001,
+     "src": [
+      "A inline-flex max-w-full shrink-0 items-center justi \"মানচিত্র\" 535.25->535.25 h40->40",
+      "A inline-flex max-w-full shrink-0 items-center justi \"রিভিউ\" 535.25->535.25 h40->40"
+     ]
+    }
+   ],
+   "imgsDom": [
+    {
+     "src": "calhost:4173/images/destinations/sajek-valley.webp",
+     "w": 390,
+     "h": 260,
+     "shownW": 356,
+     "loading": "eager",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 640px) 40rem, 100vw"
+    },
+    {
+     "src": "",
+     "w": 0,
+     "h": 0,
+     "shownW": 224,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": false,
+     "sizes": ""
+    },
+    {
+     "src": "",
+     "w": 0,
+     "h": 0,
+     "shownW": 224,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": false,
+     "sizes": ""
+    },
+    {
+     "src": "",
+     "w": 0,
+     "h": 0,
+     "shownW": 224,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": false,
+     "sizes": ""
+    },
+    {
+     "src": "",
+     "w": 0,
+     "h": 0,
+     "shownW": 224,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": false,
+     "sizes": ""
+    },
+    {
+     "src": "https://tile.openstreetmap.org/12/3097/1773.png",
+     "w": 256,
+     "h": 256,
+     "shownW": 256,
+     "loading": "auto",
+     "fetchpriority": null,
+     "srcset": false,
+     "sizes": ""
+    },
+    {
+     "src": "https://tile.openstreetmap.org/12/3098/1773.png",
+     "w": 256,
+     "h": 256,
+     "shownW": 256,
+     "loading": "auto",
+     "fetchpriority": null,
+     "srcset": false,
+     "sizes": ""
+    },
+    {
+     "src": "https://tile.openstreetmap.org/12/3097/1774.png",
+     "w": 256,
+     "h": 256,
+     "shownW": 256,
+     "loading": "auto",
+     "fetchpriority": null,
+     "srcset": false,
+     "sizes": ""
+    }
+   ],
+   "imgs": [
+    {
+     "url": "/12/3098/1773.png",
+     "kb": 8,
+     "type": "image/png"
+    },
+    {
+     "url": "/12/3097/1774.png",
+     "kb": 6,
+     "type": "image/png"
+    },
+    {
+     "url": "/12/3097/1773.png",
+     "kb": 1,
+     "type": "image/png"
+    },
+    {
+     "url": "/12/3098/1774.png",
+     "kb": 9,
+     "type": "image/png"
+    },
+    {
+     "url": "/images/destinations/sajek-valley.webp",
+     "kb": 89,
+     "type": "image/webp"
+    }
+   ]
+  },
+  {
+   "lcp": [
+    {
+     "t": 664,
+     "size": 5704,
+     "el": "SPAN লোড হচ্ছে… একটু অপেক্ষা করুন",
+     "loadTime": 0
+    },
+    {
+     "t": 1664,
+     "size": 20130,
+     "el": "P ে ভোরে মেঘ পাহাড়ের নিচে ভাসে। রুইলুই পাড়া ও কংলাক পাড়া প্রধান বসতি।",
+     "loadTime": 0
+    },
+    {
+     "t": 2192,
+     "size": 33550,
+     "el": "P । জেলা প্রশাসনের ঘোষণা ছাড়া রওনা দেবেন না বা বুকিংয়ের টাকা দেবেন না।",
+     "loadTime": 0
+    },
+    {
+     "t": 3200,
+     "size": 62656,
+     "el": "IMG http://localhost:4173/images/destinations/sajek-valley.webp",
+     "loadTime": 3180
+    }
+   ],
+   "shifts": [
+    {
+     "t": 3076,
+     "v": 0.0001,
+     "src": [
+      "A inline-flex max-w-full shrink-0 items-center justi \"মানচিত্র\" 535.25->535.25 h40->40",
+      "A inline-flex max-w-full shrink-0 items-center justi \"রিভিউ\" 535.25->535.25 h40->40"
+     ]
+    }
+   ],
+   "imgsDom": [
+    {
+     "src": "calhost:4173/images/destinations/sajek-valley.webp",
+     "w": 390,
+     "h": 260,
+     "shownW": 356,
+     "loading": "eager",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 640px) 40rem, 100vw"
+    },
+    {
+     "src": "",
+     "w": 0,
+     "h": 0,
+     "shownW": 224,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": false,
+     "sizes": ""
+    },
+    {
+     "src": "",
+     "w": 0,
+     "h": 0,
+     "shownW": 224,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": false,
+     "sizes": ""
+    },
+    {
+     "src": "",
+     "w": 0,
+     "h": 0,
+     "shownW": 224,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": false,
+     "sizes": ""
+    },
+    {
+     "src": "",
+     "w": 0,
+     "h": 0,
+     "shownW": 224,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": false,
+     "sizes": ""
+    },
+    {
+     "src": "https://tile.openstreetmap.org/12/3097/1773.png",
+     "w": 256,
+     "h": 256,
+     "shownW": 256,
+     "loading": "auto",
+     "fetchpriority": null,
+     "srcset": false,
+     "sizes": ""
+    },
+    {
+     "src": "https://tile.openstreetmap.org/12/3098/1773.png",
+     "w": 256,
+     "h": 256,
+     "shownW": 256,
+     "loading": "auto",
+     "fetchpriority": null,
+     "srcset": false,
+     "sizes": ""
+    },
+    {
+     "src": "https://tile.openstreetmap.org/12/3097/1774.png",
+     "w": 256,
+     "h": 256,
+     "shownW": 256,
+     "loading": "auto",
+     "fetchpriority": null,
+     "srcset": false,
+     "sizes": ""
+    }
+   ],
+   "imgs": [
+    {
+     "url": "/12/3097/1773.png",
+     "kb": 1,
+     "type": "image/png"
+    },
+    {
+     "url": "/12/3098/1773.png",
+     "kb": 8,
+     "type": "image/png"
+    },
+    {
+     "url": "/12/3098/1774.png",
+     "kb": 9,
+     "type": "image/png"
+    },
+    {
+     "url": "/12/3097/1774.png",
+     "kb": 6,
+     "type": "image/png"
+    },
+    {
+     "url": "/images/destinations/sajek-valley.webp",
+     "kb": 89,
+     "type": "image/webp"
+    }
+   ]
+  }
+ ],
+ "/offline-packs": [
+  {
+   "lcp": [
+    {
+     "t": 664,
+     "size": 5704,
+     "el": "SPAN লোড হচ্ছে… একটু অপেক্ষা করুন",
+     "loadTime": 0
+    },
+    {
+     "t": 1576,
+     "size": 21360,
+     "el": "P রিভিউসহ। প্রতিটি প্যাক ৭ দিন বৈধ; সংযোগ ফিরলে নিজে থেকেই হালনাগাদ হয়।",
+     "loadTime": 0
+    }
+   ],
+   "shifts": [
+    {
+     "t": 1759,
+     "v": 0.0612,
+     "src": [
+      "SECTION tonal-card p-5 flex flex-col gap-2 \"এই ডিভাইসের সংরক্ষণব্রাউজার স্থায়ী সংরক\" 612->0 h154->0",
+      "H2 inline-flex items-center gap-2 text-sm font-bold f \"গন্তব্য সংরক্ষণ করুন\" 414->435 h20->20"
+     ]
+    },
+    {
+     "t": 1940,
+     "v": 0.0739,
+     "src": [
+      "LI flex flex-col gap-2 py-3 first:pt-0 last:pb-0 \"সাজেক ভ্যালিবাঘাইছড়ি উপজেলা, রাঙ্গামাটি\" 585->681 h113->113",
+      "LI flex flex-col gap-2 py-3 first:pt-0 last:pb-0 \"কক্সবাজারকক্সবাজার জেলা, চট্টগ্রাম বিভাগ\" 520->568 h65->113",
+      "LI flex flex-col gap-2 py-3 first:pt-0 last:pb-0 \"সুন্দরবনখুলনা, বাগেরহাট ও সাতক্ষীরাসংরক্\" 698->794 h65->50",
+      "LI flex flex-col gap-2 py-3 first:pt-0 last:pb-0 \"সিলেটসিলেট জেলা, সিলেট বিভাগসংরক্ষণ করুন\" 763->0 h52->0",
+      "BUTTON inline-flex max-w-full shrink-0 items-center justi \"সংরক্ষণ করুন (২১ কেবি)\" 467->515 h40->40"
+     ]
+    },
+    {
+     "t": 2122,
+     "v": 0.0033,
+     "src": [
+      "BUTTON inline-flex max-w-full shrink-0 items-center justi \"সংরক্ষণ করুন (২৫ কেবি)\" 806->0 h38->0"
+     ]
+    },
+    {
+     "t": 2829,
+     "v": 0.0001,
+     "src": [
+      "P text-base font-bold font-title text-foreground \"এখনো কোনো প্যাক সংরক্ষিত নেই\" 281->281 h24->24"
+     ]
+    }
+   ],
+   "imgsDom": [],
+   "imgs": []
+  },
+  {
+   "lcp": [
+    {
+     "t": 664,
+     "size": 5704,
+     "el": "SPAN লোড হচ্ছে… একটু অপেক্ষা করুন",
+     "loadTime": 0
+    },
+    {
+     "t": 1604,
+     "size": 21360,
+     "el": "P রিভিউসহ। প্রতিটি প্যাক ৭ দিন বৈধ; সংযোগ ফিরলে নিজে থেকেই হালনাগাদ হয়।",
+     "loadTime": 0
+    }
+   ],
+   "shifts": [
+    {
+     "t": 1758,
+     "v": 0.0612,
+     "src": [
+      "SECTION tonal-card p-5 flex flex-col gap-2 \"এই ডিভাইসের সংরক্ষণব্রাউজার স্থায়ী সংরক\" 612->0 h154->0",
+      "H2 inline-flex items-center gap-2 text-sm font-bold f \"গন্তব্য সংরক্ষণ করুন\" 414->435 h20->20"
+     ]
+    },
+    {
+     "t": 1936,
+     "v": 0.0739,
+     "src": [
+      "LI flex flex-col gap-2 py-3 first:pt-0 last:pb-0 \"সাজেক ভ্যালিবাঘাইছড়ি উপজেলা, রাঙ্গামাটি\" 585->633 h113->113",
+      "LI flex flex-col gap-2 py-3 first:pt-0 last:pb-0 \"কক্সবাজারকক্সবাজার জেলা, চট্টগ্রাম বিভাগ\" 520->568 h65->65",
+      "LI flex flex-col gap-2 py-3 first:pt-0 last:pb-0 \"সুন্দরবনখুলনা, বাগেরহাট ও সাতক্ষীরাসংরক্\" 698->746 h65->65",
+      "LI flex flex-col gap-2 py-3 first:pt-0 last:pb-0 \"সিলেটসিলেট জেলা, সিলেট বিভাগসংরক্ষণ করুন\" 763->811 h52->33",
+      "BUTTON inline-flex max-w-full shrink-0 items-center justi \"সংরক্ষণ করুন (২১ কেবি)\" 467->515 h40->40"
+     ]
+    },
+    {
+     "t": 1953,
+     "v": 0.0496,
+     "src": [
+      "LI flex flex-col gap-2 py-3 first:pt-0 last:pb-0 \"সাজেক ভ্যালিবাঘাইছড়ি উপজেলা, রাঙ্গামাটি\" 633->681 h113->113",
+      "LI flex flex-col gap-2 py-3 first:pt-0 last:pb-0 \"সুন্দরবনখুলনা, বাগেরহাট ও সাতক্ষীরাসংরক্\" 746->794 h65->50",
+      "BUTTON inline-flex max-w-full shrink-0 items-center justi \"সংরক্ষণ করুন (২৯ কেবি)\" 580->628 h40->40",
+      "LI flex flex-col gap-2 py-3 first:pt-0 last:pb-0 \"সিলেটসিলেট জেলা, সিলেট বিভাগসংরক্ষণ করুন\" 811->0 h33->0"
+     ]
+    },
+    {
+     "t": 2120,
+     "v": 0.0033,
+     "src": [
+      "BUTTON inline-flex max-w-full shrink-0 items-center justi \"সংরক্ষণ করুন (২৫ কেবি)\" 806->0 h38->0"
+     ]
+    },
+    {
+     "t": 2852,
+     "v": 0.0001,
+     "src": [
+      "P text-base font-bold font-title text-foreground \"এখনো কোনো প্যাক সংরক্ষিত নেই\" 281->281 h24->24"
+     ]
+    }
+   ],
+   "imgsDom": [],
+   "imgs": []
+  },
+  {
+   "lcp": [
+    {
+     "t": 680,
+     "size": 5704,
+     "el": "SPAN লোড হচ্ছে… একটু অপেক্ষা করুন",
+     "loadTime": 0
+    },
+    {
+     "t": 1616,
+     "size": 21360,
+     "el": "P রিভিউসহ। প্রতিটি প্যাক ৭ দিন বৈধ; সংযোগ ফিরলে নিজে থেকেই হালনাগাদ হয়।",
+     "loadTime": 0
+    }
+   ],
+   "shifts": [
+    {
+     "t": 1768,
+     "v": 0.0612,
+     "src": [
+      "SECTION tonal-card p-5 flex flex-col gap-2 \"এই ডিভাইসের সংরক্ষণব্রাউজার স্থায়ী সংরক\" 612->0 h154->0",
+      "H2 inline-flex items-center gap-2 text-sm font-bold f \"গন্তব্য সংরক্ষণ করুন\" 414->435 h20->20"
+     ]
+    },
+    {
+     "t": 1948,
+     "v": 0.0739,
+     "src": [
+      "LI flex flex-col gap-2 py-3 first:pt-0 last:pb-0 \"সাজেক ভ্যালিবাঘাইছড়ি উপজেলা, রাঙ্গামাটি\" 585->681 h113->113",
+      "LI flex flex-col gap-2 py-3 first:pt-0 last:pb-0 \"কক্সবাজারকক্সবাজার জেলা, চট্টগ্রাম বিভাগ\" 520->568 h65->113",
+      "LI flex flex-col gap-2 py-3 first:pt-0 last:pb-0 \"সুন্দরবনখুলনা, বাগেরহাট ও সাতক্ষীরাসংরক্\" 698->794 h65->50",
+      "LI flex flex-col gap-2 py-3 first:pt-0 last:pb-0 \"সিলেটসিলেট জেলা, সিলেট বিভাগসংরক্ষণ করুন\" 763->0 h52->0",
+      "BUTTON inline-flex max-w-full shrink-0 items-center justi \"সংরক্ষণ করুন (২১ কেবি)\" 467->515 h40->40"
+     ]
+    },
+    {
+     "t": 2131,
+     "v": 0.0033,
+     "src": [
+      "BUTTON inline-flex max-w-full shrink-0 items-center justi \"সংরক্ষণ করুন (২৫ কেবি)\" 806->0 h38->0"
+     ]
+    },
+    {
+     "t": 2863,
+     "v": 0.0001,
+     "src": [
+      "P text-base font-bold font-title text-foreground \"এখনো কোনো প্যাক সংরক্ষিত নেই\" 281->281 h24->24"
+     ]
+    }
+   ],
+   "imgsDom": [],
+   "imgs": []
+  }
+ ],
+ "/overview": [
+  {
+   "lcp": [
+    {
+     "t": 664,
+     "size": 5704,
+     "el": "SPAN লোড হচ্ছে… একটু অপেক্ষা করুন",
+     "loadTime": 0
+    },
+    {
+     "t": 1520,
+     "size": 13800,
+     "el": "P ত্র ও তারিখসহ গাইড, নিরাপত্তা সতর্কতা আর মডারেশন করা ভ্রমণকারীর রিভিউ।",
+     "loadTime": 0
+    },
+    {
+     "t": 3456,
+     "size": 45212,
+     "el": "IMG http://localhost:4173/images/destinations/bandarban.webp",
+     "loadTime": 3450
+    }
+   ],
+   "shifts": [],
+   "imgsDom": [
+    {
+     "src": "/localhost:4173/images/destinations/bandarban.webp",
+     "w": 390,
+     "h": 219,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 1024px) 20rem, 100vw"
+    },
+    {
+     "src": "localhost:4173/images/destinations/coxs-bazar.webp",
+     "w": 390,
+     "h": 259,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 1024px) 20rem, 100vw"
+    },
+    {
+     "src": "calhost:4173/images/destinations/sajek-valley.webp",
+     "w": 390,
+     "h": 260,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 1024px) 20rem, 100vw"
+    },
+    {
+     "src": "localhost:4173/images/destinations/sundarbans.webp",
+     "w": 390,
+     "h": 259,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 1024px) 20rem, 100vw"
+    },
+    {
+     "src": "p://localhost:4173/images/destinations/sylhet.webp",
+     "w": 390,
+     "h": 259,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 1024px) 20rem, 100vw"
+    }
+   ],
+   "imgs": [
+    {
+     "url": "/images/destinations/coxs-bazar.webp",
+     "kb": 22,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/bandarban.webp",
+     "kb": 58,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/sajek-valley.webp",
+     "kb": 89,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/sundarbans.webp",
+     "kb": 161,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/sylhet.webp",
+     "kb": 179,
+     "type": "image/webp"
+    }
+   ]
+  },
+  {
+   "lcp": [
+    {
+     "t": 668,
+     "size": 5704,
+     "el": "SPAN লোড হচ্ছে… একটু অপেক্ষা করুন",
+     "loadTime": 0
+    },
+    {
+     "t": 1532,
+     "size": 13800,
+     "el": "P ত্র ও তারিখসহ গাইড, নিরাপত্তা সতর্কতা আর মডারেশন করা ভ্রমণকারীর রিভিউ।",
+     "loadTime": 0
+    },
+    {
+     "t": 3436,
+     "size": 45212,
+     "el": "IMG http://localhost:4173/images/destinations/bandarban.webp",
+     "loadTime": 3429
+    }
+   ],
+   "shifts": [],
+   "imgsDom": [
+    {
+     "src": "/localhost:4173/images/destinations/bandarban.webp",
+     "w": 390,
+     "h": 219,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 1024px) 20rem, 100vw"
+    },
+    {
+     "src": "localhost:4173/images/destinations/coxs-bazar.webp",
+     "w": 390,
+     "h": 259,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 1024px) 20rem, 100vw"
+    },
+    {
+     "src": "calhost:4173/images/destinations/sajek-valley.webp",
+     "w": 390,
+     "h": 260,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 1024px) 20rem, 100vw"
+    },
+    {
+     "src": "localhost:4173/images/destinations/sundarbans.webp",
+     "w": 390,
+     "h": 259,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 1024px) 20rem, 100vw"
+    },
+    {
+     "src": "p://localhost:4173/images/destinations/sylhet.webp",
+     "w": 390,
+     "h": 259,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 1024px) 20rem, 100vw"
+    }
+   ],
+   "imgs": [
+    {
+     "url": "/images/destinations/coxs-bazar.webp",
+     "kb": 22,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/bandarban.webp",
+     "kb": 58,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/sajek-valley.webp",
+     "kb": 89,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/sundarbans.webp",
+     "kb": 161,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/sylhet.webp",
+     "kb": 179,
+     "type": "image/webp"
+    }
+   ]
+  },
+  {
+   "lcp": [
+    {
+     "t": 672,
+     "size": 5704,
+     "el": "SPAN লোড হচ্ছে… একটু অপেক্ষা করুন",
+     "loadTime": 0
+    },
+    {
+     "t": 1512,
+     "size": 13800,
+     "el": "P ত্র ও তারিখসহ গাইড, নিরাপত্তা সতর্কতা আর মডারেশন করা ভ্রমণকারীর রিভিউ।",
+     "loadTime": 0
+    },
+    {
+     "t": 3448,
+     "size": 45212,
+     "el": "IMG http://localhost:4173/images/destinations/bandarban.webp",
+     "loadTime": 3442
+    }
+   ],
+   "shifts": [],
+   "imgsDom": [
+    {
+     "src": "/localhost:4173/images/destinations/bandarban.webp",
+     "w": 390,
+     "h": 219,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 1024px) 20rem, 100vw"
+    },
+    {
+     "src": "localhost:4173/images/destinations/coxs-bazar.webp",
+     "w": 390,
+     "h": 259,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 1024px) 20rem, 100vw"
+    },
+    {
+     "src": "calhost:4173/images/destinations/sajek-valley.webp",
+     "w": 390,
+     "h": 260,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 1024px) 20rem, 100vw"
+    },
+    {
+     "src": "localhost:4173/images/destinations/sundarbans.webp",
+     "w": 390,
+     "h": 259,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 1024px) 20rem, 100vw"
+    },
+    {
+     "src": "p://localhost:4173/images/destinations/sylhet.webp",
+     "w": 390,
+     "h": 259,
+     "shownW": 356,
+     "loading": "lazy",
+     "fetchpriority": null,
+     "srcset": true,
+     "sizes": "(min-width: 1024px) 20rem, 100vw"
+    }
+   ],
+   "imgs": [
+    {
+     "url": "/images/destinations/coxs-bazar.webp",
+     "kb": 22,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/bandarban.webp",
+     "kb": 58,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/sajek-valley.webp",
+     "kb": 89,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/sundarbans.webp",
+     "kb": 161,
+     "type": "image/webp"
+    },
+    {
+     "url": "/images/destinations/sylhet.webp",
+     "kb": 179,
+     "type": "image/webp"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "profile": "slow4g",
+ "label": "Slow 4G: 150 ms, 1.6 Mbps, CPU ×4",
+ "viewport": "390x844 phone, English UI",
+ "ops": {
+  "Publish a reply": {
+   "who": "CMOD",
+   "samples": 5,
+   "errors": [],
+   "done": {
+    "n": 5,
+    "median": 71,
+    "min": 60,
+    "max": 76,
+    "p95": null
+   },
+   "feedback": {
+    "n": 5,
+    "median": 5,
+    "min": 5,
+    "max": 6,
+    "p95": null
+   },
+   "inp": null
+  },
+  "Calculate an estimate": {
+   "who": "VER",
+   "samples": 5,
+   "errors": [],
+   "done": {
+    "n": 5,
+    "median": 277,
+    "min": 270,
+    "max": 286,
+    "p95": null
+   },
+   "feedback": {
+    "n": 5,
+    "median": 9,
+    "min": 8,
+    "max": 9,
+    "p95": null
+   },
+   "inp": {
+    "n": 5,
+    "median": 16,
+    "min": 16,
+    "max": 32,
+    "p95": null
+   }
+  }
+ }
+}

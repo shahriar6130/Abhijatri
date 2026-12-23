@@ -1,0 +1,23 @@
+{
+ "url": "http://localhost:4173/overview",
+ "fetchTime": "2026-12-22T19:26:58.106Z",
+ "lighthouse": "12.8.2",
+ "settings": {
+  "formFactor": "mobile",
+  "throttling": "simulate"
+ },
+ "scores": {
+  "performance": 79,
+  "accessibility": 100,
+  "best-practices": 100
+ },
+ "metrics": {
+  "first-contentful-paint": 1960,
+  "largest-contentful-paint": 5123,
+  "total-blocking-time": 0,
+  "speed-index": 3155,
+  "interactive": 5243
+ },
+ "cls": 0.0001,
+ "failed_a11y": []
+}

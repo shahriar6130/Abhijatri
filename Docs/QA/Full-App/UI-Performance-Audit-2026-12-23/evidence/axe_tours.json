@@ -1,0 +1,74 @@
+{
+ "/tours": {
+  "light": [],
+  "dark": []
+ },
+ "/tours/find": {
+  "light": [],
+  "dark": []
+ },
+ "/tours/find/people": {
+  "light": [],
+  "dark": []
+ },
+ "/tours/new": {
+  "light": [],
+  "dark": []
+ },
+ "/tours/:tour": {
+  "light": [],
+  "dark": []
+ },
+ "/tours/:tour/tourmates": {
+  "light": [],
+  "dark": []
+ },
+ "/tours/:tour/itinerary": {
+  "light": [],
+  "dark": []
+ },
+ "/tours/:tour/discussion": {
+  "light": [
+   {
+    "id": "scrollable-region-focusable",
+    "impact": "serious",
+    "n": 1,
+    "help": "Scrollable region must have keyboard access",
+    "eg": [
+     {
+      "html": "<div class=\"max-h-96 overflow-y-auto flex flex-col gap-2\">",
+      "why": "Element should have focusable content",
+      "target": ".max-h-96"
+     }
+    ]
+   }
+  ],
+  "dark": [
+   {
+    "id": "scrollable-region-focusable",
+    "impact": "serious",
+    "n": 1,
+    "help": "Scrollable region must have keyboard access",
+    "eg": [
+     {
+      "html": "<div class=\"max-h-96 overflow-y-auto flex flex-col gap-2\">",
+      "why": "Element should have focusable content",
+      "target": ".max-h-96"
+     }
+    ]
+   }
+  ]
+ },
+ "/tours/:tour/budget": {
+  "light": [],
+  "dark": []
+ },
+ "/tours/:tour/safety": {
+  "light": [],
+  "dark": []
+ },
+ "/tours/preferences": {
+  "light": [],
+  "dark": []
+ }
+}

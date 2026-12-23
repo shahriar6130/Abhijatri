@@ -1,0 +1,62 @@
+{
+ "/": {
+  "light": [],
+  "dark": []
+ },
+ "/overview": {
+  "light": [],
+  "dark": []
+ },
+ "/destinations": {
+  "light": [],
+  "dark": []
+ },
+ "/destinations/:sajek": {
+  "light": [],
+  "dark": []
+ },
+ "/planner": {
+  "light": [],
+  "dark": []
+ },
+ "/offline-packs": {
+  "light": [],
+  "dark": []
+ },
+ "/reviews": {
+  "light": [],
+  "dark": []
+ },
+ "/reviews/write": {
+  "light": [],
+  "dark": []
+ },
+ "/login": {
+  "light": [],
+  "dark": []
+ },
+ "/register": {
+  "light": [],
+  "dark": []
+ },
+ "/forgot-password": {
+  "light": [],
+  "dark": []
+ },
+ "/guest": {
+  "light": [],
+  "dark": []
+ },
+ "/privacy": {
+  "light": [],
+  "dark": []
+ },
+ "/takedown": {
+  "light": [],
+  "dark": []
+ },
+ "/this-page-does-not-exist": {
+  "light": [],
+  "dark": []
+ }
+}

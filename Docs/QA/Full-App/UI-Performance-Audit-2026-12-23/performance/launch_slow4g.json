@@ -1,0 +1,2354 @@
+{
+ "profile": "slow4g",
+ "label": "Slow 4G: 150 ms, 1.6 Mbps, CPU ×4",
+ "viewport": "390x844 phone",
+ "build": "vite preview of production build, local",
+ "results": {
+  "/": {
+   "name": "Front page",
+   "cold": {
+    "ttfb": {
+     "n": 5,
+     "median": 150.70000000298023,
+     "min": 150.60000000149012,
+     "max": 151,
+     "p95": null
+    },
+    "fcp": {
+     "n": 5,
+     "median": 660,
+     "min": 660,
+     "max": 708,
+     "p95": null
+    },
+    "lcp": {
+     "n": 5,
+     "median": 1904,
+     "min": 1888,
+     "max": 1916,
+     "p95": null
+    },
+    "cls": {
+     "n": 5,
+     "median": 0.0005,
+     "min": 0.0005,
+     "max": 0.0005,
+     "p95": null
+    },
+    "dcl": {
+     "n": 5,
+     "median": 1275.2999999970198,
+     "min": 1273.5,
+     "max": 1276.3000000044703,
+     "p95": null
+    },
+    "load": {
+     "n": 5,
+     "median": 1275.2999999970198,
+     "min": 1273.5,
+     "max": 1276.3999999985099,
+     "p95": null
+    },
+    "content": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "tbt": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "longTasks": {
+     "n": 5,
+     "median": 1,
+     "min": 1,
+     "max": 1,
+     "p95": null
+    },
+    "longest": {
+     "n": 5,
+     "median": 143,
+     "min": 142,
+     "max": 182,
+     "p95": null
+    },
+    "requests": {
+     "n": 5,
+     "median": 17,
+     "min": 17,
+     "max": 17,
+     "p95": null
+    },
+    "transferKB": {
+     "n": 5,
+     "median": 542,
+     "min": 542,
+     "max": 542,
+     "p95": null
+    },
+    "jsKB": {
+     "n": 5,
+     "median": 164,
+     "min": 164,
+     "max": 164,
+     "p95": null
+    },
+    "dom": {
+     "n": 5,
+     "median": 178,
+     "min": 178,
+     "max": 178,
+     "p95": null
+    },
+    "wall": {
+     "n": 5,
+     "median": 4284,
+     "min": 4281,
+     "max": 4287,
+     "p95": null
+    }
+   },
+   "warm": {
+    "ttfb": {
+     "n": 5,
+     "median": 1.2000000029802322,
+     "min": 0.7999999970197678,
+     "max": 1.7000000029802322,
+     "p95": null
+    },
+    "fcp": {
+     "n": 5,
+     "median": 36,
+     "min": 32,
+     "max": 96,
+     "p95": null
+    },
+    "lcp": {
+     "n": 5,
+     "median": 116,
+     "min": 112,
+     "max": 184,
+     "p95": null
+    },
+    "cls": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "dcl": {
+     "n": 5,
+     "median": 46.100000001490116,
+     "min": 43.79999999701977,
+     "max": 108.40000000596046,
+     "p95": null
+    },
+    "load": {
+     "n": 5,
+     "median": 46.100000001490116,
+     "min": 43.79999999701977,
+     "max": 108.40000000596046,
+     "p95": null
+    },
+    "content": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "tbt": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "longTasks": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "longest": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "requests": {
+     "n": 5,
+     "median": 16,
+     "min": 16,
+     "max": 16,
+     "p95": null
+    },
+    "transferKB": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "jsKB": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "dom": {
+     "n": 5,
+     "median": 166,
+     "min": 166,
+     "max": 166,
+     "p95": null
+    },
+    "wall": {
+     "n": 5,
+     "median": 2553,
+     "min": 2550,
+     "max": 2616,
+     "p95": null
+    }
+   },
+   "rawCold": [
+    {
+     "ttfb": 151,
+     "fcp": 660,
+     "lcp": 1916,
+     "cls": 0.0005,
+     "dcl": 1276.3000000044703,
+     "load": 1276.3999999985099,
+     "content": 0,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 143,
+     "requests": 17,
+     "transferKB": 542,
+     "jsKB": 164,
+     "dom": 178,
+     "wall": 4287
+    },
+    {
+     "ttfb": 150.60000000149012,
+     "fcp": 668,
+     "lcp": 1904,
+     "cls": 0.0005,
+     "dcl": 1275.8000000044703,
+     "load": 1275.8000000044703,
+     "content": 0,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 146,
+     "requests": 17,
+     "transferKB": 542,
+     "jsKB": 164,
+     "dom": 178,
+     "wall": 4285
+    },
+    {
+     "ttfb": 150.79999999701977,
+     "fcp": 708,
+     "lcp": 1888,
+     "cls": 0.0005,
+     "dcl": 1275.2999999970198,
+     "load": 1275.2999999970198,
+     "content": 0,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 182,
+     "requests": 17,
+     "transferKB": 542,
+     "jsKB": 164,
+     "dom": 178,
+     "wall": 4284
+    },
+    {
+     "ttfb": 150.69999999552965,
+     "fcp": 660,
+     "lcp": 1912,
+     "cls": 0.0005,
+     "dcl": 1273.5,
+     "load": 1273.5,
+     "content": 0,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 143,
+     "requests": 17,
+     "transferKB": 542,
+     "jsKB": 164,
+     "dom": 178,
+     "wall": 4281
+    },
+    {
+     "ttfb": 150.70000000298023,
+     "fcp": 660,
+     "lcp": 1904,
+     "cls": 0.0005,
+     "dcl": 1274.4000000059605,
+     "load": 1274.4000000059605,
+     "content": 0,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 142,
+     "requests": 17,
+     "transferKB": 542,
+     "jsKB": 164,
+     "dom": 178,
+     "wall": 4283
+    }
+   ],
+   "rawWarm": [
+    {
+     "ttfb": 1.7000000029802322,
+     "fcp": 32,
+     "lcp": 112,
+     "cls": 0,
+     "dcl": 43.79999999701977,
+     "load": 43.79999999701977,
+     "content": 0,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 16,
+     "transferKB": 0,
+     "jsKB": 0,
+     "dom": 166,
+     "wall": 2550
+    },
+    {
+     "ttfb": 1.5,
+     "fcp": 96,
+     "lcp": 184,
+     "cls": 0,
+     "dcl": 108.40000000596046,
+     "load": 108.40000000596046,
+     "content": 0,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 16,
+     "transferKB": 0,
+     "jsKB": 0,
+     "dom": 166,
+     "wall": 2616
+    },
+    {
+     "ttfb": 1.1000000014901161,
+     "fcp": 36,
+     "lcp": 124,
+     "cls": 0,
+     "dcl": 47.100000001490116,
+     "load": 47.100000001490116,
+     "content": 0,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 16,
+     "transferKB": 0,
+     "jsKB": 0,
+     "dom": 166,
+     "wall": 2556
+    },
+    {
+     "ttfb": 0.7999999970197678,
+     "fcp": 52,
+     "lcp": 116,
+     "cls": 0,
+     "dcl": 46.100000001490116,
+     "load": 46.100000001490116,
+     "content": 0,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 16,
+     "transferKB": 0,
+     "jsKB": 0,
+     "dom": 166,
+     "wall": 2553
+    },
+    {
+     "ttfb": 1.2000000029802322,
+     "fcp": 32,
+     "lcp": 116,
+     "cls": 0,
+     "dcl": 44.30000000447035,
+     "load": 44.400000005960464,
+     "content": 0,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 16,
+     "transferKB": 0,
+     "jsKB": 0,
+     "dom": 166,
+     "wall": 2550
+    }
+   ]
+  },
+  "/overview": {
+   "name": "Overview",
+   "cold": {
+    "ttfb": {
+     "n": 5,
+     "median": 150.69999999552965,
+     "min": 150.60000000149012,
+     "max": 150.79999999701977,
+     "p95": null
+    },
+    "fcp": {
+     "n": 5,
+     "median": 676,
+     "min": 668,
+     "max": 692,
+     "p95": null
+    },
+    "lcp": {
+     "n": 5,
+     "median": 1656,
+     "min": 1636,
+     "max": 3460,
+     "p95": null
+    },
+    "cls": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "dcl": {
+     "n": 5,
+     "median": 1281.5,
+     "min": 1278.7000000029802,
+     "max": 1283.1999999955297,
+     "p95": null
+    },
+    "load": {
+     "n": 5,
+     "median": 1281.5,
+     "min": 1278.8000000044703,
+     "max": 1283.2999999970198,
+     "p95": null
+    },
+    "content": {
+     "n": 5,
+     "median": 1328.8000000044703,
+     "min": 1326.6999999955297,
+     "max": 1333.6000000014901,
+     "p95": null
+    },
+    "tbt": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "longTasks": {
+     "n": 5,
+     "median": 1,
+     "min": 1,
+     "max": 1,
+     "p95": null
+    },
+    "longest": {
+     "n": 5,
+     "median": 151,
+     "min": 141,
+     "max": 162,
+     "p95": null
+    },
+    "requests": {
+     "n": 5,
+     "median": 23,
+     "min": 21,
+     "max": 23,
+     "p95": null
+    },
+    "transferKB": {
+     "n": 5,
+     "median": 379,
+     "min": 379,
+     "max": 548,
+     "p95": null
+    },
+    "jsKB": {
+     "n": 5,
+     "median": 164,
+     "min": 164,
+     "max": 164,
+     "p95": null
+    },
+    "dom": {
+     "n": 5,
+     "median": 294,
+     "min": 294,
+     "max": 294,
+     "p95": null
+    },
+    "wall": {
+     "n": 5,
+     "median": 4290,
+     "min": 4287,
+     "max": 4293,
+     "p95": null
+    }
+   },
+   "warm": {
+    "ttfb": {
+     "n": 5,
+     "median": 0.9000000059604645,
+     "min": 0.8999999985098839,
+     "max": 1.6000000014901161,
+     "p95": null
+    },
+    "fcp": {
+     "n": 5,
+     "median": 32,
+     "min": 28,
+     "max": 44,
+     "p95": null
+    },
+    "lcp": {
+     "n": 5,
+     "median": 288,
+     "min": 272,
+     "max": 316,
+     "p95": null
+    },
+    "cls": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "dcl": {
+     "n": 5,
+     "median": 41.70000000298023,
+     "min": 39.70000000298023,
+     "max": 43.20000000298023,
+     "p95": null
+    },
+    "load": {
+     "n": 5,
+     "median": 42.100000001490116,
+     "min": 39.70000000298023,
+     "max": 43.20000000298023,
+     "p95": null
+    },
+    "content": {
+     "n": 5,
+     "median": 72.80000000447035,
+     "min": 69.89999999850988,
+     "max": 74.70000000298023,
+     "p95": null
+    },
+    "tbt": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "longTasks": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "longest": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "requests": {
+     "n": 5,
+     "median": 22,
+     "min": 22,
+     "max": 22,
+     "p95": null
+    },
+    "transferKB": {
+     "n": 5,
+     "median": 1,
+     "min": 1,
+     "max": 1,
+     "p95": null
+    },
+    "jsKB": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "dom": {
+     "n": 5,
+     "median": 282,
+     "min": 282,
+     "max": 282,
+     "p95": null
+    },
+    "wall": {
+     "n": 5,
+     "median": 2548,
+     "min": 2546,
+     "max": 2550,
+     "p95": null
+    }
+   },
+   "rawCold": [
+    {
+     "ttfb": 150.70000000298023,
+     "fcp": 676,
+     "lcp": 1636,
+     "cls": 0,
+     "dcl": 1281.5,
+     "load": 1281.5,
+     "content": 1328.5,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 146,
+     "requests": 23,
+     "transferKB": 379,
+     "jsKB": 164,
+     "dom": 294,
+     "wall": 4290
+    },
+    {
+     "ttfb": 150.60000000149012,
+     "fcp": 676,
+     "lcp": 3460,
+     "cls": 0,
+     "dcl": 1278.7000000029802,
+     "load": 1278.8000000044703,
+     "content": 1328.8000000044703,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 156,
+     "requests": 21,
+     "transferKB": 548,
+     "jsKB": 164,
+     "dom": 294,
+     "wall": 4287
+    },
+    {
+     "ttfb": 150.60000000149012,
+     "fcp": 676,
+     "lcp": 1640,
+     "cls": 0,
+     "dcl": 1282.3999999985099,
+     "load": 1282.3999999985099,
+     "content": 1331.5,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 151,
+     "requests": 23,
+     "transferKB": 379,
+     "jsKB": 164,
+     "dom": 294,
+     "wall": 4292
+    },
+    {
+     "ttfb": 150.79999999701977,
+     "fcp": 692,
+     "lcp": 1656,
+     "cls": 0,
+     "dcl": 1283.1999999955297,
+     "load": 1283.2999999970198,
+     "content": 1333.6000000014901,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 162,
+     "requests": 23,
+     "transferKB": 379,
+     "jsKB": 164,
+     "dom": 294,
+     "wall": 4293
+    },
+    {
+     "ttfb": 150.69999999552965,
+     "fcp": 668,
+     "lcp": 3460,
+     "cls": 0,
+     "dcl": 1280.5,
+     "load": 1280.5,
+     "content": 1326.6999999955297,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 141,
+     "requests": 21,
+     "transferKB": 548,
+     "jsKB": 164,
+     "dom": 294,
+     "wall": 4289
+    }
+   ],
+   "rawWarm": [
+    {
+     "ttfb": 0.8999999985098839,
+     "fcp": 44,
+     "lcp": 284,
+     "cls": 0,
+     "dcl": 41.5,
+     "load": 42.100000001490116,
+     "content": 74.70000000298023,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 22,
+     "transferKB": 1,
+     "jsKB": 0,
+     "dom": 282,
+     "wall": 2548
+    },
+    {
+     "ttfb": 0.9000000059604645,
+     "fcp": 32,
+     "lcp": 316,
+     "cls": 0,
+     "dcl": 42.20000000298023,
+     "load": 42.20000000298023,
+     "content": 72.80000000447035,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 22,
+     "transferKB": 1,
+     "jsKB": 0,
+     "dom": 282,
+     "wall": 2548
+    },
+    {
+     "ttfb": 1.6000000014901161,
+     "fcp": 32,
+     "lcp": 288,
+     "cls": 0,
+     "dcl": 43.20000000298023,
+     "load": 43.20000000298023,
+     "content": 71.80000000447035,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 22,
+     "transferKB": 1,
+     "jsKB": 0,
+     "dom": 282,
+     "wall": 2550
+    },
+    {
+     "ttfb": 0.8999999985098839,
+     "fcp": 28,
+     "lcp": 272,
+     "cls": 0,
+     "dcl": 39.70000000298023,
+     "load": 39.70000000298023,
+     "content": 74.39999999850988,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 22,
+     "transferKB": 1,
+     "jsKB": 0,
+     "dom": 282,
+     "wall": 2546
+    },
+    {
+     "ttfb": 1,
+     "fcp": 32,
+     "lcp": 292,
+     "cls": 0,
+     "dcl": 41.70000000298023,
+     "load": 41.70000000298023,
+     "content": 69.89999999850988,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 22,
+     "transferKB": 1,
+     "jsKB": 0,
+     "dom": 282,
+     "wall": 2546
+    }
+   ]
+  },
+  "/destinations": {
+   "name": "Destinations list",
+   "cold": {
+    "ttfb": {
+     "n": 5,
+     "median": 150.60000000149012,
+     "min": 150.59999999403954,
+     "max": 150.70000000298023,
+     "p95": null
+    },
+    "fcp": {
+     "n": 5,
+     "median": 672,
+     "min": 668,
+     "max": 676,
+     "p95": null
+    },
+    "lcp": {
+     "n": 5,
+     "median": 3464,
+     "min": 1672,
+     "max": 3644,
+     "p95": null
+    },
+    "cls": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "dcl": {
+     "n": 5,
+     "median": 1276.6000000014901,
+     "min": 1275.2999999970198,
+     "max": 1283.6000000014901,
+     "p95": null
+    },
+    "load": {
+     "n": 5,
+     "median": 1276.6999999955297,
+     "min": 1275.3999999985099,
+     "max": 1283.6000000014901,
+     "p95": null
+    },
+    "content": {
+     "n": 5,
+     "median": 1329.8999999985099,
+     "min": 1326,
+     "max": 1340,
+     "p95": null
+    },
+    "tbt": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "longTasks": {
+     "n": 5,
+     "median": 1,
+     "min": 1,
+     "max": 1,
+     "p95": null
+    },
+    "longest": {
+     "n": 5,
+     "median": 151,
+     "min": 148,
+     "max": 154,
+     "p95": null
+    },
+    "requests": {
+     "n": 5,
+     "median": 16,
+     "min": 16,
+     "max": 18,
+     "p95": null
+    },
+    "transferKB": {
+     "n": 5,
+     "median": 548,
+     "min": 379,
+     "max": 548,
+     "p95": null
+    },
+    "jsKB": {
+     "n": 5,
+     "median": 164,
+     "min": 164,
+     "max": 164,
+     "p95": null
+    },
+    "dom": {
+     "n": 5,
+     "median": 271,
+     "min": 271,
+     "max": 271,
+     "p95": null
+    },
+    "wall": {
+     "n": 5,
+     "median": 4285,
+     "min": 4283,
+     "max": 4292,
+     "p95": null
+    }
+   },
+   "warm": {
+    "ttfb": {
+     "n": 5,
+     "median": 1,
+     "min": 0.9000000059604645,
+     "max": 1,
+     "p95": null
+    },
+    "fcp": {
+     "n": 5,
+     "median": 32,
+     "min": 28,
+     "max": 36,
+     "p95": null
+    },
+    "lcp": {
+     "n": 5,
+     "median": 312,
+     "min": 288,
+     "max": 320,
+     "p95": null
+    },
+    "cls": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "dcl": {
+     "n": 5,
+     "median": 41.80000000447035,
+     "min": 40.70000000298023,
+     "max": 45.70000000298023,
+     "p95": null
+    },
+    "load": {
+     "n": 5,
+     "median": 42.100000001490116,
+     "min": 40.70000000298023,
+     "max": 45.70000000298023,
+     "p95": null
+    },
+    "content": {
+     "n": 5,
+     "median": 75.40000000596046,
+     "min": 68.70000000298023,
+     "max": 80,
+     "p95": null
+    },
+    "tbt": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "longTasks": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "longest": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "requests": {
+     "n": 5,
+     "median": 17,
+     "min": 17,
+     "max": 17,
+     "p95": null
+    },
+    "transferKB": {
+     "n": 5,
+     "median": 1,
+     "min": 1,
+     "max": 1,
+     "p95": null
+    },
+    "jsKB": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "dom": {
+     "n": 5,
+     "median": 259,
+     "min": 259,
+     "max": 259,
+     "p95": null
+    },
+    "wall": {
+     "n": 5,
+     "median": 2548,
+     "min": 2545,
+     "max": 2552,
+     "p95": null
+    }
+   },
+   "rawCold": [
+    {
+     "ttfb": 150.69999999552965,
+     "fcp": 676,
+     "lcp": 3644,
+     "cls": 0,
+     "dcl": 1283.6000000014901,
+     "load": 1283.6000000014901,
+     "content": 1340,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 149,
+     "requests": 16,
+     "transferKB": 548,
+     "jsKB": 164,
+     "dom": 271,
+     "wall": 4292
+    },
+    {
+     "ttfb": 150.60000000149012,
+     "fcp": 668,
+     "lcp": 1684,
+     "cls": 0,
+     "dcl": 1275.2999999970198,
+     "load": 1275.3999999985099,
+     "content": 1332.6000000014901,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 148,
+     "requests": 18,
+     "transferKB": 379,
+     "jsKB": 164,
+     "dom": 271,
+     "wall": 4285
+    },
+    {
+     "ttfb": 150.59999999403954,
+     "fcp": 672,
+     "lcp": 3464,
+     "cls": 0,
+     "dcl": 1276.7999999970198,
+     "load": 1276.7999999970198,
+     "content": 1328.5,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 151,
+     "requests": 16,
+     "transferKB": 548,
+     "jsKB": 164,
+     "dom": 271,
+     "wall": 4284
+    },
+    {
+     "ttfb": 150.70000000298023,
+     "fcp": 672,
+     "lcp": 1672,
+     "cls": 0,
+     "dcl": 1276.1000000014901,
+     "load": 1276.2000000029802,
+     "content": 1326,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 154,
+     "requests": 18,
+     "transferKB": 379,
+     "jsKB": 164,
+     "dom": 271,
+     "wall": 4283
+    },
+    {
+     "ttfb": 150.60000000149012,
+     "fcp": 672,
+     "lcp": 3488,
+     "cls": 0,
+     "dcl": 1276.6000000014901,
+     "load": 1276.6999999955297,
+     "content": 1329.8999999985099,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 152,
+     "requests": 16,
+     "transferKB": 548,
+     "jsKB": 164,
+     "dom": 271,
+     "wall": 4285
+    }
+   ],
+   "rawWarm": [
+    {
+     "ttfb": 1,
+     "fcp": 32,
+     "lcp": 320,
+     "cls": 0,
+     "dcl": 44.70000000298023,
+     "load": 44.70000000298023,
+     "content": 76.89999999850988,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 17,
+     "transferKB": 1,
+     "jsKB": 0,
+     "dom": 259,
+     "wall": 2551
+    },
+    {
+     "ttfb": 0.9000000059604645,
+     "fcp": 28,
+     "lcp": 288,
+     "cls": 0,
+     "dcl": 40.70000000298023,
+     "load": 40.70000000298023,
+     "content": 68.70000000298023,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 17,
+     "transferKB": 1,
+     "jsKB": 0,
+     "dom": 259,
+     "wall": 2548
+    },
+    {
+     "ttfb": 1,
+     "fcp": 32,
+     "lcp": 320,
+     "cls": 0,
+     "dcl": 41,
+     "load": 41.100000001490116,
+     "content": 70,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 17,
+     "transferKB": 1,
+     "jsKB": 0,
+     "dom": 259,
+     "wall": 2545
+    },
+    {
+     "ttfb": 1,
+     "fcp": 36,
+     "lcp": 304,
+     "cls": 0,
+     "dcl": 45.70000000298023,
+     "load": 45.70000000298023,
+     "content": 75.40000000596046,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 17,
+     "transferKB": 1,
+     "jsKB": 0,
+     "dom": 259,
+     "wall": 2552
+    },
+    {
+     "ttfb": 0.9000000059604645,
+     "fcp": 32,
+     "lcp": 312,
+     "cls": 0,
+     "dcl": 41.80000000447035,
+     "load": 42.100000001490116,
+     "content": 80,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 17,
+     "transferKB": 1,
+     "jsKB": 0,
+     "dom": 259,
+     "wall": 2547
+    }
+   ]
+  },
+  "/destinations/ea432771-6cdb-542b-88f7-48815c949a43": {
+   "name": "Destination guide (Sajek)",
+   "cold": {
+    "ttfb": {
+     "n": 5,
+     "median": 150.70000000298023,
+     "min": 150.69999999552965,
+     "max": 150.79999999701977,
+     "p95": null
+    },
+    "fcp": {
+     "n": 5,
+     "median": 664,
+     "min": 660,
+     "max": 700,
+     "p95": null
+    },
+    "lcp": {
+     "n": 5,
+     "median": 3196,
+     "min": 3184,
+     "max": 3204,
+     "p95": null
+    },
+    "cls": {
+     "n": 5,
+     "median": 0.0001,
+     "min": 0.0001,
+     "max": 0.0001,
+     "p95": null
+    },
+    "dcl": {
+     "n": 5,
+     "median": 1274.1000000014901,
+     "min": 1273.3000000044703,
+     "max": 1275.6000000014901,
+     "p95": null
+    },
+    "load": {
+     "n": 5,
+     "median": 1274.2000000029802,
+     "min": 1273.3000000044703,
+     "max": 1275.6000000014901,
+     "p95": null
+    },
+    "content": {
+     "n": 5,
+     "median": 1624.3999999985099,
+     "min": 1615.4000000059605,
+     "max": 1639.2000000029802,
+     "p95": null
+    },
+    "tbt": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "longTasks": {
+     "n": 5,
+     "median": 1,
+     "min": 1,
+     "max": 1,
+     "p95": null
+    },
+    "longest": {
+     "n": 5,
+     "median": 144,
+     "min": 142,
+     "max": 180,
+     "p95": null
+    },
+    "requests": {
+     "n": 5,
+     "median": 18,
+     "min": 18,
+     "max": 22,
+     "p95": null
+    },
+    "transferKB": {
+     "n": 5,
+     "median": 477,
+     "min": 477,
+     "max": 477,
+     "p95": null
+    },
+    "jsKB": {
+     "n": 5,
+     "median": 164,
+     "min": 164,
+     "max": 164,
+     "p95": null
+    },
+    "dom": {
+     "n": 5,
+     "median": 541,
+     "min": 541,
+     "max": 541,
+     "p95": null
+    },
+    "wall": {
+     "n": 5,
+     "median": 4286,
+     "min": 4286,
+     "max": 4294,
+     "p95": null
+    }
+   },
+   "warm": {
+    "ttfb": {
+     "n": 5,
+     "median": 0.8999999985098839,
+     "min": 0.7999999970197678,
+     "max": 1.3999999985098839,
+     "p95": null
+    },
+    "fcp": {
+     "n": 5,
+     "median": 32,
+     "min": 28,
+     "max": 32,
+     "p95": null
+    },
+    "lcp": {
+     "n": 5,
+     "median": 148,
+     "min": 144,
+     "max": 164,
+     "p95": null
+    },
+    "cls": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "dcl": {
+     "n": 5,
+     "median": 41.69999999552965,
+     "min": 40.899999998509884,
+     "max": 46,
+     "p95": null
+    },
+    "load": {
+     "n": 5,
+     "median": 41.69999999552965,
+     "min": 40.899999998509884,
+     "max": 46,
+     "p95": null
+    },
+    "content": {
+     "n": 5,
+     "median": 106.5,
+     "min": 104,
+     "max": 118.39999999850988,
+     "p95": null
+    },
+    "tbt": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "longTasks": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "longest": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "requests": {
+     "n": 5,
+     "median": 23,
+     "min": 19,
+     "max": 23,
+     "p95": null
+    },
+    "transferKB": {
+     "n": 5,
+     "median": 1,
+     "min": 1,
+     "max": 1,
+     "p95": null
+    },
+    "jsKB": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "dom": {
+     "n": 5,
+     "median": 529,
+     "min": 529,
+     "max": 529,
+     "p95": null
+    },
+    "wall": {
+     "n": 5,
+     "median": 2551,
+     "min": 2548,
+     "max": 2557,
+     "p95": null
+    }
+   },
+   "rawCold": [
+    {
+     "ttfb": 150.70000000298023,
+     "fcp": 700,
+     "lcp": 3196,
+     "cls": 0.0001,
+     "dcl": 1275.1000000014901,
+     "load": 1275.2000000029802,
+     "content": 1639.2000000029802,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 180,
+     "requests": 22,
+     "transferKB": 477,
+     "jsKB": 164,
+     "dom": 541,
+     "wall": 4286
+    },
+    {
+     "ttfb": 150.70000000298023,
+     "fcp": 676,
+     "lcp": 3204,
+     "cls": 0.0001,
+     "dcl": 1275.6000000014901,
+     "load": 1275.6000000014901,
+     "content": 1633.7000000029802,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 155,
+     "requests": 22,
+     "transferKB": 477,
+     "jsKB": 164,
+     "dom": 541,
+     "wall": 4294
+    },
+    {
+     "ttfb": 150.69999999552965,
+     "fcp": 660,
+     "lcp": 3184,
+     "cls": 0.0001,
+     "dcl": 1273.3999999985099,
+     "load": 1273.3999999985099,
+     "content": 1624.3999999985099,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 142,
+     "requests": 18,
+     "transferKB": 477,
+     "jsKB": 164,
+     "dom": 541,
+     "wall": 4289
+    },
+    {
+     "ttfb": 150.70000000298023,
+     "fcp": 664,
+     "lcp": 3184,
+     "cls": 0.0001,
+     "dcl": 1273.3000000044703,
+     "load": 1273.3000000044703,
+     "content": 1615.4000000059605,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 144,
+     "requests": 18,
+     "transferKB": 477,
+     "jsKB": 164,
+     "dom": 541,
+     "wall": 4286
+    },
+    {
+     "ttfb": 150.79999999701977,
+     "fcp": 660,
+     "lcp": 3200,
+     "cls": 0.0001,
+     "dcl": 1274.1000000014901,
+     "load": 1274.2000000029802,
+     "content": 1623.2999999970198,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 142,
+     "requests": 18,
+     "transferKB": 477,
+     "jsKB": 164,
+     "dom": 541,
+     "wall": 4286
+    }
+   ],
+   "rawWarm": [
+    {
+     "ttfb": 1.3999999985098839,
+     "fcp": 32,
+     "lcp": 164,
+     "cls": 0,
+     "dcl": 46,
+     "load": 46,
+     "content": 118.39999999850988,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 23,
+     "transferKB": 1,
+     "jsKB": 0,
+     "dom": 529,
+     "wall": 2557
+    },
+    {
+     "ttfb": 1,
+     "fcp": 32,
+     "lcp": 148,
+     "cls": 0,
+     "dcl": 41.79999999701977,
+     "load": 41.79999999701977,
+     "content": 107.19999999552965,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 23,
+     "transferKB": 1,
+     "jsKB": 0,
+     "dom": 529,
+     "wall": 2552
+    },
+    {
+     "ttfb": 0.7999999970197678,
+     "fcp": 32,
+     "lcp": 148,
+     "cls": 0,
+     "dcl": 41.69999999552965,
+     "load": 41.69999999552965,
+     "content": 106.5,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 23,
+     "transferKB": 1,
+     "jsKB": 0,
+     "dom": 529,
+     "wall": 2551
+    },
+    {
+     "ttfb": 0.7999999970197678,
+     "fcp": 32,
+     "lcp": 144,
+     "cls": 0,
+     "dcl": 40.899999998509884,
+     "load": 40.899999998509884,
+     "content": 104.39999999850988,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 19,
+     "transferKB": 1,
+     "jsKB": 0,
+     "dom": 529,
+     "wall": 2548
+    },
+    {
+     "ttfb": 0.8999999985098839,
+     "fcp": 28,
+     "lcp": 144,
+     "cls": 0,
+     "dcl": 41,
+     "load": 41,
+     "content": 104,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 19,
+     "transferKB": 1,
+     "jsKB": 0,
+     "dom": 529,
+     "wall": 2548
+    }
+   ]
+  },
+  "/planner": {
+   "name": "Cost planner",
+   "cold": {
+    "ttfb": {
+     "n": 5,
+     "median": 150.70000000298023,
+     "min": 150.70000000298023,
+     "max": 150.80000000447035,
+     "p95": null
+    },
+    "fcp": {
+     "n": 5,
+     "median": 664,
+     "min": 664,
+     "max": 676,
+     "p95": null
+    },
+    "lcp": {
+     "n": 5,
+     "median": 1604,
+     "min": 1596,
+     "max": 1608,
+     "p95": null
+    },
+    "cls": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "dcl": {
+     "n": 5,
+     "median": 1273.8000000044703,
+     "min": 1272.9000000059605,
+     "max": 1275.6000000014901,
+     "p95": null
+    },
+    "load": {
+     "n": 5,
+     "median": 1273.8000000044703,
+     "min": 1272.9000000059605,
+     "max": 1275.6000000014901,
+     "p95": null
+    },
+    "content": {
+     "n": 5,
+     "median": 1593.3999999985099,
+     "min": 1578.6000000014901,
+     "max": 1598.8999999985099,
+     "p95": null
+    },
+    "tbt": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "longTasks": {
+     "n": 5,
+     "median": 1,
+     "min": 1,
+     "max": 1,
+     "p95": null
+    },
+    "longest": {
+     "n": 5,
+     "median": 146,
+     "min": 144,
+     "max": 159,
+     "p95": null
+    },
+    "requests": {
+     "n": 5,
+     "median": 16,
+     "min": 16,
+     "max": 16,
+     "p95": null
+    },
+    "transferKB": {
+     "n": 5,
+     "median": 387,
+     "min": 387,
+     "max": 387,
+     "p95": null
+    },
+    "jsKB": {
+     "n": 5,
+     "median": 175,
+     "min": 175,
+     "max": 175,
+     "p95": null
+    },
+    "dom": {
+     "n": 5,
+     "median": 208,
+     "min": 208,
+     "max": 208,
+     "p95": null
+    },
+    "wall": {
+     "n": 5,
+     "median": 4283,
+     "min": 4283,
+     "max": 4287,
+     "p95": null
+    }
+   },
+   "warm": {
+    "ttfb": {
+     "n": 5,
+     "median": 1,
+     "min": 0.8999999985098839,
+     "max": 1.0999999940395355,
+     "p95": null
+    },
+    "fcp": {
+     "n": 5,
+     "median": 32,
+     "min": 32,
+     "max": 48,
+     "p95": null
+    },
+    "lcp": {
+     "n": 5,
+     "median": 112,
+     "min": 100,
+     "max": 116,
+     "p95": null
+    },
+    "cls": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "dcl": {
+     "n": 5,
+     "median": 41.600000001490116,
+     "min": 40.19999999552965,
+     "max": 48.899999998509884,
+     "p95": null
+    },
+    "load": {
+     "n": 5,
+     "median": 41.69999999552965,
+     "min": 40.19999999552965,
+     "max": 49,
+     "p95": null
+    },
+    "content": {
+     "n": 5,
+     "median": 97.10000000149012,
+     "min": 94.69999999552965,
+     "max": 109,
+     "p95": null
+    },
+    "tbt": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "longTasks": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "longest": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "requests": {
+     "n": 5,
+     "median": 15,
+     "min": 15,
+     "max": 15,
+     "p95": null
+    },
+    "transferKB": {
+     "n": 5,
+     "median": 1,
+     "min": 1,
+     "max": 1,
+     "p95": null
+    },
+    "jsKB": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "dom": {
+     "n": 5,
+     "median": 196,
+     "min": 196,
+     "max": 196,
+     "p95": null
+    },
+    "wall": {
+     "n": 5,
+     "median": 2548,
+     "min": 2547,
+     "max": 2555,
+     "p95": null
+    }
+   },
+   "rawCold": [
+    {
+     "ttfb": 150.70000000298023,
+     "fcp": 664,
+     "lcp": 1596,
+     "cls": 0,
+     "dcl": 1273.2999999970198,
+     "load": 1273.2999999970198,
+     "content": 1578.6000000014901,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 145,
+     "requests": 16,
+     "transferKB": 387,
+     "jsKB": 175,
+     "dom": 208,
+     "wall": 4283
+    },
+    {
+     "ttfb": 150.80000000447035,
+     "fcp": 676,
+     "lcp": 1604,
+     "cls": 0,
+     "dcl": 1272.9000000059605,
+     "load": 1272.9000000059605,
+     "content": 1594.6000000014901,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 159,
+     "requests": 16,
+     "transferKB": 387,
+     "jsKB": 175,
+     "dom": 208,
+     "wall": 4284
+    },
+    {
+     "ttfb": 150.70000000298023,
+     "fcp": 664,
+     "lcp": 1608,
+     "cls": 0,
+     "dcl": 1275.6000000014901,
+     "load": 1275.6000000014901,
+     "content": 1598.8999999985099,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 146,
+     "requests": 16,
+     "transferKB": 387,
+     "jsKB": 175,
+     "dom": 208,
+     "wall": 4287
+    },
+    {
+     "ttfb": 150.70000000298023,
+     "fcp": 668,
+     "lcp": 1596,
+     "cls": 0,
+     "dcl": 1273.8000000044703,
+     "load": 1273.8000000044703,
+     "content": 1585.4000000059605,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 147,
+     "requests": 16,
+     "transferKB": 387,
+     "jsKB": 175,
+     "dom": 208,
+     "wall": 4283
+    },
+    {
+     "ttfb": 150.70000000298023,
+     "fcp": 664,
+     "lcp": 1604,
+     "cls": 0,
+     "dcl": 1273.8000000044703,
+     "load": 1274.2000000029802,
+     "content": 1593.3999999985099,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 144,
+     "requests": 16,
+     "transferKB": 387,
+     "jsKB": 175,
+     "dom": 208,
+     "wall": 4283
+    }
+   ],
+   "rawWarm": [
+    {
+     "ttfb": 1.0999999940395355,
+     "fcp": 32,
+     "lcp": 112,
+     "cls": 0,
+     "dcl": 41.29999999701977,
+     "load": 41.29999999701977,
+     "content": 96.69999999552965,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 15,
+     "transferKB": 1,
+     "jsKB": 0,
+     "dom": 196,
+     "wall": 2548
+    },
+    {
+     "ttfb": 0.8999999985098839,
+     "fcp": 32,
+     "lcp": 112,
+     "cls": 0,
+     "dcl": 40.19999999552965,
+     "load": 40.19999999552965,
+     "content": 97.10000000149012,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 15,
+     "transferKB": 1,
+     "jsKB": 0,
+     "dom": 196,
+     "wall": 2547
+    },
+    {
+     "ttfb": 1,
+     "fcp": 48,
+     "lcp": 104,
+     "cls": 0,
+     "dcl": 42.5,
+     "load": 42.5,
+     "content": 98,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 15,
+     "transferKB": 1,
+     "jsKB": 0,
+     "dom": 196,
+     "wall": 2550
+    },
+    {
+     "ttfb": 1,
+     "fcp": 36,
+     "lcp": 116,
+     "cls": 0,
+     "dcl": 48.899999998509884,
+     "load": 49,
+     "content": 109,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 15,
+     "transferKB": 1,
+     "jsKB": 0,
+     "dom": 196,
+     "wall": 2555
+    },
+    {
+     "ttfb": 1,
+     "fcp": 32,
+     "lcp": 100,
+     "cls": 0,
+     "dcl": 41.600000001490116,
+     "load": 41.69999999552965,
+     "content": 94.69999999552965,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 15,
+     "transferKB": 1,
+     "jsKB": 0,
+     "dom": 196,
+     "wall": 2548
+    }
+   ]
+  },
+  "/offline-packs": {
+   "name": "Offline packs",
+   "cold": {
+    "ttfb": {
+     "n": 5,
+     "median": 150.69999999552965,
+     "min": 150.5,
+     "max": 150.79999999701977,
+     "p95": null
+    },
+    "fcp": {
+     "n": 5,
+     "median": 672,
+     "min": 664,
+     "max": 700,
+     "p95": null
+    },
+    "lcp": {
+     "n": 5,
+     "median": 1604,
+     "min": 1576,
+     "max": 1664,
+     "p95": null
+    },
+    "cls": {
+     "n": 5,
+     "median": 0.1385,
+     "min": 0.1385,
+     "max": 0.1881,
+     "p95": null
+    },
+    "dcl": {
+     "n": 5,
+     "median": 1274.7000000029802,
+     "min": 1272.0999999940395,
+     "max": 1303.1000000014901,
+     "p95": null
+    },
+    "load": {
+     "n": 5,
+     "median": 1274.7000000029802,
+     "min": 1272.0999999940395,
+     "max": 1303.1000000014901,
+     "p95": null
+    },
+    "content": {
+     "n": 5,
+     "median": 1591.7000000029802,
+     "min": 1560.7000000029802,
+     "max": 1647.5,
+     "p95": null
+    },
+    "tbt": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 10,
+     "p95": null
+    },
+    "longTasks": {
+     "n": 5,
+     "median": 1,
+     "min": 1,
+     "max": 2,
+     "p95": null
+    },
+    "longest": {
+     "n": 5,
+     "median": 152,
+     "min": 143,
+     "max": 158,
+     "p95": null
+    },
+    "requests": {
+     "n": 5,
+     "median": 22,
+     "min": 22,
+     "max": 22,
+     "p95": null
+    },
+    "transferKB": {
+     "n": 5,
+     "median": 391,
+     "min": 391,
+     "max": 391,
+     "p95": null
+    },
+    "jsKB": {
+     "n": 5,
+     "median": 171,
+     "min": 171,
+     "max": 171,
+     "p95": null
+    },
+    "dom": {
+     "n": 5,
+     "median": 195,
+     "min": 195,
+     "max": 195,
+     "p95": null
+    },
+    "wall": {
+     "n": 5,
+     "median": 4284,
+     "min": 4282,
+     "max": 4318,
+     "p95": null
+    }
+   },
+   "warm": {
+    "ttfb": {
+     "n": 5,
+     "median": 0.8999999985098839,
+     "min": 0.7999999970197678,
+     "max": 1.3999999985098839,
+     "p95": null
+    },
+    "fcp": {
+     "n": 5,
+     "median": 32,
+     "min": 32,
+     "max": 48,
+     "p95": null
+    },
+    "lcp": {
+     "n": 5,
+     "median": 112,
+     "min": 104,
+     "max": 124,
+     "p95": null
+    },
+    "cls": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "dcl": {
+     "n": 5,
+     "median": 43.5,
+     "min": 43.399999998509884,
+     "max": 45.19999999552965,
+     "p95": null
+    },
+    "load": {
+     "n": 5,
+     "median": 43.5,
+     "min": 43.399999998509884,
+     "max": 45.19999999552965,
+     "p95": null
+    },
+    "content": {
+     "n": 5,
+     "median": 104.29999999701977,
+     "min": 96.60000000149012,
+     "max": 109.5,
+     "p95": null
+    },
+    "tbt": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "longTasks": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "longest": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "requests": {
+     "n": 5,
+     "median": 21,
+     "min": 21,
+     "max": 21,
+     "p95": null
+    },
+    "transferKB": {
+     "n": 5,
+     "median": 2,
+     "min": 2,
+     "max": 2,
+     "p95": null
+    },
+    "jsKB": {
+     "n": 5,
+     "median": 0,
+     "min": 0,
+     "max": 0,
+     "p95": null
+    },
+    "dom": {
+     "n": 5,
+     "median": 183,
+     "min": 183,
+     "max": 183,
+     "p95": null
+    },
+    "wall": {
+     "n": 5,
+     "median": 2550,
+     "min": 2548,
+     "max": 2551,
+     "p95": null
+    }
+   },
+   "rawCold": [
+    {
+     "ttfb": 150.69999999552965,
+     "fcp": 664,
+     "lcp": 1596,
+     "cls": 0.1881,
+     "dcl": 1272.0999999940395,
+     "load": 1272.0999999940395,
+     "content": 1583.2999999970198,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 143,
+     "requests": 22,
+     "transferKB": 391,
+     "jsKB": 171,
+     "dom": 195,
+     "wall": 4282
+    },
+    {
+     "ttfb": 150.70000000298023,
+     "fcp": 664,
+     "lcp": 1576,
+     "cls": 0.1385,
+     "dcl": 1274.7000000029802,
+     "load": 1274.7000000029802,
+     "content": 1560.7000000029802,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 144,
+     "requests": 22,
+     "transferKB": 391,
+     "jsKB": 171,
+     "dom": 195,
+     "wall": 4284
+    },
+    {
+     "ttfb": 150.60000000149012,
+     "fcp": 680,
+     "lcp": 1612,
+     "cls": 0.1385,
+     "dcl": 1283.2999999970198,
+     "load": 1283.8999999985099,
+     "content": 1599.1000000014901,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 153,
+     "requests": 22,
+     "transferKB": 391,
+     "jsKB": 171,
+     "dom": 195,
+     "wall": 4292
+    },
+    {
+     "ttfb": 150.79999999701977,
+     "fcp": 700,
+     "lcp": 1664,
+     "cls": 0.1385,
+     "dcl": 1303.1000000014901,
+     "load": 1303.1000000014901,
+     "content": 1647.5,
+     "tbt": 10,
+     "longTasks": 2,
+     "longest": 158,
+     "requests": 22,
+     "transferKB": 391,
+     "jsKB": 171,
+     "dom": 195,
+     "wall": 4318
+    },
+    {
+     "ttfb": 150.5,
+     "fcp": 672,
+     "lcp": 1604,
+     "cls": 0.1385,
+     "dcl": 1274.7000000029802,
+     "load": 1274.7000000029802,
+     "content": 1591.7000000029802,
+     "tbt": 0,
+     "longTasks": 1,
+     "longest": 152,
+     "requests": 22,
+     "transferKB": 391,
+     "jsKB": 171,
+     "dom": 195,
+     "wall": 4284
+    }
+   ],
+   "rawWarm": [
+    {
+     "ttfb": 0.7999999970197678,
+     "fcp": 32,
+     "lcp": 104,
+     "cls": 0,
+     "dcl": 43.399999998509884,
+     "load": 43.399999998509884,
+     "content": 96.60000000149012,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 21,
+     "transferKB": 2,
+     "jsKB": 0,
+     "dom": 183,
+     "wall": 2550
+    },
+    {
+     "ttfb": 1,
+     "fcp": 48,
+     "lcp": 116,
+     "cls": 0,
+     "dcl": 43.5,
+     "load": 43.5,
+     "content": 106.80000000447035,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 21,
+     "transferKB": 2,
+     "jsKB": 0,
+     "dom": 183,
+     "wall": 2551
+    },
+    {
+     "ttfb": 1.3999999985098839,
+     "fcp": 32,
+     "lcp": 124,
+     "cls": 0,
+     "dcl": 43.399999998509884,
+     "load": 43.399999998509884,
+     "content": 109.5,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 21,
+     "transferKB": 2,
+     "jsKB": 0,
+     "dom": 183,
+     "wall": 2548
+    },
+    {
+     "ttfb": 0.8999999985098839,
+     "fcp": 32,
+     "lcp": 112,
+     "cls": 0,
+     "dcl": 45.19999999552965,
+     "load": 45.19999999552965,
+     "content": 104.29999999701977,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 21,
+     "transferKB": 2,
+     "jsKB": 0,
+     "dom": 183,
+     "wall": 2551
+    },
+    {
+     "ttfb": 0.8000000044703484,
+     "fcp": 32,
+     "lcp": 104,
+     "cls": 0,
+     "dcl": 44,
+     "load": 44,
+     "content": 97.80000000447035,
+     "tbt": 0,
+     "longTasks": 0,
+     "longest": 0,
+     "requests": 21,
+     "transferKB": 2,
+     "jsKB": 0,
+     "dom": 183,
+     "wall": 2550
+    }
+   ]
+  }
+ }
+}

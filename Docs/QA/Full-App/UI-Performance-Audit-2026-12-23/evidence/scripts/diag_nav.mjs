@@ -1,0 +1,7 @@
+import { chromium, B, people, ctxOpts, prefs, session } from './lib23.mjs';
+const br = await chromium.launch(); const c = await br.newContext({ ...ctxOpts('390x844'), storageState: await session(br, 'VER') }); await prefs(c, 'en', 'light'); const p = await c.newPage();
+await p.goto(B + '/communities/' + people.DC_sajek); await p.waitForTimeout(2500); await p.evaluate(() => { document.querySelectorAll('button').forEach(b => { if (/^OK$|Got it/.test(b.innerText.trim())) b.click(); }); });
+const t0 = Date.now(); const ev = []; p.on('request', r => ev.push(`+${Date.now() - t0} → ${r.resourceType()} ${new URL(r.url()).pathname.slice(0, 70)}`)); p.on('response', r => ev.push(`+${Date.now() - t0} ← ${r.status()} ${new URL(r.url()).pathname.slice(0, 70)}`));
+const ui = []; const iv = setInterval(async () => ui.push(`+${Date.now() - t0} ${await p.evaluate(() => (document.querySelector('main h1')?.innerText || '-').slice(0, 30) + ' busy=' + !!document.querySelector('[aria-busy=true],.animate-pulse') + ' path=' + location.pathname.slice(0, 30)).catch(() => '')}`), 40);
+await p.locator(`main a[href="/communities/posts/${people.POST_Q}"]`).first().click(); await p.locator('main h1:has-text("সাজেকের")').waitFor(); ev.push(`+${Date.now() - t0} DONE`); clearInterval(iv); await p.waitForTimeout(100);
+console.log(ev.join('\n')); console.log([...new Set(ui.map(x => x.replace(/^\+\d+ /, '')))].map(s => s).join('\n')); console.log(ui.filter((x, i) => i === 0 || x.replace(/^\+\d+ /, '') !== ui[i - 1].replace(/^\+\d+ /, '')).join('\n')); await br.close();

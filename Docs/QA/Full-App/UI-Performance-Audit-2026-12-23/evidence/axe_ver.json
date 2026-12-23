@@ -1,0 +1,50 @@
+{
+ "/communities": {
+  "light": [],
+  "dark": []
+ },
+ "/communities/sajek-travellers": {
+  "light": [],
+  "dark": []
+ },
+ "/communities/posts/:post": {
+  "light": [],
+  "dark": []
+ },
+ "/communities/sajek-travellers/new": {
+  "light": [],
+  "dark": []
+ },
+ "/account": {
+  "light": [],
+  "dark": []
+ },
+ "/account/notifications": {
+  "light": [],
+  "dark": []
+ },
+ "/account/verification": {
+  "light": [],
+  "dark": []
+ },
+ "/ledgers": {
+  "light": [],
+  "dark": []
+ },
+ "/ledgers/:ledger": {
+  "light": [],
+  "dark": []
+ },
+ "/ledgers/new": {
+  "light": [],
+  "dark": []
+ },
+ "/trips": {
+  "light": [],
+  "dark": []
+ },
+ "/account/delete": {
+  "light": [],
+  "dark": []
+ }
+}

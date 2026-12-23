@@ -1,0 +1,493 @@
+{
+ "profile": "slow4g",
+ "label": "Slow 4G: 150 ms, 1.6 Mbps, CPU ×4",
+ "viewport": "390x844 phone, English UI",
+ "ops": {
+  "Guest entry": {
+   "who": "anonymous",
+   "samples": 5,
+   "errors": [],
+   "done": {
+    "n": 5,
+    "median": 353,
+    "min": 338,
+    "max": 415,
+    "p95": null
+   },
+   "feedback": {
+    "n": 5,
+    "median": 6,
+    "min": 6,
+    "max": 6,
+    "p95": null
+   },
+   "inp": {
+    "n": 5,
+    "median": 48,
+    "min": 40,
+    "max": 48,
+    "p95": null
+   }
+  },
+  "Sign-in": {
+   "who": "anonymous",
+   "samples": 5,
+   "errors": [],
+   "done": {
+    "n": 5,
+    "median": 595,
+    "min": 592,
+    "max": 607,
+    "p95": null
+   },
+   "feedback": {
+    "n": 5,
+    "median": 7,
+    "min": 7,
+    "max": 8,
+    "p95": null
+   },
+   "inp": {
+    "n": 5,
+    "median": 16,
+    "min": 16,
+    "max": 16,
+    "p95": null
+   }
+  },
+  "Open destinations list": {
+   "who": "VER",
+   "samples": 5,
+   "errors": [],
+   "done": {
+    "n": 5,
+    "median": 16,
+    "min": 15,
+    "max": 17,
+    "p95": null
+   },
+   "feedback": {
+    "n": 5,
+    "median": 14,
+    "min": 13,
+    "max": 16,
+    "p95": null
+   },
+   "inp": null
+  },
+  "Open destination guide": {
+   "who": "VER",
+   "samples": 5,
+   "errors": [],
+   "done": {
+    "n": 5,
+    "median": 45,
+    "min": 44,
+    "max": 136,
+    "p95": null
+   },
+   "feedback": {
+    "n": 5,
+    "median": 2,
+    "min": 1,
+    "max": 2,
+    "p95": null
+   },
+   "inp": null
+  },
+  "Search destinations": {
+   "who": "VER",
+   "samples": 5,
+   "errors": [],
+   "done": {
+    "n": 5,
+    "median": 258,
+    "min": 244,
+    "max": 354,
+    "p95": null
+   },
+   "feedback": null,
+   "inp": {
+    "n": 5,
+    "median": 24,
+    "min": 16,
+    "max": 24,
+    "p95": null
+   }
+  },
+  "Open Community": {
+   "who": "VER",
+   "samples": 5,
+   "errors": [],
+   "done": {
+    "n": 5,
+    "median": 797,
+    "min": 791,
+    "max": 806,
+    "p95": null
+   },
+   "feedback": {
+    "n": 5,
+    "median": 13,
+    "min": 12,
+    "max": 16,
+    "p95": null
+   },
+   "inp": null
+  },
+  "Load community feed": {
+   "who": "VER",
+   "samples": 5,
+   "errors": [],
+   "done": {
+    "n": 5,
+    "median": 797,
+    "min": 795,
+    "max": 798,
+    "p95": null
+   },
+   "feedback": {
+    "n": 5,
+    "median": 11,
+    "min": 10,
+    "max": 12,
+    "p95": null
+   },
+   "inp": null
+  },
+  "Open a post": {
+   "who": "VER",
+   "samples": 5,
+   "errors": [],
+   "done": {
+    "n": 5,
+    "median": 861,
+    "min": 829,
+    "max": 880,
+    "p95": null
+   },
+   "feedback": {
+    "n": 5,
+    "median": 22,
+    "min": 20,
+    "max": 23,
+    "p95": null
+   },
+   "inp": {
+    "n": 5,
+    "median": 16,
+    "min": 16,
+    "max": 32,
+    "p95": null
+   }
+  },
+  "Publish a reply": {
+   "who": "CMOD",
+   "samples": 5,
+   "errors": [],
+   "done": {
+    "n": 5,
+    "median": 6175,
+    "min": 71,
+    "max": 6192,
+    "p95": null
+   },
+   "feedback": {
+    "n": 5,
+    "median": 5,
+    "min": 5,
+    "max": 9,
+    "p95": null
+   },
+   "inp": {
+    "n": 1,
+    "median": 56,
+    "min": 56,
+    "max": 56,
+    "p95": null
+   }
+  },
+  "Open notifications (bell)": {
+   "who": "VER",
+   "samples": 5,
+   "errors": [],
+   "done": {
+    "n": 5,
+    "median": 42,
+    "min": 41,
+    "max": 48,
+    "p95": null
+   },
+   "feedback": {
+    "n": 5,
+    "median": 8,
+    "min": 7,
+    "max": 9,
+    "p95": null
+   },
+   "inp": null
+  },
+  "Open Tourmate": {
+   "who": "VER",
+   "samples": 5,
+   "errors": [],
+   "done": {
+    "n": 5,
+    "median": 16,
+    "min": 16,
+    "max": 18,
+    "p95": null
+   },
+   "feedback": {
+    "n": 5,
+    "median": 14,
+    "min": 14,
+    "max": 16,
+    "p95": null
+   },
+   "inp": null
+  },
+  "Search tours": {
+   "who": "VER",
+   "samples": 5,
+   "errors": [],
+   "done": {
+    "n": 5,
+    "median": 251,
+    "min": 245,
+    "max": 262,
+    "p95": null
+   },
+   "feedback": {
+    "n": 5,
+    "median": 7,
+    "min": 7,
+    "max": 9,
+    "p95": null
+   },
+   "inp": {
+    "n": 5,
+    "median": 24,
+    "min": 16,
+    "max": 32,
+    "p95": null
+   }
+  },
+  "Open a tour": {
+   "who": "PART",
+   "samples": 5,
+   "errors": [],
+   "done": {
+    "n": 5,
+    "median": 828,
+    "min": 816,
+    "max": 830,
+    "p95": null
+   },
+   "feedback": {
+    "n": 5,
+    "median": 20,
+    "min": 17,
+    "max": 21,
+    "p95": null
+   },
+   "inp": {
+    "n": 5,
+    "median": 32,
+    "min": 32,
+    "max": 32,
+    "p95": null
+   }
+  },
+  "Send a chat message": {
+   "who": "ORG",
+   "samples": 5,
+   "errors": [],
+   "done": {
+    "n": 5,
+    "median": 861,
+    "min": 859,
+    "max": 875,
+    "p95": null
+   },
+   "feedback": {
+    "n": 5,
+    "median": 6,
+    "min": 6,
+    "max": 7,
+    "p95": null
+   },
+   "inp": {
+    "n": 5,
+    "median": 16,
+    "min": 16,
+    "max": 16,
+    "p95": null
+   }
+  },
+  "Open Cost Planner": {
+   "who": "VER",
+   "samples": 5,
+   "errors": [],
+   "done": {
+    "n": 5,
+    "median": 570,
+    "min": 391,
+    "max": 712,
+    "p95": null
+   },
+   "feedback": {
+    "n": 5,
+    "median": 27,
+    "min": 27,
+    "max": 29,
+    "p95": null
+   },
+   "inp": null
+  },
+  "Calculate an estimate": {
+   "who": "VER",
+   "samples": 5,
+   "errors": [],
+   "done": {
+    "n": 5,
+    "median": 278,
+    "min": 272,
+    "max": 285,
+    "p95": null
+   },
+   "feedback": {
+    "n": 5,
+    "median": 8,
+    "min": 8,
+    "max": 10,
+    "p95": null
+   },
+   "inp": {
+    "n": 5,
+    "median": 32,
+    "min": 16,
+    "max": 32,
+    "p95": null
+   }
+  },
+  "Open Cost Splitter ledger": {
+   "who": "VER",
+   "samples": 5,
+   "errors": [],
+   "done": {
+    "n": 5,
+    "median": 839,
+    "min": 832,
+    "max": 841,
+    "p95": null
+   },
+   "feedback": {
+    "n": 5,
+    "median": 18,
+    "min": 17,
+    "max": 18,
+    "p95": null
+   },
+   "inp": {
+    "n": 5,
+    "median": 32,
+    "min": 32,
+    "max": 32,
+    "p95": null
+   }
+  },
+  "Save an expense": {
+   "who": "VER",
+   "samples": 5,
+   "errors": [],
+   "done": {
+    "n": 5,
+    "median": 1365,
+    "min": 1361,
+    "max": 1383,
+    "p95": null
+   },
+   "feedback": {
+    "n": 5,
+    "median": 7,
+    "min": 6,
+    "max": 7,
+    "p95": null
+   },
+   "inp": {
+    "n": 5,
+    "median": 24,
+    "min": 16,
+    "max": 32,
+    "p95": null
+   }
+  },
+  "Open moderation queue": {
+   "who": "CMOD",
+   "samples": 5,
+   "errors": [],
+   "done": {
+    "n": 5,
+    "median": 15,
+    "min": 14,
+    "max": 17,
+    "p95": null
+   },
+   "feedback": {
+    "n": 5,
+    "median": 14,
+    "min": 12,
+    "max": 15,
+    "p95": null
+   },
+   "inp": null
+  },
+  "Switch language": {
+   "who": "VER",
+   "samples": 5,
+   "errors": [],
+   "done": {
+    "n": 5,
+    "median": 59,
+    "min": 53,
+    "max": 71,
+    "p95": null
+   },
+   "feedback": {
+    "n": 5,
+    "median": 1,
+    "min": 0,
+    "max": 1,
+    "p95": null
+   },
+   "inp": null
+  },
+  "Switch theme": {
+   "who": "VER",
+   "samples": 5,
+   "errors": [],
+   "done": {
+    "n": 5,
+    "median": 89,
+    "min": 83,
+    "max": 157,
+    "p95": null
+   },
+   "feedback": {
+    "n": 5,
+    "median": 3,
+    "min": 2,
+    "max": 5,
+    "p95": null
+   },
+   "inp": {
+    "n": 5,
+    "median": 32,
+    "min": 32,
+    "max": 64,
+    "p95": null
+   }
+  }
+ }
+}

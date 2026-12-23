@@ -1,0 +1,10 @@
+{
+ "/communities/:private/manage": {
+  "light": [],
+  "dark": []
+ },
+ "/communities/:private": {
+  "light": [],
+  "dark": []
+ }
+}

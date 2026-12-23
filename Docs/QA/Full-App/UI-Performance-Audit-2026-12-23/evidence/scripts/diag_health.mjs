@@ -1,0 +1,10 @@
+// Cost of the navbar health check on page changes (Slow 4G, CPU x4): requests per navigation and their timing.
+import fs from 'fs'; import { chromium, B, people, ctxOpts, prefs, session, QA } from './lib23.mjs'; import { PROFILES, throttle, stats } from './perf23.mjs';
+const br = await chromium.launch(); const c = await br.newContext({ ...ctxOpts('390x844'), storageState: await session(br, 'VER') }); await prefs(c, 'en', 'light'); const p = await c.newPage(); await throttle(p, PROFILES.slow4g);
+await p.goto(B + '/overview', { waitUntil: 'load' }); await p.waitForTimeout(3000); await p.evaluate(() => document.querySelectorAll('button').forEach(b => { if (/^OK$/.test(b.innerText.trim())) b.click(); }));
+const route = ['/destinations', '/planner', '/communities', '/tours', '/ledgers', '/overview', '/offline-packs', '/trips', '/communities', '/destinations']; const rows = [];
+for (const u of route) { const reqs = []; const on = r => { if (r.url().includes('/api/')) reqs.push({ path: new URL(r.url()).pathname, t: Date.now() }); }; p.on('request', on); const ends = {}; const onr = r => { if (r.url().includes('/health')) ends[new URL(r.url()).pathname] = Date.now(); }; p.on('response', onr);
+  const t0 = Date.now(); await p.evaluate((h) => { const a = [...document.querySelectorAll(`a[href="${h}"]`)][0]; a.click(); }, u); await p.waitForTimeout(2500); p.off('request', on); p.off('response', onr);
+  const health = reqs.filter(r => r.path.includes('/health')); const other = reqs.filter(r => !r.path.includes('/health')); rows.push({ u, health: health.length, other: other.length, healthDoneMs: ends['/api/v1/health/ready'] ? ends['/api/v1/health/ready'] - t0 : null, firstDataReqMs: other[0] ? other[0].t - t0 : null }); }
+console.log(rows.map(r => JSON.stringify(r)).join('\n')); const tot = rows.reduce((a, r) => a + r.health, 0); console.log(`health requests over ${rows.length} page changes: ${tot}; median time until health/ready answered: ${stats(rows.map(r => r.healthDoneMs)).median} ms`);
+fs.writeFileSync(`${QA}/performance/health_per_navigation_slow4g.json`, JSON.stringify(rows, null, 1)); await br.close();

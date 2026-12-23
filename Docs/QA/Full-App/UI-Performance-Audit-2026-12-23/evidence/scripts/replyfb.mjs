@@ -1,0 +1,9 @@
+import { chromium, B, people, ctxOpts, prefs, session, settle, shot } from './lib23.mjs';
+const br = await chromium.launch(); const res = [];
+for (const [lbl, url, fillSel, btnName, route] of [['reply', '/communities/posts/' + people.POST_Q, 'main textarea', 'উত্তর দিন', '**/replies'], ['chat', `/tours/${people.TOUR}/discussion`, 'input[placeholder*="ট্যুরের সবাইকে"]', 'পাঠান', `**/tours/${people.TOUR}/messages`]]) {
+  const c = await br.newContext({ ...ctxOpts('390x844'), storageState: await session(br, lbl === 'chat' ? 'PART' : 'VER') }); await prefs(c, 'bn', 'light'); const p = await c.newPage(); await p.goto(B + url); await settle(p, 1000); await p.evaluate(() => document.querySelectorAll('button').forEach(b => { if (/^ঠিক আছে$/.test(b.innerText.trim())) b.click(); }));
+  await c.route(route, async r => { if (r.request().method() === 'POST') await new Promise(s => setTimeout(s, 3000)); await r.continue().catch(() => 0); });
+  await p.locator(fillSel).last().fill('ধীর সংযোগে পাঠানো ' + lbl + ' ' + Date.now() % 1e4); const b = p.getByRole('button', { name: btnName, exact: true }).last(); await b.click(); await p.waitForTimeout(500);
+  const s = await p.evaluate((n) => { const bb = [...document.querySelectorAll('button')].filter(x => x.offsetParent).find(x => /উত্তর দিন|পাঠান|পাঠানো হচ্ছে|অপেক্ষা/.test(x.innerText)); return { btn: bb?.innerText.trim(), disabled: bb?.disabled, ariaBusy: !!document.querySelector('[aria-busy=true]'), pendingText: /পাঠানো হচ্ছে|অপেক্ষা|sending/i.test(document.querySelector('main').innerText) }; }, btnName);
+  res.push(`${lbl} at 0.5 s of a 3 s send: ${JSON.stringify(s)}`); await p.locator('main').scrollIntoViewIfNeeded().catch(() => 0); await shot(p, 'states', `UX-${lbl}-sending-0.5s`); await p.waitForTimeout(3200); await c.close(); }
+console.log(res.join('\n')); await br.close();

@@ -1,0 +1,8 @@
+// #209 Reject dialog defaults on a held post (open and cancel; no decision is made).
+import { chromium, B, ctxOpts, prefs, session, Rec, shot } from './lib23.mjs';
+const R = new Rec('regression_ui_209', { kind: 'regression' }); const br = await chromium.launch(); const c = await br.newContext({ ...ctxOpts('1366x768'), storageState: await session(br, 'CMOD') }); await prefs(c, 'bn', 'light'); const p = await c.newPage();
+await p.goto(`${B}/communities/sajek-travellers/moderation`); await p.waitForTimeout(2500); const rej = p.getByRole('button', { name: 'প্রকাশ করবেন না' }).first();
+if (await rej.count()) { await rej.click(); await p.waitForTimeout(800); const dlg = p.getByRole('dialog'); const selected = await dlg.locator('select').first().evaluate(s => s.options[s.selectedIndex]?.text || '(empty)'); const opts = await dlg.locator('select option').allInnerTexts(); const look = await dlg.getByRole('button', { name: 'নিশ্চিত করুন' }).evaluate(b => ({ text: b.innerText, bg: getComputedStyle(b).backgroundColor, disabled: b.disabled }));
+  R.add('TC-REG-203', 'Community moderation', '#209 Moderator opens "Don\'t publish" (Reject) on a held post', 'Reason starts empty ("Choose a reason"); Confirm disabled until chosen and styled as danger ("Reject post")', `pre-selected reason=${selected}; options=${opts.join(' / ')}; confirm=${JSON.stringify(look)}`, selected === '(empty)' || /বেছে নিন|Choose/.test(selected), { issue: '#209', evidence: await shot(p, 'regression', 'REG-209-reject-dialog') });
+  await dlg.getByRole('button', { name: 'বাতিল' }).first().click(); } else R.add('TC-REG-203', 'Community moderation', '#209 Reject on a held post', 'Reject dialog reachable', 'no button', 'BLOCKED');
+R.done(); await br.close();

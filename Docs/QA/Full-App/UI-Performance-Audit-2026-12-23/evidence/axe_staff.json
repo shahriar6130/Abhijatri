@@ -1,0 +1,44 @@
+[
+ {
+  "section": "কাজের সারি|Queue",
+  "violations": []
+ },
+ {
+  "section": "ইনবক্স|Inbox",
+  "violations": []
+ },
+ {
+  "section": "ছবি ও ভিডিও|Media",
+  "violations": []
+ },
+ {
+  "section": "বাতিল ও লুকানো|Rejected",
+  "violations": []
+ },
+ {
+  "section": "এনফোর্সমেন্ট|Enforcement",
+  "violations": []
+ },
+ {
+  "section": "ট্যুর অপারেশনস|Tour Operations",
+  "violations": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ]
+ },
+ {
+  "section": "কমিউনিটি|Community",
+  "violations": []
+ },
+ {
+  "section": "অডিট|Audit",
+  "violations": []
+ },
+ {
+  "section": "পর্যবেক্ষণ|Monitoring",
+  "violations": []
+ }
+]

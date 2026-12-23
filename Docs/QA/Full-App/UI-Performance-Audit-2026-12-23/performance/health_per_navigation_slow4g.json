@@ -1,0 +1,72 @@
+[
+ {
+  "u": "/destinations",
+  "health": 2,
+  "other": 0,
+  "healthDoneMs": 358,
+  "firstDataReqMs": null
+ },
+ {
+  "u": "/planner",
+  "health": 2,
+  "other": 1,
+  "healthDoneMs": 349,
+  "firstDataReqMs": 209
+ },
+ {
+  "u": "/communities",
+  "health": 2,
+  "other": 2,
+  "healthDoneMs": 340,
+  "firstDataReqMs": 188
+ },
+ {
+  "u": "/tours",
+  "health": 2,
+  "other": 2,
+  "healthDoneMs": 329,
+  "firstDataReqMs": 181
+ },
+ {
+  "u": "/ledgers",
+  "health": 2,
+  "other": 1,
+  "healthDoneMs": 321,
+  "firstDataReqMs": 170
+ },
+ {
+  "u": "/overview",
+  "health": 2,
+  "other": 0,
+  "healthDoneMs": 335,
+  "firstDataReqMs": null
+ },
+ {
+  "u": "/offline-packs",
+  "health": 2,
+  "other": 5,
+  "healthDoneMs": 494,
+  "firstDataReqMs": 186
+ },
+ {
+  "u": "/trips",
+  "health": 2,
+  "other": 1,
+  "healthDoneMs": 322,
+  "firstDataReqMs": 167
+ },
+ {
+  "u": "/communities",
+  "health": 2,
+  "other": 2,
+  "healthDoneMs": 340,
+  "firstDataReqMs": 163
+ },
+ {
+  "u": "/destinations",
+  "health": 2,
+  "other": 0,
+  "healthDoneMs": 329,
+  "firstDataReqMs": null
+ }
+]
