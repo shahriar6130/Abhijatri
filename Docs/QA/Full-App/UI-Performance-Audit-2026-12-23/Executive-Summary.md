@@ -3,7 +3,7 @@
 **Tested commit:** `112caeb` on `main`; the app is unchanged on `106a395`. **Date:** 23 Dec 2026. **Stack:** local production build with synthetic accounts.
 
 ## Verdict
-**Not ready for release.** One P1 release blocker: verified members who have not joined a tour get a crash screen on the tour page (F0, to be raised). The fix exists on another branch but never reached `main`. Once that is fixed, the app is close to release quality. Offline behaviour, layout and error handling are strong. The remaining work is P2 polish in tours, accessibility and slow-network loading.
+**Not ready for release.** One P1 release blocker: verified members who have not joined a tour get a crash screen on the tour page (F0, [#230](https://github.com/shahriar6130/Abhijatri/issues/230)). The fix exists on another branch but never reached `main`. Once that is fixed, the app is close to release quality. Offline behaviour, layout and error handling are strong. The remaining work is P2 polish in tours, accessibility and slow-network loading.
 
 ## Totals
 - Test cases: **376**: **337 PASS, 37 FAIL, 2 BLOCKED**, 0 NOT RUN within the executed suites. The deployed-site observation is listed under "Not tested".
@@ -14,7 +14,7 @@
 ## Release blockers
 | Finding | Why it blocks | Issue |
 |---|---|---|
-| F0 Tour page crash for verified non-members | Core TourMate flow (find and join a tour) is impossible for the main audience | to be raised |
+| F0 Tour page crash for verified non-members | Core TourMate flow (find and join a tour) is impossible for the main audience | [#230](https://github.com/shahriar6130/Abhijatri/issues/230) |
 
 ## Key numbers
 - **Slow 4G cold LCP (390 px phone):** front page 1.9 s, overview 1.7 s, planner 1.6 s, offline packs 1.6 s, **destination list 3.5 s, guide 3.2 s**.

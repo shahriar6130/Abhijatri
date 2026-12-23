@@ -3,7 +3,7 @@
 Older issues re-checked on `112caeb` against their own steps.
 
 ## New regression
-- **#218, #219 (closed):** the fix commit `06b5a47` is only on `origin/abd`, so `main` still crashes for verified non-members. Raised as F0 (to be raised), P1.
+- **#218, #219 (closed):** the fix commit `06b5a47` is only on `origin/abd`, so `main` still crashes for verified non-members. Raised as F0 ([#230](https://github.com/shahriar6130/Abhijatri/issues/230)), P1.
 
 ## Still present (open issues, confirmed again)
 | Issue | What was checked | Test case | Result on 112caeb | Evidence |
@@ -24,8 +24,8 @@ Older issues re-checked on `112caeb` against their own steps.
 ## Blocked
 | Issue | Topic | Test case | Why blocked |
 |---|---|---|---|
-| [#221](https://github.com/shahriar6130/Abhijatri/issues/221) | Joining info for people deciding | TC-TOUR-108 | Tour page crashes for this role (F0, to be raised) |
-| [#155](https://github.com/shahriar6130/Abhijatri/issues/155) | Tour rules visible before joining | TC-TOUR-109 | Tour page crashes for this role (F0, to be raised) |
+| [#221](https://github.com/shahriar6130/Abhijatri/issues/221) | Joining info for people deciding | TC-TOUR-108 | Tour page crashes for this role (F0, [#230](https://github.com/shahriar6130/Abhijatri/issues/230)) |
+| [#155](https://github.com/shahriar6130/Abhijatri/issues/155) | Tour rules visible before joining | TC-TOUR-109 | Tour page crashes for this role (F0, [#230](https://github.com/shahriar6130/Abhijatri/issues/230)) |
 
 ## Fixed and holding
 | Issue(s) | Result on 112caeb | Test case(s) |

@@ -63,7 +63,7 @@ There were 20 health requests over 10 page changes, finishing a median 337.5 ms 
 
 ## Findings
 ### F4: [Latency] Every page change sends two back-to-back server health checks
-**P3 / severity low / Always (10/10)**. Issue: to be raised.
+**P3 / severity low / Always (10/10)**. Issue: [#234](https://github.com/shahriar6130/Abhijatri/issues/234).
 
 20 health requests for 10 page changes (`/api/v1/health` then `/api/v1/health/ready`, in sequence). On Slow 4G the pair finishes about 337 ms (median) after each page change. They also appear in the middle of the expense-save waterfall.
 
@@ -72,7 +72,7 @@ There were 20 health requests over 10 page changes, finishing a median 337.5 ms 
 *Evidence:* [health_per_navigation_slow4g.json](performance/health_per_navigation_slow4g.json), [api_latency_local.json](performance/api_latency_local.json)
 
 ### F14: [Latency] Saving an expense waits for three back-to-back ledger reloads after the server has already saved it
-**P3 / severity low / 5/5 timed, 3/3 traced**. Issue: to be raised.
+**P3 / severity low / 5/5 timed, 3/3 traced**. Issue: [#243](https://github.com/shahriar6130/Abhijatri/issues/243).
 
 The POST is answered after about 375 ms, but the expense appears only after about 1350 ms. In between, the app loads `GET /ledgers/{id}` three times one after another, the new expense twice, `/changes` once and the health pair. Timed median 1365 ms [1361-1383] over 5 samples; same pattern in 3 of 3 traced runs.
 

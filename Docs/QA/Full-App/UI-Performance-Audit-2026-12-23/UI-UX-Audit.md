@@ -4,7 +4,7 @@ Commit `112caeb`. Roles: guest, unverified member, verified member, tour organiz
 
 ## Findings
 ### F0: [UX] Tour page crashes for verified members who have not joined; the fix for #218/#219 (06b5a47) never reached main
-**P1 / severity high / Always (4/4)**. Issue: to be raised.
+**P1 / severity high / Always (4/4)**. Issue: [#230](https://github.com/shahriar6130/Abhijatri/issues/230).
 
 Both see the crash screen "কিছু একটা ভুল হয়েছে" ("Something went wrong") in Bangla and English. The console shows `TypeError: Cannot read properties of undefined (reading 'includes')` from the Tours page chunk. The tour summary API answers 200. Unaffected: anonymous visitors, unverified members, the organizer and members.
 
@@ -13,7 +13,7 @@ Both see the crash screen "কিছু একটা ভুল হয়েছ�
 *Evidence:* [TOUR-crash-VER-bn.png](screenshots/journeys/TOUR-crash-VER-bn.png), [TOUR-crash-VER-en.png](screenshots/journeys/TOUR-crash-VER-en.png), [TOUR-crash-PEND-bn.png](screenshots/journeys/TOUR-crash-PEND-bn.png), [TOUR-crash-PEND-en.png](screenshots/journeys/TOUR-crash-PEND-en.png)
 
 ### F1: [UX] First-visit "ready for offline use" notice covers the Calculate and Reply buttons for about 6 seconds on phones
-**P2 / severity medium / Always on first visit (2/2 phones; 4/5 timed samples on Slow 4G)**. Issue: to be raised.
+**P2 / severity medium / Always on first visit (2/2 phones; 4/5 timed samples on Slow 4G)**. Issue: [#231](https://github.com/shahriar6130/Abhijatri/issues/231).
 
 The notice "অফলাইনের জন্য প্রস্তুত: যে গন্তব্য পাতা খুলবেন, সংযোগ ছাড়াও ৭ দিন পর্যন্ত দেখা যাবে।" covers the button for about 6.1 s (6127 ms planner, 6128 ms reply). On Slow 4G it appears later, while the person is already acting: in 4 of 5 timed reply attempts the tap was blocked, giving a median of 6175 ms against 71 ms once the notice is dismissed. Its OK button is also the first Tab stop on every page of a first visit.
 
@@ -22,7 +22,7 @@ The notice "অফলাইনের জন্য প্রস্তুত: য�
 *Evidence:* [toast-over-planner-390x844.png](screenshots/look/toast-over-planner-390x844.png), [toast-over-reply-390x844.png](screenshots/look/toast-over-reply-390x844.png), [diag_toast.log](performance/diag_toast.log), [ops_slow4g.json](performance/ops_slow4g.json), [ops_slow4g_reply-calc.json](performance/ops_slow4g_reply-calc.json)
 
 ### F5: [Localization] Tour chat automatic messages are in English while the app is in Bangla
-**P2 / severity medium / Always**. Issue: to be raised.
+**P2 / severity medium / Always**. Issue: [#235](https://github.com/shahriar6130/Abhijatri/issues/235).
 
 "The tour is confirmed. Discussion, budget and safety are open." and "Kamal joined the tour." appear in English in Bangla mode, on every member's screen (6 flagged pages in the UI sweep).
 
@@ -31,7 +31,7 @@ The notice "অফলাইনের জন্য প্রস্তুত: য�
 *Evidence:* [TOUR-B06-system-english.png](screenshots/journeys/TOUR-B06-system-english.png), [OFF-D-before-signout.png](screenshots/offline/OFF-D-before-signout.png)
 
 ### F6: [UX] Find tours: searching the English place name ("Sajek") finds nothing, although the tour card says "Sajek Valley"
-**P2 / severity medium / Always**. Issue: to be raised.
+**P2 / severity medium / Always**. Issue: [#236](https://github.com/shahriar6130/Abhijatri/issues/236).
 
 "Sajek" and "sajek valley" show "0 tours found". "সাজেক" and "খাগড়াছড়ি" find it. The tour card itself reads "Sajek Valley".
 
@@ -40,7 +40,7 @@ The notice "অফলাইনের জন্য প্রস্তুত: য�
 *Evidence:* [TOUR-search-Sajek-en.png](screenshots/journeys/TOUR-search-Sajek-en.png), [tours-find-en.png](screenshots/look/tours-find-en.png), [tours-find-bn.png](screenshots/look/tours-find-bn.png)
 
 ### F7: [UX] Find tours on a phone: the results start below seven filters and are not brought into view after Search
-**P3 / severity low / Always**. Issue: to be raised.
+**P3 / severity low / Always**. Issue: [#237](https://github.com/shahriar6130/Abhijatri/issues/237).
 
 The page does not move; the result line is below the fold under seven filters, so nothing seems to happen.
 
@@ -49,7 +49,7 @@ The page does not move; the result line is below the fold under seven filters, s
 *Evidence:* [TOUR-search-after-tap.png](screenshots/journeys/TOUR-search-after-tap.png), [tours-find-bn.png](screenshots/look/tours-find-bn.png)
 
 ### F9: [UI] Loading text stays visible over the finished page for about 0.36 s on first load
-**P3 / severity low / 5/5**. Issue: to be raised.
+**P3 / severity low / 5/5**. Issue: [#238](https://github.com/shahriar6130/Abhijatri/issues/238).
 
 Boot text and the drawn page overlap for 363, 362, 410, 363 and 361 ms (5/5 runs).
 
@@ -58,7 +58,7 @@ Boot text and the drawn page overlap for 363, 362, 410, 363 and 361 ms (5/5 runs
 *Evidence:* [front-ghost-text.png](screenshots/look/front-ghost-text.png)
 
 ### F13: [UX] Tour discussion opens at the oldest message and does not show a message you just sent
-**P2 / severity medium / 3/3**. Issue: to be raised.
+**P2 / severity medium / 3/3**. Issue: [#242](https://github.com/shahriar6130/Abhijatri/issues/242).
 
 The chat box opens scrolled to the top (scrollTop 0 of 1296-1480 px) in 3 of 3 runs. After Send, the message is added at the bottom but stays out of view (3 of 3). Send shows no pending state and stays enabled, while the community reply button shows "পাঠানো হচ্ছে…" and is disabled.
 

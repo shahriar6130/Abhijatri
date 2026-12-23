@@ -51,7 +51,7 @@ The front page's first run had 4.4 s of total blocking time (cold browser start)
 
 ## Findings
 ### F2: [Performance] Offline packs page jumps while it loads (layout shift 0.14-0.19 on Slow 4G)
-**P3 / severity low / 5/5**. Issue: to be raised.
+**P3 / severity low / 5/5**. Issue: [#232](https://github.com/shahriar6130/Abhijatri/issues/232).
 
 CLS median 0.1385 (max 0.1881) over 5 samples, and 0.138, 0.188 and 0.138 in 3 diagnostic runs. The storage card (154 px) collapses to nothing, then rows grow when the size labels such as "(২১ কেবি)" arrive.
 
@@ -60,7 +60,7 @@ CLS median 0.1385 (max 0.1881) over 5 samples, and 0.138, 0.188 and 0.138 in 3 d
 *Evidence:* [launch_slow4g.json](performance/launch_slow4g.json), [diag_lcp_cls.json](performance/diag_lcp_cls.json)
 
 ### F3: [Performance] Slow first load on slow networks: guide and destination list show their main image late (LCP 3.2-3.5 s on Slow 4G, 6-7 s on Slow 3G)
-**P2 / severity medium / 5/5 per page**. Issue: to be raised.
+**P2 / severity medium / 5/5 per page**. Issue: [#233](https://github.com/shahriar6130/Abhijatri/issues/233).
 
 Slow 4G: destination list LCP median 3464 ms [1672-3644], guide 3196 ms; front page 1904 ms and overview 1656 ms are fine. Slow 3G: front page LCP 7076 ms, guide 6000 ms. Guide name and summary visible at 5507 ms [5500-5534] (target 5000 ms; #156 measured 7.5 s on `8fea266`, so this has improved). Lighthouse mobile (simulated): front page 86, overview 79, guide 81.
 

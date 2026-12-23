@@ -18,7 +18,7 @@ Standard: WCAG 2.2 AA. Tools: axe-core via Playwright (tags wcag2a, wcag2aa, wca
 
 ## Findings
 ### F10: [Accessibility] Closing the Report dialog sends keyboard focus to the top of the page instead of back to "More actions"
-**P2 / severity medium / 4/4**. Issue: to be raised.
+**P2 / severity medium / 4/4**. Issue: [#239](https://github.com/shahriar6130/Abhijatri/issues/239).
 
 Focus goes to the skip link "মূল বিষয়বস্তুতে যান" at the top of the page in 4 of 4 runs (phone and desktop, post and reply menus, Escape and Cancel).
 
@@ -27,7 +27,7 @@ Focus goes to the skip link "মূল বিষয়বস্তুতে য�
 *Evidence:* [hand_more_menu.png](screenshots/a11y/hand_more_menu.png), [hand_report_dialog.png](screenshots/a11y/hand_report_dialog.png)
 
 ### F11: [Accessibility] At 130 % text size every page scrolls sideways on a 390 px phone (header overflows by 46 px)
-**P2 / severity medium / Always**. Issue: to be raised.
+**P2 / severity medium / Always**. Issue: [#240](https://github.com/shahriar6130/Abhijatri/issues/240).
 
 The page is 46 px wider than the screen on every page tested. The header's account button ends at x = 412-415.
 
@@ -36,7 +36,7 @@ The page is 46 px wider than the screen on every page tested. The header's accou
 *Evidence:* [hand_zoom130_header.png](screenshots/a11y/hand_zoom130_header.png), [hand_zoom_130__communities_sajek-travellers.png](screenshots/a11y/hand_zoom_130__communities_sajek-travellers.png), [hand_zoom_130__tours_tour.png](screenshots/a11y/hand_zoom_130__tours_tour.png)
 
 ### F12: [Accessibility] axe WCAG 2.2 AA failures: tour chat area not keyboard-scrollable, moderation tabs contain a link, staff tour filters unnamed
-**P2 / severity medium / Always**. Issue: to be raised.
+**P2 / severity medium / Always**. Issue: [#241](https://github.com/shahriar6130/Abhijatri/issues/241).
 
 Tour Discussion: `scrollable-region-focusable` (serious) in light and dark; the message list scrolls but cannot be reached by keyboard. Community Moderation: `aria-required-children` (critical); the `tablist` contains an `<a>` element. Staff Tour Operations: `select-name` (critical) x2; the lifecycle and flag filters have no label, and their options show raw codes such as `RECRUITING` and `SUSPENDED`.
 
