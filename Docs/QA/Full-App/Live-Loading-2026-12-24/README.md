@@ -75,3 +75,12 @@ The guest results for sign-in gated routes cover the entry screen only.
 No posting, moderation, purchasing or load testing was performed. No signed-in API errors were recorded in the screen sweep. These are lab observations, not production percentiles.
 
 [Planner timing](planner.csv) measures the gap between the destination field appearing in the DOM and passing a pointer hit test. This includes session restoration.
+
+## GitHub tracking
+
+- [PERF-01 · #292](https://github.com/shahriar6130/Abhijatri/issues/292) Tours: guests wait 9 seconds for a sign-in prompt on slow 3G
+- [PERF-02 · #262](https://github.com/shahriar6130/Abhijatri/issues/262#issuecomment-8023641352) Shared entry script timing on slow 3G
+- [PERF-03 · #293](https://github.com/shahriar6130/Abhijatri/issues/293) Cost Planner: destination selector stays blocked for 500–800 ms after rendering
+- [PERF-04 · #294](https://github.com/shahriar6130/Abhijatri/issues/294) My Reports: session, CSRF and report requests run in sequence on reload
+- [PERF-05 · #295](https://github.com/shahriar6130/Abhijatri/issues/295) Cost Splitter: ledger list waits for session restoration on mobile reload
+- [PERF-06 · #296](https://github.com/shahriar6130/Abhijatri/issues/296) Cost Planner: slow first visit switches from full-page loader to another spinner
