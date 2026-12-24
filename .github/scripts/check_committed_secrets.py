@@ -50,6 +50,9 @@ ALLOWED_DOCUMENTS = {
     # JWTs and email addresses on 22 December 2026. The only credential term is a CSRF test description;
     # the workbook has no embedded media, macros or files.
     "Docs/Cost-Splitter/COST_SPLITTER_TEST_MATRIX.xlsx",
+    # All 22 pages, including screenshots, extracted text, and document links, were checked for
+    # credentials on 24 December 2026. No credentials found. Approved by shahriar6130.
+    "Docs/QA/Full-App/Full-App-Fault-Report.pdf",
 }
 DOCUMENT_SUFFIXES = (".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".odt", ".ods")
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "postgres", "redis", "h"}

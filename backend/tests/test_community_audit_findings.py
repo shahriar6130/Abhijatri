@@ -1,6 +1,6 @@
 """Reproductions of defects found by the Community audit of 21 December 2026 (Docs/QA/Community/Community-Audit-Report.md).
 
-Each test states the expected behaviour and is marked ``xfail(strict=True)`` while the defect is open, so the suite stays
+Each test states the expected behaviour. Tests are marked ``xfail(strict=True)`` while the defect is open, so the suite stays
 green today and turns red the moment a fix lands without the marker being removed. Remove the marker in the fixing PR.
 """
 
@@ -41,7 +41,8 @@ def test_reply_count_matches_the_replies_a_blocked_viewer_can_see(world: World) 
     assert in_feed["reply_count"] == len(visible), "the count shows a reply this reader can never open"
 
 
-@pytest.mark.xfail(strict=True, reason="Community audit: the Bangla DUPLICATE_CLIENT_ID message talks about an expense in every module")
 def test_duplicate_client_id_message_is_not_about_expenses() -> None:
-    _status, bangla, _english = CATALOGUE["DUPLICATE_CLIENT_ID"]
+    status, bangla, english = CATALOGUE["DUPLICATE_CLIENT_ID"]
+    assert status == 409
     assert "খরচ" not in bangla
+    assert "expense" not in english.lower()
