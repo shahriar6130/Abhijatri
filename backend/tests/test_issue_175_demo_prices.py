@@ -31,7 +31,7 @@ import seed_planner  # noqa: E402
 
 SEED_DIR = Path(__file__).resolve().parents[1] / "scripts" / "planner_seed"
 TODAY = date(2026, 12, 2)
-RESEARCHED = date(2026, 12, 7)
+PRICING_AS_OF = date(2026, 12, 21)
 DESTINATIONS = ["Cox's Bazar", "Sajek Valley", "Sylhet", "Sundarbans", "Bandarban"]
 RESEARCH_FILES = ("bandarban", "calendar", "coxs-bazar", "sajek-valley", "sundarbans", "sylhet")
 
@@ -47,8 +47,10 @@ def _load(session: Session, *, demo: bool, research: bool) -> None:
     if demo:
         seed.load(session, seed.read(SEED_DIR / "demo.json", today=TODAY), production=False)
     if research:
+        # These files are maintained independently of the pricing scenario.
+        validation_day = service.today()
         for name in RESEARCH_FILES:
-            seed.load(session, seed.read(SEED_DIR / f"{name}.json", today=RESEARCHED), production=False)
+            seed.load(session, seed.read(SEED_DIR / f"{name}.json", today=validation_day), production=False)
     session.commit()
 
 
@@ -75,13 +77,13 @@ def test_production_never_prices_with_demo_records(postgres_session: Session) ->
 def test_public_planner_answers_hide_demo_in_production(postgres_session: Session, monkeypatch: pytest.MonkeyPatch) -> None:
     ids = _destinations(postgres_session)
     _load(postgres_session, demo=True, research=True)
-    assert service.options(postgres_session, ids["Cox's Bazar"], as_of=RESEARCHED).is_demo is True  # development
+    assert service.options(postgres_session, ids["Cox's Bazar"], as_of=PRICING_AS_OF).is_demo is True  # development
 
     monkeypatch.setattr(C, "demo_allowed", lambda: False)  # what a production server answers
-    options = service.options(postgres_session, ids["Cox's Bazar"], as_of=RESEARCHED)
+    options = service.options(postgres_session, ids["Cox's Bazar"], as_of=PRICING_AS_OF)
     assert options.is_demo is False
     assert "parasailing" not in live.offered_items(options.model_dump(mode="json"))
-    listed = service.destinations(postgres_session, as_of=RESEARCHED).items
+    listed = service.destinations(postgres_session, as_of=PRICING_AS_OF).items
     assert {d.name.en for d in listed} == set(DESTINATIONS) and not any(d.is_demo for d in listed)
 
 
@@ -108,7 +110,7 @@ def test_repair_procedure_leaves_the_researched_catalogue(postgres_session: Sess
     assert postgres_session.scalars(select(PlannerSeasonDate).where(PlannerSeasonDate.is_demo.is_(True))).first() is None
     research = live.research_items()
     for name, destination_id in ids.items():
-        options = service.options(postgres_session, destination_id, as_of=RESEARCHED)
+        options = service.options(postgres_session, destination_id, as_of=PRICING_AS_OF)
         assert options.is_demo is False, name
         assert live.offered_items(options.model_dump(mode="json")) == research[name], name
         active = set(postgres_session.scalars(

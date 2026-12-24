@@ -3,7 +3,7 @@
     "Researched 6 and 7 December 2026 (Gantt E02 to E05). Rules, source classes and gaps: Docs/Planner-Price-Sources.md.",
     "Check after editing: uv run python scripts/seed_planner.py --validate-only. The format is described in app/planner/seed.py.",
     "Never copy a price, rating or place from Google Maps into this file: Google's terms forbid storing it.",
-    "No trusted price found: meals (listed without a price, so estimates say they are incomplete), business-class bus, premium hotel, premium car."
+    "Meals: economy only, our estimate from one restaurant menu (Prothom Alo, 21 Dec 2026); standard and premium meals have no source. No trusted price found: business-class bus, premium hotel, premium car."
   ],
   "format": "abhijatri-planner-seed-1",
   "is_demo": false,
@@ -174,7 +174,25 @@
           "name_bn": "খাবার",
           "name_en": "Meals",
           "sort_order": 30,
-          "records": []
+          "records": [
+            {
+              "tier": "economy",
+              "unit": "per_meal",
+              "low": 155,
+              "expected": 205,
+              "high": 255,
+              "source_type": "community_report",
+              "source_ref": "Our estimate, not a published meal price. Prothom Alo lists Panch Bhai Restaurant (Dariapara) lunch and dinner dishes from Tk 155 (chicken jhal fry, rui) to Tk 255 (mutton), with rice and dal free with any fish or meat dish. One dish with rice = one meal. Expected = median of the 13 lower dish prices (Tk 205). Breakfast there is cheaper (Tk 70 to 130). One restaurant, so confidence is kept low.",
+              "source_url": "https://www.prothomalo.com/bangladesh/district/eu2z4jwzep",
+              "publisher": "Our estimate from Prothom Alo (Panch Bhai menu)",
+              "verified_on": "2026-12-21",
+              "reports": 1,
+              "licence": "Facts only, with attribution; no text or images copied",
+              "researcher": "Abhijatri team research (estimate)",
+              "language": "bn",
+              "notes": "Cross-check: HelloSylhetCity listing of the same restaurant, last verified 10 Aug 2026, chicken biryani Tk 160, beef bhuna Tk 140. Standard and premium meals have no source and stay unpriced."
+            }
+          ]
         },
         {
           "item_key": "cng-day",

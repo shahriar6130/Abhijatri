@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 from datetime import date, timedelta
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -21,7 +22,7 @@ from app.planner.models import PlannerItem, PlannerPriceRecord, PlannerSeasonDat
 SEED_DIR = Path(__file__).resolve().parents[1] / "scripts" / "planner_seed"
 DEMO = json.loads((SEED_DIR / "demo.json").read_text(encoding="utf-8"))
 TODAY = date(2026, 12, 2)
-RESEARCHED = date(2026, 12, 7)  # the research files were checked on this day
+PRICING_AS_OF = date(2026, 12, 21)  # fixed for the trip and freshness assertions
 RESEARCH_FILES = ("bandarban", "calendar", "coxs-bazar", "sajek-valley", "sundarbans", "sylhet")
 DESTINATIONS = ["Cox's Bazar", "Sajek Valley", "Sylhet", "Sundarbans", "Bandarban"]
 
@@ -40,8 +41,9 @@ def tiny(**record: Any) -> dict[str, Any]:
 def test_committed_seed_files_are_valid() -> None:
     files = sorted(SEED_DIR.glob("*.json"))
     assert {p.stem for p in files} == {*RESEARCH_FILES, "demo"}
+    validation_day = service.today()
     for path in files:
-        parsed = seed.read(path, today=RESEARCHED)
+        parsed = seed.read(path, today=validation_day)
         assert parsed.is_demo is (path.stem == "demo")
     demo = seed.read(SEED_DIR / "demo.json", today=TODAY)
     assert [d.name_en for d in demo.destinations] == DESTINATIONS
@@ -168,7 +170,8 @@ def test_unknown_destination(postgres_session: Session) -> None:
 
 
 def _research() -> list[seed.SeedFile]:
-    return [seed.read(SEED_DIR / f"{name}.json", today=RESEARCHED) for name in RESEARCH_FILES]
+    validation_day = service.today()
+    return [seed.read(SEED_DIR / f"{name}.json", today=validation_day) for name in RESEARCH_FILES]
 
 
 # PLN-SEED-08: every researched price names an openable source that is not Google, and official means a public body.
@@ -188,7 +191,7 @@ def test_researched_prices_have_real_sources() -> None:
 
 # PLN-SEED-09: the holiday calendar has each day once, and no invented peak season.
 def test_holiday_calendar() -> None:
-    days = seed.read(SEED_DIR / "calendar.json", today=RESEARCHED).season_dates
+    days = seed.read(SEED_DIR / "calendar.json", today=service.today()).season_dates
     assert len({(d.day, d.destination) for d in days}) == len(days)
     assert {d.band for d in days} == {"public_holiday"} and {d.day.year for d in days} == {2026, 2027}
     assert {d.destination for d in days if d.day == date(2027, 4, 13)} == {"Bandarban", "Sajek Valley"}
@@ -208,7 +211,7 @@ def test_research_replaces_demo(postgres_session: Session, remove_first: bool) -
     if not remove_first:
         seed.remove_demo(session)
     session.commit()
-    calendar = seed.read(SEED_DIR / "calendar.json", today=RESEARCHED).season_dates
+    calendar = seed.read(SEED_DIR / "calendar.json", today=service.today()).season_dates
     assert _count(session, PlannerSeasonDate) == len(calendar)
     assert _count(session, PlannerSeasonDate, PlannerSeasonDate.is_demo.is_(True)) == 0
     listed = {(d.name_en, i.item_key) for f in _research() for d in f.destinations for i in d.items}
@@ -232,22 +235,28 @@ def test_researched_catalogue_prices_trips(postgres_session: Session) -> None:
     session.commit()
     monday = date(2027, 1, 11)  # no weekend or holiday in the three days
     request = S.SuggestionRequest(start_date=monday, days=3, party=4, tier=R.Tier.STANDARD, vehicle_days=1)
-    items = {i.destination.name.en: i for i in suggestions.suggest(session, request, as_of=RESEARCHED).items}
+    items = {i.destination.name.en: i for i in suggestions.suggest(session, request, as_of=PRICING_AS_OF).items}
     assert set(items) == set(DESTINATIONS) and not any(i.is_demo for i in items.values())
-    assert {n for n, i in items.items() if not i.complete} == {"Sylhet", "Bandarban"}  # no trusted meal price
+    assert {n for n, i in items.items() if not i.complete} == {"Sylhet", "Bandarban"}  # no standard meal price
     # Train 4*2886 + 2 rooms*2 nights*4800 + meals 4*3*3*600 + transfer 2*400 + CNG 2*1500 = 56144
     assert items["Cox's Bazar"].estimate_choices.intercity_transport == "train-dhaka"
     assert items["Cox's Bazar"].total.expected == "55344"  # the station transfer (800) is optional since #258
     # Bus 4*1950 + package 4*14500 = 65800: the package holds the meals, fees, guide and guard
     assert items["Sundarbans"].total.expected == "65800"
     day_after = S.SuggestionRequest(start_date=monday + timedelta(days=1), days=1, party=2, tier=R.Tier.ECONOMY)
-    day_trip = {i.destination.name.en: i for i in suggestions.suggest(session, day_after, as_of=RESEARCHED).items}
+    day_trip = {i.destination.name.en: i for i in suggestions.suggest(session, day_after, as_of=PRICING_AS_OF).items}
     assert day_trip["Sundarbans"].complete is False
     with_choices = S.EstimateRequest(
         destination_id=items["Sylhet"].destination.id, start_date=monday, days=2, party=2, tier=R.Tier.ECONOMY,
         choices=S.ChoicesIn(intercity_transport="train-dhaka"),
     )
-    assert [i.item_key for i in service.calculate(session, with_choices, as_of=RESEARCHED).no_data] == ["meals"]
+    # Sylhet economy meals: our estimate from one menu (Prothom Alo, 21 Dec 2026), so priced but low confidence
+    economy = service.calculate(session, with_choices, as_of=PRICING_AS_OF)
+    assert economy.no_data == []
+    meals = next(line for line in economy.lines if line.item_key == "meals")
+    assert Decimal(meals.cost.expected) == 2 * 2 * 3 * 205 and Decimal(meals.confidence) < Decimal("0.8")
+    standard = with_choices.model_copy(update={"tier": R.Tier.STANDARD})
+    assert [i.item_key for i in service.calculate(session, standard, as_of=PRICING_AS_OF).no_data] == ["meals"]
 
 
 # #249: a fixed-length package states both its days and its nights, nights never above days.

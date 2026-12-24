@@ -20,3 +20,9 @@ The December research (Planner-Price-Sources.md) found no trusted meal price for
 3. **Leave the gap and make it obvious.** Show "Food not included" beside the headline total (this UI part of #247 is planned in M1 anyway).
 
 Claude will not enter any of these prices into the catalogue without the team's choice and a second reviewer.
+
+## Update, 24 December 2026
+
+- **Sylhet economy: proposed as our estimate** (`sylhet.json`, waiting for the owner's review). Source: Prothom Alo, 21 Dec 2026, Panch Bhai Restaurant (Dariapara): lunch and dinner dishes Tk 155 to Tk 255 (lower prices of 13 dishes), rice and dal free with any fish or meat dish. Record: per meal, low 155, expected 205 (median), high 255, `community_report`, `reports` 1, publisher "Our estimate from Prothom Alo (Panch Bhai menu)". Planner confidence for the line: 68%.
+- **Sylhet standard and premium:** no source. They stay "no data".
+- **Bandarban:** still waiting, because TourVill does not say whether its food cost is per person or per group.

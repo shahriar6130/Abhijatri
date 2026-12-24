@@ -29,7 +29,7 @@ CNG capacity (3 people) is an assumption of the planner, marked in the records.
 | ------------ | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
 | Cox's Bazar  | Bus, train, flight, rooms, meals, transfers, CNG day, Himchari entry                 | Parasailing: left out because the district administration stopped it after a death on 1 August 2026 |
 | Sajek Valley | Bus, cottages, economy and standard meals, jeep, entry                               | Premium meals, generator charge, Konglak guide                                                      |
-| Sylhet       | Bus, train, economy and standard rooms, CNG day, Ratargul, Bholaganj                 | **Meals**, business-class bus, premium hotel, premium car                                           |
+| Sylhet       | Bus, train, economy and standard rooms, CNG day, Ratargul, Bholaganj, economy meals (our estimate, see below) | Standard and premium **meals**, business-class bus, premium hotel, premium car                      |
 | Sundarbans   | Bus, train, 3-day boat packages in three tiers, entry and guard fees for a day visit | Boat hire for a day visit, canopy walk                                                              |
 | Bandarban    | Bus, rooms, jeep day, Nilgiri entry                                                  | **Meals**, Nilachal and Meghla entry, a current trekking guide rate                                 |
 
@@ -56,6 +56,10 @@ Added as advisories in `backend/scripts/destination_seed_content.py`; the sugges
 1. `GET /admin/planner/coverage` lists every missing, stale and expired price. Non-official prices go stale after 3
    months, official ones after 12.
 2. Ask two or three restaurants in Sylhet and in Bandarban for a meal price. That closes the largest gap.
+   Sylhet economy meals (added 24 Dec 2026, owner approved): **our estimate**, not a published meal price. Prothom Alo
+   (21 Dec 2026) lists Panch Bhai Restaurant lunch and dinner dishes from Tk 155 to Tk 255 with rice and dal free; one
+   dish with rice counts as one meal, expected = the median dish price (Tk 205). One restaurant, `reports` = 1, and the
+   publisher field says "Our estimate", so the line shows it. Replace it with collected prices when the team has them.
 3. Correct prices in the staff API or in the seed file, not both: loading a file again overwrites the records it made.
 
 Loading real prices into a database (destinations first, demo prices out):
