@@ -5,7 +5,7 @@
 | Issue title | After a trip: prompt to share actual costs, track "post-trip data pending", and give staff a review queue |
 | Labels | `feature`, `backend`, `frontend`, `cost-estimator`, `community` |
 | Priority | P2 |
-| Milestone | Collection and staff queue by 3 Jan 2027; use in the estimator after 10 Jan 2027 |
+| Milestone | Everything in this ticket by 3 Jan 2027; using the data in the estimator is a separate step after 10 Jan 2027 |
 | Owner | Muhtasim (`muhtasim-apon`) backend; Abdullah (`abdullahsorwar`) screens |
 | QA owner | Irfan (`Ir-Rafi`) |
 | GitHub issue | #267 |
@@ -58,13 +58,17 @@ In scope:
 5. **Staff review queue** in the staff app: list of candidates with destination, dates, party size, category totals and
    per-person per-day figures; actions "Use as community price" and "Dismiss" with a reason; every action audited.
    "Use as community price" creates a **draft** planner price record with `source_type` community, never a published one.
-6. API docs, tests, and a short section added to Docs/Features/Cost-Splitter-System-Design.md 16.6.
+6. **Quick cost form** for trips that did not use the Cost Splitter: a signed-in member picks a destination, dates, party
+   size and enters a total per category (the same 8 categories), with optional places visited. Each submission becomes a
+   candidate in the same staff queue, marked "quick form" so staff can tell it from ledger data. One per member per trip
+   dates (checked with a one-way key, not a stored member id); rate-limited; no free text shown publicly.
+7. API docs, tests, and a short section added to Docs/Features/Cost-Splitter-System-Design.md 16.6.
 
 Out of scope:
 
-- A separate post-tour form where people re-type amounts. Actuals come from the ledger.
+- Asking Cost Splitter users to re-type amounts: their actuals come from the ledger. The quick form (scope 6) is only for
+  trips without a ledger.
 - Any change to the frozen estimate rules (`planner-rules-1.0.0`) or to published prices before 10 Jan 2027.
-- Collecting data from people who did not use the Cost Splitter (could be a later "quick cost report" form).
 
 ## Requirements
 
@@ -77,6 +81,7 @@ Out of scope:
 - R5. Outliers are visible to staff (for example per-person per-day more than 3 times the current expected price), not
   silently dropped.
 - R6. Deleting an account does not delete the anonymous candidate, which holds no personal data.
+- R7. Quick-form candidates carry their origin ("quick form" vs "ledger") everywhere staff see them; they never skip review.
 
 ## Acceptance criteria
 
@@ -87,6 +92,8 @@ Out of scope:
 - [ ] Places visited are saved when chosen and absent when skipped.
 - [ ] Closed ledger shows per-category planned vs actual for a Trip Brief based ledger.
 - [ ] Staff "Use as community price" creates a draft record with community source; "Dismiss" needs a reason; both audited.
+- [ ] A member without a ledger can submit the quick cost form; it appears in the staff queue marked "quick form"; a second
+      submission for the same trip dates is refused.
 - [ ] No published planner price changes as a result of this ticket.
 - [ ] Bangla and English; backend and frontend tests; CI green.
 
