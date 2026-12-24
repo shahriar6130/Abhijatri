@@ -31,3 +31,27 @@ Fresh Chromium contexts at 390 × 844. Saved Sylhet without first visiting the g
 [Immediate disconnect](photos0.png) · [Delayed disconnect](photos6000.png)
 
 Ratargul, Jaflong and Shatkora showed natural width 0 on failure and 640 px on success. Two carousel instances per image were counted once. In a separate restart test the saved guide still showed its offline notice and text.
+
+## Issue tracking
+
+- [#299 · Sylhet photos unavailable immediately after Ready](https://github.com/shahriar6130/Abhijatri/issues/299)
+- [#300 · Guest sign-in blocked by the loading overlay](https://github.com/shahriar6130/Abhijatri/issues/300)
+- [#301 · Stale validation messages after switching languages](https://github.com/shahriar6130/Abhijatri/issues/301)
+- [#302 · Ledger migration fixture rejects valid local socket URLs](https://github.com/shahriar6130/Abhijatri/issues/302)
+- [#247 · Sylhet economy meal price still missing in the live catalogue](https://github.com/shahriar6130/Abhijatri/issues/247#issuecomment-8024252600)
+
+## Test coverage
+
+[20 scenario records](test-cases.csv) · [Signed-in screen observations](routes.csv)
+
+On the live public site, the signed-in Chromium sweep recorded 172 HTTP 200 responses from 35 navigations. It covered 26 direct routes, a destination guide link and eight sidebar transitions. A direct load is timed from navigation to stable main content and tracked fetch completion, including background requests. The 450 ms quiet check is excluded. These single observations do not represent population percentiles. HTTP success alone does not establish business correctness.
+
+Guest checks covered 19 entry and public routes. Selected axe rules ran on signed-in pages at 320 and 1440 px and on guest pages at 320 px. This is partial accessibility coverage. Chromium, Firefox and WebKit opened the downloaded Bandarban guide without internet. On a separate offline Chromium restart, both Sylhet and Bandarban text guides reopened.
+
+Ledger form checks covered date order, duplicate names and retaining Bangla budget values. Tour drafting preserved the title when changing language. Checks stopped before publishing content. No live staff decisions, identity submissions or load tests were performed. Automated backend and staff checks used isolated fixtures.
+
+## Local checks at 8027a79
+
+- Public frontend 806 passed, staff 52 passed, operations 19 passed. All built. The clean public frontend install passed the 1,024 KiB offline shell limit at 1,019 KiB. A previous build with pre-existing dependencies measured 1,039 KiB.
+- An initial PostgreSQL run was interrupted by low local storage and discarded. The full isolated PostgreSQL 14.20 run finished with 1,662 passes, 2 setup errors (#302), 1 skip (missing local roles) and 2,843 warnings.
+- Three targeted checks then passed with PGHOST and PGPORT and local NOLOGIN roles anon and authenticated. This includes both ledger migration checks and the row-level security and grants test. No production database was used.

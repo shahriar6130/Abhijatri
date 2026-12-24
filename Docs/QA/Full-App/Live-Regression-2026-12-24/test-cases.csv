@@ -1,0 +1,21 @@
+Case,Area,Action,Expected,Observed,Status
+QA01,Guest startup,"Open Tours, Ledgers and Verification",Sign-in ready with prompt,Link blocked for 1.31–2.13 s,Fail #300
+QA02,Saved Trips,Open signed out,Prompt accepts clicks promptly,12–83 ms after link appears,Pass
+QA03,Registration,"Submit blank, change language",Errors follow language,3 engines kept Bangla errors,Fail #301
+QA04,"Guest, sign-in, reset",Repeat language switch,Errors follow language,Old error copy remained,Fail #301
+QA05,Community,Switch to Bangla after blank name error,Error updates,English error persisted,Fail #301
+QA06,New ledger,End before start,Block Next,Next disabled,Pass
+QA07,New ledger,Two names both Asha,Block duplicates,Next disabled,Pass
+QA08,Ledger budget,"Enter Bangla amounts and go back, then next",Amounts retained,Both fields retained,Pass
+QA09,Tour draft,Change language while editing,Retain title,Title retained,Pass
+QA10,Destination search,Type Sylhet,Filter and open guide,All three engines passed,Pass
+QA11,Offline pack,Save Bandarban and refresh offline,Guide reopens,All three engines passed,Pass
+QA12,Offline restart,Restart offline with two saved packs,Both guides readable,Both text guides opened,Pass
+QA13,Place photos,Disconnect on Ready,Photos cached,0 of 3 in two trials,Fail #299
+QA14,Place photos,"Wait 6 s, disconnect",Photos cached,3 of 3 decoded,Pass
+QA15,Reconnect,Return online and reload,Both packs listed,Two Open links,Pass
+QA16,Sylhet economy,Price bus and meals,Include meal estimate from main,Only bus priced,Gap #247
+QA17,Budget feedback,Read result with missing meals,Flag uncertainty,Cannot say yet,Pass
+QA18,Offline planner,Reopen without network,Retain estimate listing,Sylhet estimate listed,Pass
+QA19,Migration fixture,Socket directory in URL,Recognize test DB,Two setup errors,Fail #302
+QA20,Ledger migration,Use PGHOST and PGPORT,Balance and rollback checks pass,Both passed,Pass
