@@ -5,3 +5,7 @@
 [Timings by browser](guest-startup.csv) measure navigation to the first observed sign-in link, then the first animation frame where a pointer hit test reached it. The control route is Saved Trips. These samples describe reproducibility, not population percentiles.
 
 A guest can see no actionable sign-in control until around 2.55 seconds on the affected pages. The response arrives earlier. The affected main regions have no level-one heading. In the comparison revision, frontend/src/components/common/BootCurtain.tsx waits for a heading or a 2,500 ms fallback. Check both readiness paths when fixing this.
+
+## Issue tracking
+
+- [#300 · Guest sign-in blocked by the loading overlay](https://github.com/shahriar6130/Abhijatri/issues/300)
