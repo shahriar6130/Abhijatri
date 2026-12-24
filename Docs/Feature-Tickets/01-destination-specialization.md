@@ -5,7 +5,7 @@
 | Issue title | Destinations: break each guide into specific places with stays, food and activities (2 destinations demo-ready) |
 | Labels | `feature`, `frontend`, `backend`, `destination` |
 | Priority | P1 |
-| Milestone | Implementation freeze, 3 Jan 2027 (final delivery 10 Jan 2027) |
+| Milestone | Implementation freeze, 3 Jan 2027 (everything in this ticket) |
 | Owner | Muhtasim (`muhtasim-apon`) backend and data model; Abdullah (`abdullahsorwar`) screens; Shahriar (`shahriar6130`) content sign-off |
 | QA owner | Irfan (`Ir-Rafi`) |
 | GitHub issue | #266 |
@@ -59,6 +59,12 @@ In scope:
 5. Screens: guide shows places as cards; opening a place shows its summary, photo, map point, fee and hours, and tabs for
    Stay / Eat / Do; breadcrumb Destination > Place; works in Bangla and English, on a 360 px phone and on desktop.
 6. Existing guide behaviour stays: advisories first, contacts, ratings, reviews, map, offline pack, search.
+7. **Offline pack:** places and listings of a downloaded destination are in the offline pack. If that cannot be finished in
+   time, the pack page and the place view say clearly, in Bangla and English, that places and stays are not in the pack yet.
+8. **"Report wrong info"** on every place and every listing (stay, restaurant, activity): a short form with a reason (closed,
+   wrong price, wrong contact, wrong location, other) and an optional note. Reports go to the moderation dashboard as a new
+   report target, with the record id; staff can mark the record "being checked". Guests and members can report; rate-limited
+   like existing reports.
 
 Out of scope for this ticket:
 
@@ -77,8 +83,12 @@ Out of scope for this ticket:
 - R4. Photos are the team's own or openly licensed, with credit shown. No images copied from Google, Booking or hotel sites.
 - R5. Only published records are public; unpublished seed rows never leak.
 - R6. The place page has a stable URL (for sharing and for Ticket 03 (#268) links).
-- R7. The offline pack includes places and listings for downloaded destinations, or the pack page says clearly that they are
-  not included yet.
+- R7. The offline pack includes places and listings for downloaded destinations, or the pack page and place view say clearly
+  that they are not included yet (scope 7).
+- R9. Hotel, restaurant and activity lists are never filled from Google (Places API, Maps, or copied by hand from it), nor
+  from booking sites. Only records the team sourced and dated, with photos the team took or that carry an open licence.
+- R10. The seed loader rejects any place or listing without a source, a verified date and a licence, and CI runs that check.
+- R11. "Report wrong info" reports never change the record by themselves; staff decide.
 - R8. Page weight: the guide's first view must not get slower (see #233); load listings lazily.
 
 ## Acceptance criteria
@@ -87,7 +97,11 @@ Out of scope for this ticket:
 - [ ] Each of the two destinations has stays in at least two price bands and at least 3 restaurants, each tied to a place.
 - [ ] Opening a place shows its Stay / Eat / Do lists, fee and hours where they exist, and a breadcrumb back.
 - [ ] Every record on screen shows its source and verified date, or an "estimate" label (spot-check 10 records).
-- [ ] A seed record without source, date or licence fails the loader test.
+- [ ] A seed record without source, date or licence fails the loader test, and the test runs in CI.
+- [ ] No record or photo comes from Google or a booking site (QA spot-checks 10 records' sources and photo licences).
+- [ ] A downloaded pack opened offline shows the places and stays, or the clear "not in the pack yet" note.
+- [ ] "Report wrong info" works on a place and on a listing, as a guest and as a member; the report appears in the
+      moderation dashboard with the right record; the record itself is unchanged.
 - [ ] Bangla and English both complete; layout checked at 360 px and 1280 px.
 - [ ] Existing guide features (advisories, contacts, ratings, reviews, map, search, offline pack) still pass their tests.
 - [ ] API documented; backend and frontend tests added; CI green.
