@@ -67,6 +67,12 @@ class PlannerItem(Base):
             f"choice_group IS NULL OR {_in('choice_group', CHOICE_GROUPS)}", name="ck_planner_items_choice_group"
         ),
         CheckConstraint("item_key ~ '^[a-z0-9][a-z0-9_-]{1,63}$'", name="ck_planner_items_key_format"),
+        # #249: a fixed-length package (e.g. a 3-day, 2-night boat) fits only trips of exactly that length.
+        CheckConstraint("(fixed_days IS NULL) = (fixed_nights IS NULL)", name="ck_planner_items_fixed_both"),
+        CheckConstraint(
+            "fixed_days IS NULL OR (fixed_days BETWEEN 1 AND 14 AND fixed_nights BETWEEN 0 AND fixed_days)",
+            name="ck_planner_items_fixed_range",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -82,6 +88,8 @@ class PlannerItem(Base):
     description_bn: Mapped[str | None] = mapped_column(Text)
     description_en: Mapped[str | None] = mapped_column(Text)
     sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    fixed_days: Mapped[int | None] = mapped_column(Integer)
+    fixed_nights: Mapped[int | None] = mapped_column(Integer)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=text("true"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(

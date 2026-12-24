@@ -5,8 +5,10 @@ dropped connection loses nothing. Submission runs the automatic checks (10.1), s
 puts the case in the existing staff queue. Staff decisions stay in ``app.admin.cases``.
 
 Steps: ``eligibility``, ``personal``, ``phone``, ``document``, ``student`` (only when the occupation is
-Student, or for a student update), ``selfie`` and ``emergency`` (optional). A renewal (5) redoes only the
-document and the selfie; a student update (Step 5 "add later") only the student step.
+Student, or for a student update), ``selfie`` and ``emergency``. The emergency contact is required in a first
+application (#203, Decisions 2026-12-23) and done only once a contact is saved (#198). A renewal (5) redoes only
+the document and the selfie; a student update (Step 5 "add later") only the student step; both may still add or
+skip the contact.
 """
 
 import contextlib
@@ -258,7 +260,7 @@ def required_steps(case: VerificationCase) -> tuple[str, ...]:
         return ("eligibility", "document", "selfie")
     if case.purpose == "student_update":
         return ("eligibility", "student")
-    steps = ["eligibility", "personal", "phone", "document", "selfie"]
+    steps = ["eligibility", "personal", "phone", "document", "selfie", "emergency"]
     if case.occupation == "STUDENT":
         steps.insert(4, "student")
     return tuple(steps)
@@ -482,6 +484,8 @@ def save_student(session: Session, principal: Principal, case: VerificationCase,
 
 def save_emergency(session: Session, principal: Principal, case: VerificationCase, body: dict[str, Any]) -> None:
     if body.get("skip") is True:
+        if "emergency" in required_steps(case):
+            raise _invalid("emergency_name", "REQUIRED")  # a first application needs a contact (#203)
         return
     name = str(body.get("name") or "").strip()
     relationship = str(body.get("relationship") or "").strip()
@@ -637,9 +641,37 @@ def _mark_phone_verified(session: Session, principal: Principal, case: Verificat
             session.flush()
     except IntegrityError as error:
         raise ApiError("PHONE_ALREADY_LINKED") from error
+    replaced = _release_phone(session, case, keep=row.id)
     case.phone_id, case.updated_at = row.id, now
-    metadata: dict[str, Any] = {"last4": row.last4, **({"auto": True} if auto else {})}
+    metadata: dict[str, Any] = {"last4": row.last4, **({"auto": True} if auto else {}), **({"replaced_last4": replaced} if replaced else {})}
     audit.record(session, actor=principal, action="verification.phone_verified", target_type="verification_case", target_id=case.id, metadata=metadata)
+    return case
+
+
+def _release_phone(session: Session, case: VerificationCase, *, keep: uuid.UUID | None = None) -> str | None:
+    """Detach the case's current number (#200). Its verification is cleared unless another submitted or decided
+    case of this member still relies on it, so the number is free again. Returns its last 4 digits."""
+    old = session.get(PhoneNumber, case.phone_id) if case.phone_id else None
+    if old is None or old.id == keep:
+        return None
+    still_used = session.scalar(
+        select(VerificationCase.id).where(VerificationCase.phone_id == old.id, VerificationCase.id != case.id, VerificationCase.state != "draft")
+    )
+    if still_used is None:
+        old.verified_at = None
+    case.phone_id = None
+    return old.last4
+
+
+def clear_phone(session: Session, principal: Principal, case_id: uuid.UUID) -> VerificationCase:
+    """Change number (#200): forget the verified number of an editable case; a new code must be verified."""
+    case = _own_case(session, principal, case_id)
+    _editable(case, "phone")
+    last4 = _release_phone(session, case)
+    if last4 is None:
+        raise ApiError("TRANSITION_NOT_ALLOWED")  # no number to change
+    case.updated_at = _now()
+    audit.record(session, actor=principal, action="verification.phone_cleared", target_type="verification_case", target_id=case.id, metadata={"last4": last4})
     return case
 
 
@@ -844,6 +876,13 @@ def _current_evidence(session: Session, case: VerificationCase) -> dict[str, Ver
     return {row.kind: row for row in rows}
 
 
+def asked_steps(case: VerificationCase, status: dict[str, bool]) -> list[str]:
+    """The required steps of this case as it stands. A case submitted before the emergency contact became required
+    (#203) is not asked for one: it stays answerable and approvable."""
+    late = case.state != "draft" and not status["emergency"] and "emergency" not in (case.clarification_steps or [])
+    return [step for step in required_steps(case) if not (late and step == "emergency")]
+
+
 def step_status(session: Session, case: VerificationCase) -> dict[str, bool]:
     evidence = _current_evidence(session, case)
     phone = session.get(PhoneNumber, case.phone_id) if case.phone_id else None
@@ -860,7 +899,8 @@ def step_status(session: Session, case: VerificationCase) -> dict[str, bool]:
         "document": doc_ok,
         "student": bool((case.institution_id or case.institution_other) and case.study_end_month and "STUDENT_CARD" in evidence),
         "selfie": bool(selfie and selfie.challenge),
-        "emergency": True,
+        # Done only when a contact is saved; a fresh application shows nothing ticked (#198).
+        "emergency": session.get(EmergencyContactDefault, case.applicant_user_id) is not None,
     }
 
 
@@ -982,10 +1022,22 @@ def _open(case: VerificationCase, name: str) -> str | None:
 
 
 def institutions(session: Session, query: str | None) -> list[dict[str, Any]]:
-    statement = select(Institution).where(Institution.active.is_(True)).order_by(Institution.name_en).limit(30)
-    if query:
-        like = f"%{query.strip()}%"
-        statement = statement.where(or_(Institution.name_en.ilike(like), Institution.name_bn.ilike(like)))
+    """Every active institution, or those matching every word of ``query`` in any order.
+
+    The full list is about 220 rows (every university in Bangladesh plus starter colleges) and the form shows
+    all of them, so there is no cap without a query: a cap of 30 once hid everything after "R" in the
+    alphabet, University of Dhaka included. Word matching lets "Dhaka University" find "University of Dhaka",
+    and a word also matches the email domain, so "buet" or "du.ac" find their university.
+    """
+    statement = select(Institution).where(Institution.active.is_(True)).order_by(Institution.name_en)
+    words = [word for word in re.split(r"[\s,]+", (query or "").strip()) if word][:6]
+    for word in words:
+        like = f"%{word.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')}%"
+        statement = statement.where(
+            or_(Institution.name_en.ilike(like, escape="\\"), Institution.name_bn.ilike(like, escape="\\"), Institution.email_domain.ilike(like, escape="\\"))
+        )
+    if words:
+        statement = statement.limit(50)
     return [{"id": str(i.id), "name_en": i.name_en, "name_bn": i.name_bn, "kind": i.kind} for i in session.scalars(statement)]
 
 
@@ -1009,7 +1061,7 @@ def own_view(session: Session, case: VerificationCase) -> dict[str, Any]:
         "state": case.state,
         "purpose": case.purpose,
         "version": case.version,
-        "required_steps": list(required_steps(case)),
+        "required_steps": asked_steps(case, status),
         "steps": status,
         "personal": {
             "legal_name_en": _open(case, "legal_name_enc"),

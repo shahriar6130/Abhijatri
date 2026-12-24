@@ -7,7 +7,9 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { ApiError } from '../../api/client';
-import { acceptInvitation, createLedger, listLedgers, previewInvitation, savePlan, type LedgerListItem } from '../../api/ledgers';
+import { acceptInvitation, createLedger, listLedgers, previewInvitation, type LedgerListItem } from '../../api/ledgers';
+import { checkBudget, type BudgetBasis } from './budget';
+import { repeatedNames } from './names';
 import { Notice, primaryButtonClass } from '../../components/auth/AccountUi';
 import { SignInLink } from '../../components/common/SignInLink';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StatusViews';
@@ -17,7 +19,7 @@ import { field } from './ExpenseForm';
 import { BackToLedgers, BalanceWords, LedgerView, Waiting, panel } from './LedgerView';
 import { digits, formatTaka } from './money';
 import { readLedgers } from './offlineStore';
-import { NEVER_MOVES_MONEY, ledgerError, term } from './text';
+import { NEVER_MOVES_MONEY, fieldMessage, ledgerError, openLimitText, term } from './text';
 
 const MemberOnly: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { session, status } = useSession();
@@ -64,7 +66,7 @@ const LedgerList: React.FC = () => {
       <p>{t('ভ্রমণের যৌথ খরচ লিখুন, কে কত দেবেন দেখুন, আর পরিশোধ নিশ্চিত করুন।', "Record a trip's shared spending, see who owes whom, and confirm payments.")}</p>
       <div role="radiogroup" className="flex gap-2">
         {([['OPEN', t('খোলা', 'Open')], ['CLOSED', t('বন্ধ', 'Closed')], ['', t('সব', 'All')]] as const).map(([value, label]) => (
-          <button key={value} role="radio" aria-checked={state === value} onClick={() => setState(value)} className={`rounded-full px-4 min-h-11 text-sm ${state === value ? 'bg-primary text-white font-semibold' : 'border border-surface-muted/40'}`}>{label}</button>
+          <button key={value} role="radio" aria-checked={state === value} onClick={() => setState(value)} className={`rounded-full px-4 min-h-11 text-sm ${state === value ? 'bg-primary text-primary-foreground font-semibold' : 'border border-surface-muted/40'}`}>{label}</button>
         ))}
       </div>
       {Boolean(error) && data && <Notice tone="info">{t('সংযোগ নেই: এই ফোনে রাখা খাতাগুলো দেখানো হচ্ছে।', 'No connection: showing the ledgers kept on this phone.')}</Notice>}
@@ -83,7 +85,7 @@ const LedgerList: React.FC = () => {
           </li>
         ))}
       </ul>
-      {data && data.open_limit > 0 && !error && <p className="text-sm text-muted-foreground">{t(`খোলা খাতা: ${digits(data.open_count, language)} / ${digits(data.open_limit, language)}`, `Open ledgers: ${data.open_count} of ${data.open_limit}`)}</p>}
+      {data && data.open_limit > 0 && !error && <p className="text-sm text-muted-foreground">{openLimitText(t, data.open_count, data.open_limit, language)}</p>}
     </div>
   );
 };
@@ -99,7 +101,7 @@ const CreateLedger: React.FC = () => {
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
   const [names, setNames] = useState<string[]>(['']);
-  const [basis, setBasis] = useState('PER_PERSON_PER_DAY');
+  const [basis, setBasis] = useState<BudgetBasis>('PER_PERSON_PER_DAY');
   const [min, setMin] = useState('');
   const [max, setMax] = useState('');
   const [busy, setBusy] = useState(false);
@@ -108,16 +110,27 @@ const CreateLedger: React.FC = () => {
   const [clientId] = useState(() => crypto.randomUUID());
   const titleOk = title.trim().length >= 2 && title.trim().length <= 80;
   const datesOk = (!start && !end) || (Boolean(start) && Boolean(end) && end >= start);
-  const dailyNeedsDates = basis === 'PER_PERSON_PER_DAY' && (min || max) && !start;
+  // The budget goes with the ledger in one request (#183): if the server refuses it, no ledger is made and the
+  // message stays here, instead of a ledger without its budget.
+  const budget = checkBudget(min, max, basis, Boolean(start && end));
+  const budgetWrong = 'field' in budget ? budget : null;
+  const [triedCreate, setTriedCreate] = useState(false);
+  // Two people with one name make balances and payments ambiguous (#184).
+  const repeated = repeatedNames(names);
   const create = async () => {
+    setTriedCreate(true);
+    if ('field' in budget) return;
     setBusy(true);
     setError(null);
     try {
-      const made = await createLedger({ client_id: clientId, title: title.trim(), start_date: start || null, end_date: end || null, placeholders: names.map((n) => n.trim()).filter(Boolean).map((label) => ({ label })) }, key);
-      if (min && max) await savePlan(made.ledger.id, { expected_version: made.ledger.version, source: 'MANUAL', basis, min, max }).catch(() => undefined);
+      const made = await createLedger({ client_id: clientId, title: title.trim(), start_date: start || null, end_date: end || null, placeholders: names.map((n) => n.trim()).filter(Boolean).map((label) => ({ label })), ...(budget.plan ? { plan: budget.plan } : {}) }, key);
       navigate(`/ledgers/${made.ledger.id}/people`);
     } catch (problem) {
-      setError(ledgerError(t, problem));
+      // Name the budget box the server refused ("plan.min" / "plan.max"), so the message is not a riddle.
+      const refused = problem instanceof ApiError ? problem.fieldErrors[0]?.field : undefined;
+      const box = refused === 'plan.min' ? t('সর্বনিম্ন', 'Minimum') : refused === 'plan.max' ? t('সর্বোচ্চ', 'Maximum') : '';
+      const text = ledgerError(t, problem);
+      setError(box && !text.startsWith(box) && (problem as ApiError).fieldErrors[0]?.code !== 'BELOW_MINIMUM' ? `${box}: ${text}` : text);
     } finally {
       setBusy(false);
     }
@@ -143,29 +156,33 @@ const CreateLedger: React.FC = () => {
           <>
             <p>{t('যাঁরা যাচ্ছেন তাঁদের নাম লিখুন। তাঁরা পরে আমন্ত্রণ লিংক দিয়ে নিজের নাম দাবি করবেন। চাইলে এই ধাপ বাদ দিন।', 'Add the names of the people going. They claim their name later from an invite link. You can skip this.')}</p>
             {names.map((n, i) => (
-              <input key={i} className={field} value={n} maxLength={60} aria-label={t(`নাম ${i + 1}`, `Name ${i + 1}`)} onChange={(e) => setNames(names.map((x, j) => (j === i ? e.target.value : x)))} />
+              <div key={i} className="flex flex-col gap-1">
+                <input className={field} value={n} maxLength={60} aria-label={t(`নাম ${i + 1}`, `Name ${i + 1}`)} aria-invalid={repeated.includes(i)} aria-describedby={repeated.includes(i) ? `name-${i}-repeated` : undefined} onChange={(e) => setNames(names.map((x, j) => (j === i ? e.target.value : x)))} />
+                {repeated.includes(i) && <p id={`name-${i}-repeated`} className="text-sm text-error-alert">{t(`"${n.trim()}" নামটি আগেই আছে। আলাদা করে চেনা যায় এমন নাম দিন, যেমন "${n.trim()} (ঢাকা)"।`, `"${n.trim()}" is already on the list. Use a name that tells them apart, such as "${n.trim()} (Dhaka)".`)}</p>}
+              </div>
             ))}
             {names.length < 29 && <button className="underline self-start min-h-11" onClick={() => setNames([...names, ''])}>{t('আরেকজন', 'Add another')}</button>}
-            <div className="flex gap-3"><button className="underline min-h-11" onClick={() => setStep(1)}>{t('পেছনে', 'Back')}</button><button className={`${primaryButtonClass} px-5`} onClick={() => setStep(3)}>{t('পরের ধাপ', 'Next')}</button></div>
+            <div className="flex gap-3"><button className="underline min-h-11" onClick={() => setStep(1)}>{t('পেছনে', 'Back')}</button><button className={`${primaryButtonClass} px-5`} disabled={repeated.length > 0} onClick={() => setStep(3)}>{t('পরের ধাপ', 'Next')}</button></div>
           </>
         )}
         {step === 3 && (
           <>
             <p className="font-semibold">{term(t, 'plannedBudget')} {t('(ঐচ্ছিক)', '(optional)')}</p>
-            <select className={field} value={basis} onChange={(e) => setBasis(e.target.value)}>
+            <label className="flex flex-col gap-1"><span>{t('বাজেটের হিসাব', 'Budget basis')}</span>
+            <select className={field} value={basis} onChange={(e) => setBasis(e.target.value as BudgetBasis)} aria-invalid={budgetWrong?.field === 'basis'} aria-describedby={budgetWrong?.field === 'basis' ? 'budget-problem' : undefined}>
               <option value="PER_PERSON_PER_DAY">{t('জনপ্রতি দৈনিক', 'Per person per day')}</option>
               <option value="PER_PERSON_PER_TRIP">{t('জনপ্রতি পুরো ভ্রমণ', 'Per person, whole trip')}</option>
               <option value="GROUP_PER_TRIP">{t('পুরো দল, পুরো ভ্রমণ', 'Whole group, whole trip')}</option>
-            </select>
+            </select></label>
             <div className="grid grid-cols-2 gap-2">
-              <input className={field} inputMode="decimal" value={min} onChange={(e) => setMin(e.target.value)} placeholder={t('সর্বনিম্ন ৳', 'Minimum ৳')} />
-              <input className={field} inputMode="decimal" value={max} onChange={(e) => setMax(e.target.value)} placeholder={t('সর্বোচ্চ ৳', 'Maximum ৳')} />
+              <label className="flex flex-col gap-1"><span>{t('সর্বনিম্ন (৳)', 'Minimum (৳)')}</span><input className={field} inputMode="decimal" value={min} onChange={(e) => setMin(e.target.value)} aria-invalid={triedCreate && budgetWrong?.field === 'min'} aria-describedby={triedCreate && budgetWrong?.field === 'min' ? 'budget-problem' : undefined} /></label>
+              <label className="flex flex-col gap-1"><span>{t('সর্বোচ্চ (৳)', 'Maximum (৳)')}</span><input className={field} inputMode="decimal" value={max} onChange={(e) => setMax(e.target.value)} aria-invalid={triedCreate && budgetWrong?.field === 'max'} aria-describedby={triedCreate && budgetWrong?.field === 'max' ? 'budget-problem' : undefined} /></label>
             </div>
-            {dailyNeedsDates && <p className="text-sm text-amber-700 dark:text-amber-400">{t('দৈনিক বাজেটের জন্য তারিখ দিন, অথবা পুরো ভ্রমণের হিসাব বেছে নিন।', 'Add dates to use a daily budget, or choose per trip.')}</p>}
+            {budgetWrong && (budgetWrong.field === 'basis' || triedCreate) && <p id="budget-problem" role="alert" className="text-sm text-error-alert">{budgetWrong.code !== 'BELOW_MINIMUM' && budgetWrong.field !== 'basis' ? `${budgetWrong.field === 'min' ? t('সর্বনিম্ন', 'Minimum') : t('সর্বোচ্চ', 'Maximum')}: ` : ''}{fieldMessage(t, budgetWrong.code)}</p>}
             <p className="text-sm">{t('সংরক্ষিত ভ্রমণ পরিকল্পনা থেকে বাজেট নিতে চাইলে খাতা খোলার পর "বাজেট" পাতায় যান।', 'To use a saved Trip Brief, open the Budget page after creating the ledger.')}</p>
             {error && <Notice tone="error">{error}</Notice>}
             <div className="flex gap-3"><button className="underline min-h-11" onClick={() => setStep(2)}>{t('পেছনে', 'Back')}</button>
-              <button disabled={busy || Boolean(dailyNeedsDates)} className={`${primaryButtonClass} px-5`} onClick={() => void create()}>{busy ? t('খোলা হচ্ছে…', 'Creating…') : t('খাতা খুলুন', 'Create ledger')}</button></div>
+              <button disabled={busy || budgetWrong?.field === 'basis'} className={`${primaryButtonClass} px-5`} onClick={() => void create()}>{busy ? t('খোলা হচ্ছে…', 'Creating…') : t('খাতা খুলুন', 'Create ledger')}</button></div>
           </>
         )}
       </div>

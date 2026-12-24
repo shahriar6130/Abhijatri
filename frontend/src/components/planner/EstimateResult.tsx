@@ -2,8 +2,8 @@ import React, { forwardRef } from 'react';
 import { AlertTriangle, ExternalLink, FlaskConical, Info, Users, User } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { formatCalendarDate, formatNumber, localDigits, pick, pickLang } from '../../utils/format';
-import { formatTaka, noticeLine } from '../../utils/planner';
-import type { BilingualText, Estimate, EstimateLine, MoneyRange } from '../../types/planner';
+import { formatTaka, lineQuantityText, noticeLine } from '../../utils/planner';
+import type { BilingualText, Estimate, EstimateLine, EstimateTrip, MoneyRange } from '../../types/planner';
 
 const muted = 'text-on-surface-variant dark:text-on-dark-muted';
 
@@ -43,7 +43,7 @@ const periods = (value: string, language: 'bn' | 'en') => {
   return formatNumber(n, language, Number.isInteger(n) ? 0 : 2);
 };
 
-const LineRow: React.FC<{ line: EstimateLine }> = ({ line }) => {
+const LineRow: React.FC<{ line: EstimateLine; trip: EstimateTrip }> = ({ line, trip }) => {
   const { language, t } = useLanguage();
   const { taka, range } = useMoney();
   const source = line.source;
@@ -54,7 +54,7 @@ const LineRow: React.FC<{ line: EstimateLine }> = ({ line }) => {
           <Text value={line.name} />
         </p>
         <p className={`text-xs ${muted}`}>
-          <Text value={line.category_label} /> · <Text value={line.unit_label} /> · {formatNumber(line.quantity, language)} × {periods(line.periods, language)}
+          <Text value={line.category_label} /> · <Text value={line.unit_label} /> · {lineQuantityText(line, trip, t, (n) => formatNumber(n, language), (n) => periods(String(n), language))}
           {' · '}
           {line.shared ? t('দলের ভাগের খরচ', 'Shared by the group') : t('জনপ্রতি খরচ', 'Per traveller')}
         </p>
@@ -116,7 +116,7 @@ export const EstimateResult = forwardRef<HTMLHeadingElement, { estimate: Estimat
           </h2>
           <p className={`text-sm ${muted}`}>
             {formatCalendarDate(trip.start_date, language)} – {formatCalendarDate(trip.end_date, language)} ·{' '}
-            {t(`${formatNumber(trip.days, language)} দিন, ${formatNumber(trip.nights, language)} রাত`, `${trip.days} days, ${trip.nights} nights`)} ·{' '}
+            {t(`${formatNumber(trip.days, language)} দিন, ${formatNumber(trip.nights, language)} রাত`, `${trip.days} ${trip.days === 1 ? 'day' : 'days'}, ${trip.nights} ${trip.nights === 1 ? 'night' : 'nights'}`)} ·{' '}
             {t(`${formatNumber(trip.party, language)} জন`, `${trip.party} ${trip.party === 1 ? 'traveller' : 'travellers'}`)} · <Text value={trip.tier_label} />
           </p>
         </div>
@@ -168,6 +168,15 @@ export const EstimateResult = forwardRef<HTMLHeadingElement, { estimate: Estimat
           <p className={`text-sm ${muted}`}>
             <Text value={estimate.confidence.text} />
           </p>
+          {estimate.no_data.length > 0 && Number(estimate.confidence.score) >= 0.8 && (
+            // #250: D7 caps the label at Medium while any cost has no price, so the score alone looks contradictory.
+            <p className={`text-sm ${muted}`}>
+              {t(
+                'স্কোর বেশি হলেও কিছু খরচের দাম আমাদের তালিকায় নেই, তাই নির্ভরযোগ্যতা "মাঝারি" দেখানো হয়েছে।',
+                'The score is high, but some costs have no price in our list, so confidence is shown as Medium.',
+              )}
+            </p>
+          )}
         </div>
       </div>
 
@@ -212,7 +221,7 @@ export const EstimateResult = forwardRef<HTMLHeadingElement, { estimate: Estimat
         <h3 className="text-base font-bold font-title text-on-surface dark:text-on-dark">{t('খরচের বিস্তারিত', 'Cost breakdown')}</h3>
         <ul className="divide-y divide-border">
           {estimate.lines.map((line) => (
-            <LineRow key={line.record_id} line={line} />
+            <LineRow key={line.record_id} line={line} trip={estimate.trip} />
           ))}
         </ul>
       </div>

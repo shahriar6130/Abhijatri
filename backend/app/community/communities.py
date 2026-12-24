@@ -326,3 +326,20 @@ def rotate_share_link(session: Session, actor: Actor, slug: str) -> dict[str, An
     session.flush()
     audit.record(session, actor=actor.principal, action="community.share_link_rotated", target_type="community", target_id=community.id)
     return {"share_token": token, "rotated_at": S.iso(community.share_rotated_at)}
+
+
+def shared_private(session: Session, user_id: uuid.UUID, viewer_id: uuid.UUID) -> list[dict[str, Any]]:
+    """The active private communities both people are in, for a tour organiser weighing a request (#222). Open ones are
+    left out: their member lists are for moderators only (D-12). Inside a private one the two see each other anyway."""
+    if not policy.enabled():
+        return []
+
+    def within(person: uuid.UUID) -> Any:
+        return select(CommunityMembership.community_id).where(CommunityMembership.user_id == person, CommunityMembership.status.in_(policy.PRESENT))
+
+    rows = session.scalars(
+        select(Community)
+        .where(Community.kind == "PRIVATE", Community.status == "ACTIVE", Community.id.in_(within(user_id)), Community.id.in_(within(viewer_id)))
+        .order_by(Community.created_at, Community.id)
+    )
+    return [S.community_label(c) for c in rows]

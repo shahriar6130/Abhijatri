@@ -124,6 +124,7 @@ def _variables(payload: dict[str, Any], locale: int) -> dict[str, str]:
         "ledger": str(payload.get("ledger_title") or "")[:80],
         "amount": AMOUNT.group(0) if (AMOUNT := MONEY.fullmatch(str(payload.get("amount") or ""))) else "",
         "name": str(payload.get("name") or "")[:40],
+        "reason": str(payload.get("reason_en" if locale else "reason_bn") or "")[:120],
     }
 
 

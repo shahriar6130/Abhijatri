@@ -81,6 +81,18 @@ describe('planFreshness (guideline table 5.3)', () => {
   });
 });
 
+describe('planFreshness for packs this app cannot read (H03)', () => {
+  it('downloads them again whatever the versions, and removes them only on a clear answer', () => {
+    expect(planFreshness([], [item(A, 'AVAILABLE'), item(B, 'WITHDRAWN', null, null)], [A, B])).toEqual([
+      { kind: 'download', destinationId: A, why: 'format' },
+      { kind: 'remove', destinationId: B, why: 'withdrawn' },
+    ]);
+    expect(planFreshness([], [item(A, 'NOT_FOUND', null, null)], [A])).toEqual([{ kind: 'remove', destinationId: A, why: 'not_found' }]);
+    // Not stored at all: the answer is ignored, as before.
+    expect(planFreshness([], [item(A, 'AVAILABLE')], [])).toEqual([]);
+  });
+});
+
 describe('checkFreshness (reconnect run)', () => {
   beforeEach(() => {
     vi.resetModules();
@@ -127,6 +139,51 @@ describe('checkFreshness (reconnect run)', () => {
     const kept = await store.readPack(A);
     expect(kept.ok && kept.value?.pack.content_version).toBe('c1');
     expect(kept.ok && kept.value?.update_available).toBe(true);
+  });
+
+  /** A pack record written by an older app version: the format this app reads has moved on. */
+  async function storeOldFormat(id: string) {
+    const { withDb } = await import('./db');
+    const old = { ...stored(id), pack: { ...doc(id), schema_version: 0 } };
+    await withDb((db) => db.put('packs', old as unknown as StoredPack));
+  }
+
+  it('replaces a pack in an older format on reconnect, and never shows it meanwhile (H03)', async () => {
+    const { store, api, manager } = await setup([]);
+    await storeOldFormat(A);
+    expect(await store.readPack(A)).toEqual({ ok: true, value: undefined }); // readers fall back to the network
+    const fresh = doc(A, 'c2', 4);
+    const bytes = new TextEncoder().encode(JSON.stringify(fresh)).buffer as ArrayBuffer;
+    const { sha256Hex } = await import('./packs');
+    api.getPackFreshness.mockResolvedValue({ items: [item(A, 'AVAILABLE', 'c2', 4)] });
+    api.getPackManifest.mockResolvedValue({ destination_id: A, pack_version: 4, content_version: 'c2', sha256: await sha256Hex(bytes), size_bytes: bytes.byteLength, pack_url: '/p' } as PackManifest);
+    api.fetchPackBytes.mockResolvedValue(bytes);
+    await manager.checkFreshness();
+    const now = await store.readPack(A);
+    expect(now.ok && now.value?.pack.content_version).toBe('c2');
+    expect(manager.packsStore.getSnapshot().outdated).toEqual([]);
+  });
+
+  it('keeps a pack in an older format when the check or the download fails', async () => {
+    const { store, api, manager } = await setup([]);
+    await storeOldFormat(A);
+    api.getPackFreshness.mockResolvedValue({ items: [item(A, 'AVAILABLE')] });
+    api.getPackManifest.mockRejectedValue(Object.assign(new Error('x'), { name: 'TypeError' }));
+    await manager.checkFreshness();
+    const all = await store.listStoredPacks();
+    expect(all.ok && all.value.outdated.map((p) => [p.destination_id, p.name_en])).toEqual([[A, 'Bandarban']]);
+    expect(manager.packsStore.getSnapshot().outdated.map((p) => p.destination_id)).toEqual([A]);
+  });
+
+  it('removes a pack in an older format when the destination was withdrawn, naming it in the notice', async () => {
+    const { store, api, manager } = await setup([]);
+    await storeOldFormat(A);
+    await manager.refreshPacks();
+    api.getPackFreshness.mockResolvedValue({ items: [item(A, 'WITHDRAWN', null, null)] });
+    await manager.checkFreshness();
+    const all = await store.listStoredPacks();
+    expect(all.ok && all.value).toEqual({ readable: [], outdated: [] });
+    expect(manager.packsStore.getSnapshot().notices.map((n) => [n.destinationId, n.name_en, n.why])).toEqual([[A, 'Bandarban', 'withdrawn']]);
   });
 
   it('does nothing and asks nothing when no pack is stored', async () => {

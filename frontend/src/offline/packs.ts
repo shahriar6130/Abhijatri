@@ -2,6 +2,7 @@ import { fetchPackBytes, getPackManifest } from '../api/packs';
 import { ApiError, NETWORK_ERROR, TIMEOUT_ERROR } from '../api/client';
 import type { PackDocument, PackManifest } from '../types';
 import type { StoredPack } from './db';
+import { isReadablePack, SCHEMA_VERSION } from './packFormat';
 import { deletePack, savePack } from './packStore';
 import { requestPersistentStorage } from './savedDestinations';
 
@@ -12,8 +13,7 @@ import { requestPersistentStorage } from './savedDestinations';
  * 404 not found) removes it (guideline section 2, rule 10).
  */
 
-/** The pack format this app understands (API.md 5.23 `schema_version`). */
-export const SCHEMA_VERSION = 1;
+export { SCHEMA_VERSION };
 /** Wait before the single retry after `409 PACK_VERSION_SUPERSEDED`: the edge may still hold the old manifest. */
 export const RETRY_AFTER_SUPERSEDED_MS = 5_000;
 
@@ -67,20 +67,18 @@ export async function sha256Hex(bytes: ArrayBuffer): Promise<string> {
 
 /** Parses and checks verified bytes against the manifest they were downloaded for. */
 export function parsePack(bytes: ArrayBuffer, manifest: PackManifest, destinationId: string): PackDocument {
-  let pack: PackDocument;
+  let pack: unknown;
   try {
-    pack = JSON.parse(new TextDecoder().decode(bytes)) as PackDocument;
+    pack = JSON.parse(new TextDecoder().decode(bytes));
   } catch {
     throw new PackCheckError('format');
   }
+  // The same check every stored pack passes when it is read (packFormat.ts), plus: it is the pack the manifest named.
   if (
-    pack?.schema_version !== SCHEMA_VERSION ||
+    !isReadablePack(pack) ||
     pack.destination_id !== destinationId ||
     pack.pack_version !== manifest.pack_version ||
-    pack.content_version !== manifest.content_version ||
-    !pack.destination ||
-    !Array.isArray(pack.advisories) ||
-    !pack.reviews
+    pack.content_version !== manifest.content_version
   ) {
     throw new PackCheckError('format');
   }

@@ -22,12 +22,12 @@ import { Notice } from '../../components/auth/AccountUi';
 import { EmptyState, ErrorState } from '../../components/common/StatusViews';
 import { useLanguage } from '../../context/LanguageContext';
 import { useIdempotencyKeys } from '../../hooks/useIdempotencyKeys';
-import { formatTimestamp } from '../../utils/format';
+import { formatNumber, formatTimestamp } from '../../utils/format';
 import { AuthorLine, chip, CommunityGate, communityName, FreshnessLine, NotFoundPanel, panel, PostImages, PostKindLine, ShowMore, Skeleton, smallButton } from './components';
 import { useCommunity } from './CommunityPages';
 import { DecisionDialog } from './dialogs';
 import { cacheDrop, removeById } from './logic';
-import { decisionLabel, FLAG_LABEL, QUEUE_REASON_LABEL, reportReasonLabel, STATUS_LABEL } from './text';
+import { confirmLabel, decidedMessage, decisionLabel, FLAG_LABEL, heldBecause, PUNITIVE_DECISIONS, QUEUE_REASON_LABEL, reportReasonLabel, STATUS_LABEL } from './text';
 import { useCursorList } from './useCursorList';
 
 export const ModerationPage: React.FC = () => {
@@ -41,26 +41,39 @@ const SERIOUS = new Set(['privacy', 'harassment', 'safety_misinformation']);
 const Moderation: React.FC<{ slug: string }> = ({ slug }) => {
   const { t, language } = useLanguage();
   const { community, error, reload } = useCommunity(slug);
-  const [tab, setTab] = useState<'queue' | 'joins'>('queue');
+  const [picked, setPicked] = useState<'queue' | 'joins' | null>(null);
+  // #216: the opening tab is chosen once, from the first counts; later count changes never switch it.
+  const firstCounts = community?.pending_counts ?? null;
+  const opening: 'queue' | 'joins' = community?.kind === 'PRIVATE' && firstCounts && firstCounts.queue === 0 && firstCounts.join_requests > 0 ? 'joins' : 'queue';
+  useEffect(() => { if (community && picked === null) setPicked(opening); }, [community, picked, opening]);
   if (error instanceof ApiError && (error.status === 404 || error.code === 'NOT_FOUND')) return <NotFoundPanel />;
   if (error) return <ErrorState error={error} onRetry={reload} />;
   if (!community) return <Skeleton count={3} />;
   if (!community.permissions.includes('community.moderate')) return <NotFoundPanel back={`/communities/${slug}`} />;
+  // #216: each tab shows its own count, and the page opens on the first tab with work in it.
+  const counts = { queue: community.pending_counts?.queue ?? 0, joins: community.kind === 'PRIVATE' ? community.pending_counts?.join_requests ?? 0 : 0 };
+  const tab = picked ?? opening;
+  const tabLabel = (words: string, count: number) => `${words} (${formatNumber(count, language)})`;
   return (
     <div className="max-w-3xl flex flex-col gap-4 pb-12">
       <Link to={`/communities/${slug}`} className="underline self-start">{communityName(language, community)}</Link>
       <h1 className="text-3xl font-bold">{t('মডারেশন', 'Moderation')}</h1>
-      <div role="tablist" className="flex flex-wrap gap-2">
-        <button type="button" role="tab" aria-selected={tab === 'queue'} className={chip(tab === 'queue')} onClick={() => setTab('queue')}>{t('পর্যালোচনা', 'Queue')}</button>
-        {community.kind === 'PRIVATE' && <button type="button" role="tab" aria-selected={tab === 'joins'} className={chip(tab === 'joins')} onClick={() => setTab('joins')}>{t('যোগ দেওয়ার অনুরোধ', 'Join requests')}</button>}
+      {/* #241: a tab list holds only tabs, so the Members link sits beside it. */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div role="tablist" className="flex flex-wrap gap-2">
+          <button type="button" role="tab" id="mod-tab-queue" aria-controls="mod-panel" aria-selected={tab === 'queue'} className={chip(tab === 'queue')} onClick={() => setPicked('queue')}>{tabLabel(t('পর্যালোচনা', 'Queue'), counts.queue)}</button>
+          {community.kind === 'PRIVATE' && <button type="button" role="tab" id="mod-tab-joins" aria-controls="mod-panel" aria-selected={tab === 'joins'} className={chip(tab === 'joins')} onClick={() => setPicked('joins')}>{tabLabel(t('যোগ দেওয়ার অনুরোধ', 'Join requests'), counts.joins)}</button>}
+        </div>
         <Link to={`/communities/${slug}/members`} className={smallButton}>{t('সদস্য', 'Members')}</Link>
       </div>
-      {tab === 'queue' ? <Queue slug={slug} /> : <JoinRequests slug={slug} />}
+      <div role="tabpanel" id="mod-panel" aria-labelledby={`mod-tab-${tab}`}>
+        {tab === 'queue' ? <Queue slug={slug} onDecided={reload} /> : <JoinRequests slug={slug} onDecided={reload} />}
+      </div>
     </div>
   );
 };
 
-const Queue: React.FC<{ slug: string }> = ({ slug }) => {
+const Queue: React.FC<{ slug: string; onDecided: () => void }> = ({ slug, onDecided }) => {
   const { t, language } = useLanguage();
   const keys = useIdempotencyKeys();
   const [reason, setReason] = useState<QueueReason | ''>('');
@@ -85,12 +98,16 @@ const Queue: React.FC<{ slug: string }> = ({ slug }) => {
       throw problem;
     }
     queue.update((items) => removeById(items, item.id));
+    onDecided(); // the tab counts
     cacheDrop(`feed:${slug}`);
     cacheDrop(`detail:${slug}`);
     const serious = item.reports.some((r) => SERIOUS.has(r.reason));
+    // #215: say what was decided, on which post, and why.
+    const reasonCode = codes[decision.toLowerCase()]?.find((code) => code.code === choice.reason_code);
+    const said = decidedMessage(t, decision, isPost(item.content) ? item.content.title : null, reasonCode, language);
     setNotice(serious && decision === 'RESTORE'
-      ? t('সিদ্ধান্ত নেওয়া হয়েছে। গুরুতর রিপোর্ট বলে অভিযাত্রীর স্টাফও এটি দেখবেন।', 'Decided. Because the report is serious, Abhijatri staff will also look at it.')
-      : t('সিদ্ধান্ত নেওয়া হয়েছে।', 'Decided.'));
+      ? `${said} ${t('গুরুতর রিপোর্ট বলে অভিযাত্রীর স্টাফও এটি দেখবেন।', 'Because the report is serious, Abhijatri staff will also look at it.')}`
+      : said);
   };
   return (
     <section className="flex flex-col gap-3" aria-labelledby="queue-h">
@@ -110,14 +127,18 @@ const Queue: React.FC<{ slug: string }> = ({ slug }) => {
         {queue.items.map((item) => {
           const content = item.content;
           const reported = item.reports.length > 0;
+          const held = heldBecause(item);
           return (
             <li key={item.id}>
               <article className={panel}>
                 <p className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="rounded-full bg-primary/10 px-2 py-0.5 font-semibold">{t(QUEUE_REASON_LABEL[item.reason][0], QUEUE_REASON_LABEL[item.reason][1])}</span>
-                  <span className="rounded-full border px-2 py-0.5">{t(STATUS_LABEL[content.status][0], STATUS_LABEL[content.status][1])}</span>
                   <span>{item.target_kind === 'POST' ? t('পোস্ট', 'Post') : t('উত্তর', 'Reply')}</span>
-                  {item.flags.map((f) => <span key={f} className="rounded-full border border-amber-600 px-2 py-0.5 text-amber-800 dark:text-amber-300">{FLAG_LABEL[f] ? t(FLAG_LABEL[f][0], FLAG_LABEL[f][1]) : f}</span>)}
+                  <span className="rounded-full bg-primary/10 px-2 py-0.5 font-semibold">{t(QUEUE_REASON_LABEL[item.reason][0], QUEUE_REASON_LABEL[item.reason][1])}</span>
+                  {/* #215: one status chip: the content's own status only when it says something the reason doesn't. */}
+                  {t(...STATUS_LABEL[content.status]) !== t(...QUEUE_REASON_LABEL[item.reason]) && <span className="rounded-full border px-2 py-0.5">{t(STATUS_LABEL[content.status][0], STATUS_LABEL[content.status][1])}</span>}
+                  {held.length > 0 && <span className="text-muted-foreground">{t('কারণ:', 'Held because:')}</span>}
+                  {held.map((pair) => <span key={pair[1]} className="rounded-full border border-amber-600 px-2 py-0.5 text-amber-800 dark:text-amber-300">{t(...pair)}</span>)}
+                  {item.flags.filter((f) => f !== 'PHONE_NUMBER').map((f) => <span key={f} className="rounded-full border border-amber-600 px-2 py-0.5 text-amber-800 dark:text-amber-300">{FLAG_LABEL[f] ? t(FLAG_LABEL[f][0], FLAG_LABEL[f][1]) : f}</span>)}
                 </p>
                 {isPost(content) ? (
                   <>
@@ -159,6 +180,9 @@ const Queue: React.FC<{ slug: string }> = ({ slug }) => {
         <DecisionDialog
           title={decisionLabel(t, deciding.decision, deciding.item.content.status, deciding.item.reports.length > 0)}
           reasons={codes[deciding.decision.toLowerCase()] ?? []}
+          noteForAuthor
+          danger={PUNITIVE_DECISIONS.has(deciding.decision)}
+          confirmLabel={PUNITIVE_DECISIONS.has(deciding.decision) ? confirmLabel(t, deciding.decision, deciding.item.target_kind) : undefined}
           onClose={() => setDeciding(null)}
           onDecide={(choice) => run(deciding.item, deciding.decision, choice)}
         />
@@ -167,7 +191,7 @@ const Queue: React.FC<{ slug: string }> = ({ slug }) => {
   );
 };
 
-const JoinRequests: React.FC<{ slug: string }> = ({ slug }) => {
+const JoinRequests: React.FC<{ slug: string; onDecided: () => void }> = ({ slug, onDecided }) => {
   const { t, language } = useLanguage();
   const keys = useIdempotencyKeys();
   const list = useCursorList(`joins:${slug}`, (after, signal) => listJoinRequests(slug, after, signal));
@@ -202,12 +226,15 @@ const JoinRequests: React.FC<{ slug: string }> = ({ slug }) => {
         <DecisionDialog
           title={deciding.decision === 'APPROVE_JOIN' ? t(`${deciding.request.user.display_name}-কে নেবেন?`, `Approve ${deciding.request.user.display_name}?`) : t('অনুরোধ প্রত্যাখ্যান', 'Reject the request')}
           reasons={codes[deciding.decision.toLowerCase()] ?? []}
+          danger={deciding.decision === 'REJECT_JOIN'}
+          confirmLabel={deciding.decision === 'REJECT_JOIN' ? confirmLabel(t, 'REJECT_JOIN') : undefined}
           onClose={() => setDeciding(null)}
           onDecide={async (choice) => {
             const body = { decision: deciding.decision, reason_code: choice.reason_code, note: choice.note };
             await decideJoinRequest(deciding.request.id, body, keys.keyFor([deciding.request.id, body]));
             list.update((items) => removeById(items, deciding.request.id));
             cacheDrop(`detail:${slug}`);
+            onDecided();
           }}
         />
       )}

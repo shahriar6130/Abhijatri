@@ -9,15 +9,25 @@ import { createEstimate, getPlannerOptions, listPlannerDestinations } from '../a
 import { EmptyState, ErrorState, LoadingState, SlowNetworkHint, describeError } from '../components/common/StatusViews';
 import { EstimateResult } from '../components/planner/EstimateResult';
 import { SaveBriefPanel } from '../components/planner/SaveBriefPanel';
+import { BudgetCheck, ComparePanel } from '../components/planner/DecisionHelp';
 import { TripLinks } from '../components/planner/TripLinks';
+import { KeptEstimates, useEstimateOwner } from '../components/planner/KeptEstimates';
+import { keepEstimate } from '../offline/estimateStore';
 import { currentDisplayDate, formatCalendarDate, formatNumber, localDigits, pick, pickLang } from '../utils/format';
 import {
   CHOICE_GROUPS,
   PLANNER_LIMITS,
   TIER_NAMES,
   addDays,
+  budgetAmount,
   buildEstimateRequest,
+  dropMisfits,
+  dropUnpriced,
+  fitsTrip,
   emptyPlannerForm,
+  notIncludedGroups,
+  plannerFormFromParams,
+  plannerFormToParams,
   formatTaka,
   optionTier,
   plannerFieldErrors,
@@ -91,12 +101,13 @@ const ChoiceGroup: React.FC<{
   label: BilingualText;
   items: PlannerOptionItem[];
   tier: PlannerTier;
-  value: string;
+  value: string | null;
   error?: string;
   disabled: boolean;
+  trip: Pick<PlannerForm, 'days' | 'nights'>;
   onChange: (value: string) => void;
-}> = ({ group, label, items, tier, value, error, disabled, onChange }) => {
-  const { t } = useLanguage();
+}> = ({ group, label, items, tier, value, error, disabled, trip, onChange }) => {
+  const { language, t } = useLanguage();
   const none: Record<PlannerChoiceGroup, [string, string]> = {
     intercity_transport: ['লাগবে না (নিজের ব্যবস্থা)', 'Not needed (own arrangement)'],
     accommodation: ['লাগবে না (যেমন আত্মীয়ের বাসায়)', 'Not needed (e.g. staying with family)'],
@@ -107,9 +118,14 @@ const ChoiceGroup: React.FC<{
       <legend className={`${labelClass} mb-1`}>
         <Bi value={label} />
       </legend>
-      {items.map((item) => (
-        <label key={item.item_key} className="flex items-start gap-3 rounded-lg border border-border p-3 min-h-11 cursor-pointer has-[:checked]:border-primary has-[:checked]:bg-primary/5">
-          <input type="radio" name={group} value={item.item_key} checked={value === item.item_key} onChange={() => onChange(item.item_key)} className="mt-1 size-4 accent-[var(--primary)]" />
+      {items.map((item) => {
+        // #248: an option with no price in this tier cannot be chosen (D8: no fallback to another tier).
+        // #249: a fixed-length package fits only a trip of exactly its length.
+        const misfit = !fitsTrip(item, trip);
+        const unavailable = !optionTier(item, tier) || misfit;
+        return (
+        <label key={item.item_key} className={`flex items-start gap-3 rounded-lg border border-border p-3 min-h-11 has-[:checked]:border-primary has-[:checked]:bg-primary/5 ${unavailable ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}>
+          <input type="radio" name={group} value={item.item_key} checked={value === item.item_key} disabled={unavailable} onChange={() => onChange(item.item_key)} className="mt-1 size-4 accent-[var(--primary)]" />
           <span className="flex flex-col gap-0.5 min-w-0">
             <span className="text-sm font-semibold text-on-surface dark:text-on-dark">
               <Bi value={item.name} />
@@ -120,15 +136,55 @@ const ChoiceGroup: React.FC<{
               </span>
             )}
             <OptionPrice item={item} tier={tier} />
+            {item.fixed_days != null && (
+              <span className={`text-[11px] ${misfit ? 'font-semibold text-amber-800 dark:text-amber-200' : muted}`}>
+                {t(
+                  `শুধু ${formatNumber(item.fixed_days, language)} দিন ${formatNumber(item.fixed_nights ?? 0, language)} রাতের ভ্রমণের জন্য${misfit ? '; বেছে নিতে দিন ও রাত সেভাবে দিন।' : '।'}`,
+                  `Only for a ${item.fixed_days}-day, ${item.fixed_nights ?? 0}-night trip${misfit ? '; set the days and nights to match to choose it.' : '.'}`,
+                )}
+              </span>
+            )}
           </span>
         </label>
-      ))}
+        );
+      })}
       <label className="flex items-center gap-3 rounded-lg border border-border p-3 min-h-11 cursor-pointer has-[:checked]:border-primary has-[:checked]:bg-primary/5">
         <input type="radio" name={group} value="" checked={value === ''} onChange={() => onChange('')} className="size-4 accent-[var(--primary)]" />
         <span className="text-sm text-on-surface dark:text-on-dark">{t(...none[group])}</span>
       </label>
       <FieldError id={`planner-${group}`} message={error} />
     </fieldset>
+  );
+};
+
+/** Every option and activity of a destination by item key, for price checks per tier. */
+function itemsByKey(opts: PlannerOptions): Record<string, PlannerOptionItem> {
+  return Object.fromEntries(opts.groups.flatMap((g) => g.items).map((item) => [item.item_key, item]));
+}
+
+/** The choice groups this destination offers (some have no local transport, for example). */
+function offeredGroups(opts: PlannerOptions | null): PlannerChoiceGroup[] {
+  if (!opts) return [];
+  return CHOICE_GROUPS.filter((group) => opts.groups.some((g) => g.group === group && g.items.length > 0));
+}
+
+const GROUP_NAMES: Record<PlannerChoiceGroup, [string, string]> = {
+  intercity_transport: ['যাতায়াত', 'Getting there'],
+  accommodation: ['থাকার জায়গা', 'Where to stay'],
+  local_transport: ['স্থানীয় যাতায়াত', 'Getting around'],
+};
+
+/** #246: what the traveller left out ("not needed"), said next to the result so a low total is not misread. */
+const NotIncluded: React.FC<{ request: EstimateRequest; opts: PlannerOptions | null }> = ({ request, opts }) => {
+  const { t } = useLanguage();
+  if (!opts || opts.destination.id !== request.destination_id) return null;
+  const left = notIncludedGroups(request, offeredGroups(opts));
+  if (left.length === 0) return null;
+  return (
+    <p role="note" className="rounded-xl border p-3 text-sm bg-muted border-border">
+      {t('এই হিসাবে ধরা হয়নি (আপনি "লাগবে না" বেছেছেন)', 'Not included in this estimate (you chose "Not needed")')}:{' '}
+      <strong>{left.map((group) => t(...GROUP_NAMES[group])).join(', ')}</strong>
+    </p>
   );
 };
 
@@ -143,9 +199,9 @@ function seasonDatesInTrip(options: PlannerOptions | null, form: PlannerForm) {
 export const PlannerPage: React.FC = () => {
   const { language, t } = useLanguage();
   const online = useOnlineStatus();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const today = currentDisplayDate();
-  const [form, setForm] = useState<PlannerForm>(() => emptyPlannerForm(searchParams.get('destination') ?? ''));
+  const [form, setForm] = useState<PlannerForm>(() => plannerFormFromParams(searchParams));
   const [errors, setErrors] = useState<PlannerErrors>({});
   const [formProblem, setFormProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -156,6 +212,9 @@ export const PlannerPage: React.FC = () => {
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const calculation = useRef<AbortController | null>(null);
+  const owner = useEstimateOwner();
+  const [kept, setKept] = useState<'saved' | 'failed' | null>(null);
+  const [keptRefresh, setKeptRefresh] = useState(0);
 
   const destinations = useApiResource(listPlannerDestinations, []);
   const options = useApiResource<PlannerOptions | null>(
@@ -173,8 +232,36 @@ export const PlannerPage: React.FC = () => {
 
   // The tier list of a destination may be shorter than three.
   useEffect(() => {
-    if (opts && opts.tiers.length > 0 && !opts.tiers.includes(form.tier)) setForm((current) => ({ ...current, tier: opts.tiers[0] }));
+    if (opts && opts.tiers.length > 0 && !opts.tiers.includes(form.tier)) {
+      const tier = opts.tiers[0];
+      setForm((current) => ({ ...current, tier, ...dropUnpriced(current, itemsByKey(opts), tier) }));
+    }
   }, [opts, form.tier]);
+
+  // #254: options from a link that this destination does not offer, or that have no price in the tier, are dropped.
+  useEffect(() => {
+    if (opts) setForm((current) => (current.destinationId === opts.destination.id ? { ...current, ...dropUnpriced(current, itemsByKey(opts), current.tier) } : current));
+  }, [opts]);
+
+  // #249: when days or nights change, a chosen package of another length is cleared (the traveller chooses again).
+  useEffect(() => {
+    if (!opts) return;
+    const items = itemsByKey(opts);
+    setForm((current) => {
+      const choices = dropMisfits(current, items);
+      return CHOICE_GROUPS.some((g) => choices[g] !== current.choices[g]) ? { ...current, choices } : current;
+    });
+  }, [opts, form.days, form.nights]);
+
+  // #254: keep the inputs in the address bar (replacing the entry), so reload, Back and shared links restore them.
+  useEffect(() => {
+    const next = plannerFormToParams(form);
+    // `saved` opens a kept estimate (#181, offline packs link to it); it is not a form input, so keep it.
+    const saved = searchParams.get('saved');
+    if (saved) next.set('saved', saved);
+    if (next.toString() !== searchParams.toString()) setSearchParams(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form]);
 
   useEffect(() => () => calculation.current?.abort(), []);
 
@@ -213,7 +300,7 @@ export const PlannerPage: React.FC = () => {
   const calculate = async (event: React.FormEvent) => {
     event.preventDefault();
     if (busy) return;
-    const found = validatePlannerForm(form, today, t);
+    const found = validatePlannerForm(form, today, t, offeredGroups(opts));
     setErrors(found);
     setFormProblem(null);
     if (Object.keys(found).length > 0) {
@@ -229,9 +316,22 @@ export const PlannerPage: React.FC = () => {
     try {
       const result = await createEstimate(request, controller.signal);
       if (controller.signal.aborted) return;
+      if (result.lines.length === 0) {
+        // #248: nothing could be priced. A ৳0 total is not an estimate: say so, and keep or save nothing.
+        setFormProblem(
+          t(
+            'আপনার বেছে নেওয়া কোনো খরচের দাম এই ধরনে আমাদের তালিকায় নেই, তাই হিসাব করা গেল না। অন্য খরচের ধরন বা বিকল্প বেছে নিন।',
+            'None of the costs you chose has a price in this comfort tier, so no estimate could be made. Choose another tier or other options.',
+          ),
+        );
+        return;
+      }
       setEstimate(result);
       setEstimateFor(key);
       setEstimateRequest(request);
+      // A copy stays on this phone so it opens without internet, for guests too (#181).
+      setKept(null);
+      if (owner) void keepEstimate(owner, result, request).then((ok) => { setKept(ok ? 'saved' : 'failed'); setKeptRefresh((n) => n + 1); });
       requestAnimationFrame(() => resultHeading.current?.focus());
     } catch (error) {
       if (controller.signal.aborted) return;
@@ -434,7 +534,7 @@ export const PlannerPage: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {tiers.map((tier) => (
                 <label key={tier} className="flex items-start gap-3 rounded-lg border border-border p-3 min-h-11 cursor-pointer has-[:checked]:border-primary has-[:checked]:bg-primary/5">
-                  <input type="radio" name="tier" value={tier} checked={form.tier === tier} onChange={() => update({ tier }, ['tier'])} className="mt-1 size-4 accent-[var(--primary)]" />
+                  <input type="radio" name="tier" value={tier} checked={form.tier === tier} onChange={() => update({ tier, ...(opts ? dropUnpriced(form, itemsByKey(opts), tier) : {}) }, ['tier', ...CHOICE_GROUPS, 'activities'])} className="mt-1 size-4 accent-[var(--primary)]" />
                   <span className="flex flex-col">
                     <span className="text-sm font-semibold text-on-surface dark:text-on-dark">{t(...TIER_TEXT[tier].name)}</span>
                     <span className={`text-xs ${muted}`}>{t(...TIER_TEXT[tier].hint)}</span>
@@ -479,7 +579,17 @@ export const PlannerPage: React.FC = () => {
                     value={form.choices[group]}
                     error={errors[group]}
                     disabled={busy}
-                    onChange={(value) => update({ choices: { ...form.choices, [group]: value } }, [group])}
+                    trip={form}
+                    onChange={(value) =>
+                      update(
+                        {
+                          choices: { ...form.choices, [group]: value },
+                          // #251: a hired vehicle defaults to one day, as the options say; the traveller can raise it.
+                          ...(group === 'local_transport' ? { vehicleDays: value ? form.vehicleDays || '1' : '' } : {}),
+                        },
+                        [group, 'vehicle_days'],
+                      )
+                    }
                   />
                 );
               })}
@@ -491,11 +601,13 @@ export const PlannerPage: React.FC = () => {
                   </legend>
                   {optional.items.map((item) => {
                     const checked = form.activities.includes(item.item_key);
+                    const unpriced = !optionTier(item, form.tier);
                     return (
-                      <label key={item.item_key} className="flex items-start gap-3 rounded-lg border border-border p-3 min-h-11 cursor-pointer has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+                      <label key={item.item_key} className={`flex items-start gap-3 rounded-lg border border-border p-3 min-h-11 has-[:checked]:border-primary has-[:checked]:bg-primary/5 ${unpriced ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}>
                         <input
                           type="checkbox"
                           checked={checked}
+                          disabled={unpriced && !checked}
                           onChange={() =>
                             update(
                               { activities: checked ? form.activities.filter((key) => key !== item.item_key) : [...form.activities, item.item_key] },
@@ -508,6 +620,11 @@ export const PlannerPage: React.FC = () => {
                           <span className="text-sm font-semibold text-on-surface dark:text-on-dark">
                             <Bi value={item.name} />
                           </span>
+                          {item.description && (
+                            <span className={`text-xs ${muted}`}>
+                              <Bi value={item.description} />
+                            </span>
+                          )}
                           <OptionPrice item={item} tier={form.tier} />
                         </span>
                       </label>
@@ -561,12 +678,49 @@ export const PlannerPage: React.FC = () => {
                 />
                 {!errors.vehicle_days && (
                   <p id="planner-vehicle_days-hint" className={`text-[11px] ${muted}`}>
-                    {t('খালি রাখলে প্রতিদিন ধরা হবে।', 'Leave empty for every day of the trip.')}
+                    {t('বেশিরভাগ ভ্রমণে এক দিনই যথেষ্ট; বেশি দিন লাগলে সংখ্যাটি বাড়ান।', 'One day is enough for most trips; raise it if you need the vehicle on more days.')}
                   </p>
                 )}
                 <FieldError id="planner-vehicle_days" message={errors.vehicle_days} />
               </div>
             )}
+          </div>
+
+          {/* #252: optional; compared with the result on this device and never sent with the estimate. */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="planner-budget" className={labelClass}>
+                {t('আপনার বাজেট, টাকায় (ঐচ্ছিক)', 'Your budget in taka (optional)')}
+              </label>
+              <input
+                id="planner-budget"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                step={1}
+                value={form.budget}
+                onChange={(e) => update({ budget: e.target.value })}
+                aria-describedby="planner-budget-hint"
+                className={inputClass}
+              />
+              <p id="planner-budget-hint" className={`text-[11px] ${muted}`}>
+                {t('হিসাবের পর দেখাবে বাজেটে কুলাবে কি না।', 'After calculating, you will see whether the trip fits.')}
+              </p>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="planner-budget-basis" className={labelClass}>
+                {t('বাজেটটি কার জন্য', 'The budget is')}
+              </label>
+              <select
+                id="planner-budget-basis"
+                value={form.budgetBasis}
+                onChange={(e) => update({ budgetBasis: e.target.value === 'person' ? 'person' : 'group' })}
+                className={inputClass}
+              >
+                <option value="group">{t('পুরো দলের জন্য', 'For the whole group')}</option>
+                <option value="person">{t('জনপ্রতি', 'Per person')}</option>
+              </select>
+            </div>
           </div>
 
           <details className="rounded-lg border border-border p-3" open={Boolean(errors.traveller_types)}>
@@ -634,11 +788,17 @@ export const PlannerPage: React.FC = () => {
               {t('আপনি তথ্য বদলেছেন। নিচের হিসাবটি আগের তথ্যের; নতুন হিসাবের জন্য আবার হিসাব করুন।', 'You changed the trip. The estimate below is for the previous details; calculate again to update it.')}
             </p>
           )}
+          {estimateRequest && <NotIncluded request={estimateRequest} opts={opts} />}
           <EstimateResult ref={resultHeading} estimate={estimate} outdated={outdated} />
+          {budgetAmount(form) !== null && !outdated && <BudgetCheck budget={budgetAmount(form) as number} basis={form.budgetBasis} estimate={estimate} />}
+          {estimateRequest && estimate.lines.length > 0 && <ComparePanel request={estimateRequest} outdated={outdated} />}
+          {kept === 'saved' && !outdated && <p className={`text-sm ${muted}`}>{t('এই হিসাবের একটি কপি এই ডিভাইসে রাখা হয়েছে; ইন্টারনেট ছাড়াও খরচ পরিকল্পনা পাতায় খোলা যাবে।', 'A copy of this estimate is kept on this device; it opens on the cost planner page without internet.')}</p>}
+          {kept === 'failed' && <p className={`text-sm ${muted}`}>{t('এই ডিভাইসে জায়গা না থাকায় হিসাবটি অফলাইনের জন্য রাখা যায়নি।', 'This device has no room to keep the estimate for offline use.')}</p>}
           {estimateRequest && <SaveBriefPanel estimate={estimate} request={estimateRequest} outdated={outdated} />}
           <TripLinks destination={estimate.destination} />
         </>
       )}
+      {!estimate && <KeptEstimates refresh={keptRefresh} />}
     </div>
   );
 };

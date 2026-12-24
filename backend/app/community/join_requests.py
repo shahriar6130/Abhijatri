@@ -1,4 +1,4 @@
-"""Asking to join a private community with its share token (Community-Backend 5.3.23 to 5.3.25, 5.4.6, 5.4.7).
+"""Asking to join a private community with its share token (Community-Backend 5.3.23 to 5.3.25a, 5.4.6, 5.4.7).
 
 The token never admits anyone: a moderator decides. An unknown address, an archived community, one without a link
 and a wrong token all give the same 404.
@@ -18,10 +18,11 @@ from app.community import membership, moderation, policy
 from app.community import schemas as S
 from app.community.communities import SHARE_LABEL
 from app.community.limits import Meter
-from app.community.models import Community, CommunityJoinRequest
+from app.community.models import Community, CommunityJoinRequest, CommunityMembership
 from app.community.policy import Actor
 from app.config import get_settings
 from app.errors import ApiError
+from app.models import Destination
 from app.notify import events
 from app.tours.policy import now
 
@@ -33,23 +34,62 @@ def token_matches(community: Community, token: str) -> bool:
     return hmac.compare_digest(crypto.digest(SHARE_LABEL, key_id, token), community.share_token_digest)
 
 
-def create(session: Session, actor: Actor, meter: Meter, slug: str, body: S.JoinRequestCreate) -> tuple[dict[str, Any], int]:
-    policy.require_verified(actor)
+def _by_link(session: Session, meter: Meter, slug: str, token: str, *, lock: bool) -> Community:
+    """The active private community this link opens. Every other case is the same 404 and counts as a wrong guess."""
     meter.share_guard()
-    message = S.optional_text(body.message, "message", 500)
     community_id = policy.community_id_for(session, slug)
-    community = policy.lock_community(session, community_id, "update") if community_id is not None else None
-    if community is None or community.kind != "PRIVATE" or community.status != "ACTIVE" or not token_matches(community, body.share_token):
+    if community_id is None:
+        community = None
+    else:
+        community = policy.lock_community(session, community_id, "update") if lock else session.get(Community, community_id)
+    if community is None or community.kind != "PRIVATE" or community.status != "ACTIVE" or not token_matches(community, token):
         meter.share_failed()
         raise ApiError("NOT_FOUND")
+    return community
+
+
+def _pending(session: Session, community_id: uuid.UUID, user_id: uuid.UUID) -> CommunityJoinRequest | None:
+    return session.scalar(
+        select(CommunityJoinRequest).where(
+            CommunityJoinRequest.community_id == community_id, CommunityJoinRequest.user_id == user_id, CommunityJoinRequest.status == "PENDING"
+        )
+    )
+
+
+def preview(session: Session, actor: Actor, meter: Meter, slug: str, body: S.SharePreviewIn) -> dict[str, Any]:
+    """What the holder of a working link is asking to join (#210). Only these fields: no ids, posts or member names
+    other than the owner's. ``my_status`` is the caller's own: MEMBER, PENDING or null."""
+    policy.require_verified(actor)
+    community = _by_link(session, meter, slug, body.share_token, lock=False)
+    owner_id = session.scalar(
+        select(CommunityMembership.user_id).where(
+            CommunityMembership.community_id == community.id, CommunityMembership.role == "OWNER", CommunityMembership.status.in_(policy.PRESENT)
+        )
+    )
+    owner = S.author(S.load_people(session, [owner_id]), owner_id, actor.user_id, None)
+    place = session.get(Destination, community.destination_id) if community.destination_id else None
+    row = policy.membership_row(session, community.id, actor.user_id)
+    inside = row is not None and row.status in policy.PRESENT
+    return {
+        "name_bn": community.name_bn,
+        "name_en": community.name_en,
+        "description_bn": community.description_bn,
+        "description_en": community.description_en,
+        "destination": {"name_bn": place.name_bn, "name_en": place.name_en} if place else None,
+        "member_count": S.member_counts(session, [community.id]).get(community.id, 0),
+        "owner": {"display_name": owner["display_name"], "verified_member": owner["verified_member"]},
+        "my_status": "MEMBER" if inside else ("PENDING" if _pending(session, community.id, actor.user_id) else None),
+    }
+
+
+def create(session: Session, actor: Actor, meter: Meter, slug: str, body: S.JoinRequestCreate) -> tuple[dict[str, Any], int]:
+    policy.require_verified(actor)
+    message = S.optional_text(body.message, "message", 500)
+    community = _by_link(session, meter, slug, body.share_token, lock=True)
     row = policy.membership_row(session, community.id, actor.user_id)
     if row is not None and row.status in policy.PRESENT:
         raise ApiError("ALREADY_MEMBER")
-    pending = session.scalar(
-        select(CommunityJoinRequest).where(
-            CommunityJoinRequest.community_id == community.id, CommunityJoinRequest.user_id == actor.user_id, CommunityJoinRequest.status == "PENDING"
-        )
-    )
+    pending = _pending(session, community.id, actor.user_id)
     if pending is not None:
         return {"id": str(pending.id), "status": pending.status}, 200
     request = CommunityJoinRequest(community_id=community.id, user_id=actor.user_id, message=message, status="PENDING", created_at=now())
@@ -88,7 +128,8 @@ def withdraw(session: Session, actor: Actor, request_id: uuid.UUID) -> dict[str,
 
 
 def mine(session: Session, actor: Actor) -> dict[str, Any]:
-    """The community is named only once the request is approved, so a pending request reveals nothing."""
+    """The community is named only once the request is approved: this list has no token to check, and the link may have
+    been replaced since. The page of a working link names it (``preview``)."""
     rows = session.execute(
         select(CommunityJoinRequest, Community)
         .join(Community, Community.id == CommunityJoinRequest.community_id)

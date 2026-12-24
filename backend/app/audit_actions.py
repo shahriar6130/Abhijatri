@@ -25,6 +25,7 @@ FIXED = frozenset(
         "verification.revoke_for_abuse", "verification.submitted",
         # verification application (Verified user sign-up form)
         "verification.draft_started", "verification.step_saved", "verification.phone_code_sent", "verification.phone_verified",
+        "verification.phone_cleared",
         "verification.student_email_verified", "verification.liveness_issued", "verification.duplicate_blocked",
         "verification.details_viewed", "verification.responded", "verification.expired", "verification.reopened",
         "verification.banned", "verification.ban_lifted", "retention.case_shredded",
@@ -36,6 +37,7 @@ FIXED = frozenset(
         "tour.report_created", "tour.sos_raised", "tour.safety_revealed", "tour.safety_purged",
         "tour.suspended", "tour.restored", "tour.staff_cancel_requested", "tour.staff_cancelled",
         "tour.message_hidden", "tour.user_restricted", "tour.breakglass_granted", "tour.breakglass_viewed", "tour.report_resolved",
+        "tour.converted",
         # Community (Docs/Backend/Community-Backend.md 6.11)
         "community.created", "community.archived", "community.joined", "community.left",
         "community.moderators_changed", "community.owner_transferred", "community.share_link_rotated",

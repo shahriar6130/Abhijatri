@@ -1,13 +1,17 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, CloudOff, MessageSquareText, ReceiptText } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useDestinationCatalog } from '../hooks/useDestinationCatalog';
+import { useOnlineStatus } from '../hooks/useNetworkState';
+import { useSession } from '../context/SessionContext';
 import { useDrafts } from '../hooks/useDrafts';
 import { EmptyState, ErrorState, LoadingState } from '../components/common/StatusViews';
 import { GuestReviewForm, type OpenDraftRequest, type SubmittedReview } from '../components/reviews/GuestReviewForm';
 import { DraftBackupBar, SavedDrafts } from '../components/reviews/SavedDrafts';
 import type { StoredDraft } from '../offline/draftStore';
+import type { DestinationSummary } from '../types';
+import { mergeDestinations } from '../utils/destinationSort';
 import { ReceiptPanel } from '../components/reviews/ReceiptPanel';
 import { ReceiptStatusPanel } from '../components/reviews/ReceiptStatusPanel';
 import { RemovalRequestForm } from '../components/reviews/RemovalRequestForm';
@@ -68,6 +72,13 @@ export const WriteReviewPage: React.FC = () => {
   const { data: catalog, error, loading, reload } = useDestinationCatalog();
   const destinations = catalog?.items ?? null;
   const savedOnly = catalog?.saved ?? false;
+  const online = useOnlineStatus();
+  const isMember = useSession().session.kind === 'member';
+  // Once the form is on screen it stays there while the page is open, with every destination it has offered, even
+  // when the connection drops and the list shrinks to the guides saved on this device (#149).
+  const offered = useRef<DestinationSummary[]>([]);
+  if (destinations && destinations.length > 0) offered.current = mergeDestinations(offered.current, destinations);
+  const formDestinations = offered.current;
   // Drafts and kept receipts on this device (R15): the list above the form, and any receipt whose
   // saving was not confirmed (closed before "Done"), shown again until confirmed or 7 days.
   const drafts = useDrafts();
@@ -84,10 +95,12 @@ export const WriteReviewPage: React.FC = () => {
         icon={MessageSquareText}
         eyebrow={['রিভিউ লিখুন', 'Write a review']}
         title={['আপনার ভ্রমণ অভিজ্ঞতা লিখুন', 'Share your travel experience']}
-        summary={[
-          'অ্যাকাউন্ট ছাড়াই রিভিউ দিন। মডারেশনের পর প্রকাশিত হবে; জমা দেওয়ার পর একটি রিসিপ্ট পাবেন।',
-          'No account needed. Reviews are published after moderation; you get a receipt when you submit.',
-        ]}
+        summary={
+          // Members post under their account and find the review in My reviews: no receipt (#162).
+          isMember
+            ? ['আপনার অ্যাকাউন্টের নামে রিভিউ দিন। মডারেশনের পর প্রকাশিত হবে; আমার রিভিউ-তে অবস্থা দেখতে পাবেন।', 'Review under your account name. Reviews are published after moderation; follow the status in My reviews.']
+            : ['অ্যাকাউন্ট ছাড়াই রিভিউ দিন। মডারেশনের পর প্রকাশিত হবে; জমা দেওয়ার পর একটি রিসিপ্ট পাবেন।', 'No account needed. Reviews are published after moderation; you get a receipt when you submit.']
+        }
       />
 
       {unconfirmed && (
@@ -104,8 +117,23 @@ export const WriteReviewPage: React.FC = () => {
         />
       )}
 
+      {!submitted && !online && formDestinations.length > 0 && (
+        <div role="status" className="flex items-start gap-2 rounded-xl border border-amber-500/50 bg-amber-50 dark:bg-amber-950/30 p-3 text-sm text-foreground">
+          <CloudOff size={18} className="mt-0.5 shrink-0 text-amber-700 dark:text-amber-300" aria-hidden="true" />
+          <span>{t('আপনি অফলাইনে আছেন। লিখতে থাকুন: লেখাটি এই ডিভাইসে খসড়া হিসেবে সংরক্ষিত থাকছে, সংযোগ ফিরলে পাঠাতে পারবেন।', "You're offline. Keep writing: your text is saved as a draft on this device, and you can send it when the connection returns.")}</span>
+        </div>
+      )}
+
       {submitted ? (
         <ReceiptPanel review={submitted} onDone={() => setSubmitted(null)} />
+      ) : formDestinations.length > 0 ? (
+        <GuestReviewForm
+          destinations={formDestinations}
+          initialDestinationId={searchParams.get('destination')}
+          onSubmitted={setSubmitted}
+          openRequest={openRequest}
+          onActiveDraft={setActiveDraftId}
+        />
       ) : loading ? (
         <LoadingState />
       ) : error !== null ? (
@@ -130,14 +158,6 @@ export const WriteReviewPage: React.FC = () => {
             )}
           </p>
         </div>
-      ) : destinations && destinations.length > 0 ? (
-        <GuestReviewForm
-          destinations={destinations}
-          initialDestinationId={searchParams.get('destination')}
-          onSubmitted={setSubmitted}
-          openRequest={openRequest}
-          onActiveDraft={setActiveDraftId}
-        />
       ) : (
         <EmptyState title={t('রিভিউ দেওয়ার মতো কোনো প্রকাশিত গন্তব্য নেই', 'No published destinations to review yet')} />
       )}

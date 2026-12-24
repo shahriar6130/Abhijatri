@@ -1,0 +1,78 @@
+{
+ "run_at": "2026-12-24T02:42:57.888327Z",
+ "base": "https://abhijatri-backend.up.railway.app/api/v1",
+ "tests": [
+  {
+   "id": "TC-PROD-01",
+   "requirement": "O3, FR08",
+   "status": "Pass",
+   "detail": "5 destinations, demo catalogues: none"
+  },
+  {
+   "id": "TC-PLN-01",
+   "requirement": "FR08",
+   "status": "Pass",
+   "detail": "6 lines, total {'low': 46400, 'expected': 63540, 'high': 85000}"
+  },
+  {
+   "id": "TC-PLN-02",
+   "requirement": "FR08",
+   "status": "Pass",
+   "detail": "per person {'low': 11600, 'expected': 15890, 'high': 21250}, shared 29000, individual 34540"
+  },
+  {
+   "id": "TC-PLN-03",
+   "requirement": "FR08, O3",
+   "status": "Pass",
+   "detail": "every line has source date + confidence; label Medium"
+  },
+  {
+   "id": "TC-PLN-04",
+   "requirement": "FR09",
+   "status": "Pass",
+   "detail": "units in one estimate: ['per_entry', 'per_group', 'per_meal', 'per_person', 'per_room', 'per_vehicle']"
+  },
+  {
+   "id": "TC-PLN-05",
+   "requirement": "FR08",
+   "status": "Pass",
+   "detail": "party 4: 63540, party 2: 31770"
+  },
+  {
+   "id": "TC-PLN-06",
+   "requirement": "FR08",
+   "status": "Pass",
+   "detail": "422 field errors ['days', 'party']"
+  },
+  {
+   "id": "TC-PLN-07",
+   "requirement": "O3",
+   "status": "Pass",
+   "detail": "rules planner-rules-1.0.0, Cache-Control no-store"
+  },
+  {
+   "id": "TC-PLN-08",
+   "requirement": "O3",
+   "status": "Pass",
+   "detail": "bilingual names and disclaimer present"
+  },
+  {
+   "id": "TC-PCK-03",
+   "requirement": "FR10",
+   "status": "Pass",
+   "detail": "pack keys with costs: ['costs']"
+  },
+  {
+   "id": "TC-PLN-09 (info)",
+   "requirement": "FR08 live places",
+   "status": "Pass",
+   "detail": "live places answer 503: LIVE_PLACES_UNAVAILABLE"
+  },
+  {
+   "id": "TC-PLN-10 (info)",
+   "requirement": "PC-13 iii",
+   "status": "Pass",
+   "detail": "compare endpoint on production answers 404 (M2 not deployed yet)"
+  }
+ ]
+}

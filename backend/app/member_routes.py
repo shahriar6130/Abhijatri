@@ -231,7 +231,14 @@ class PreferencesBody(_Body):
         return value
 
 
-def _notification_view(n: Notification) -> dict[str, Any]:
+def _about(session: Session, user_id: uuid.UUID, rows: list[Notification]) -> dict[uuid.UUID, dict[str, Any]]:
+    """Which post a community decision was about, and why (#208). Looked up now, so erased text stays erased."""
+    from app.community import appeals as community_appeals
+
+    return community_appeals.notices(session, user_id, [n.event_id for n in rows if n.kind.startswith("community.content_")])
+
+
+def _notification_view(n: Notification, about: dict[uuid.UUID, dict[str, Any]]) -> dict[str, Any]:
     return {
         "id": str(n.id),
         "kind": n.kind,
@@ -242,6 +249,7 @@ def _notification_view(n: Notification) -> dict[str, Any]:
         "title": {"bn": n.title_bn, "en": n.title_en},
         "body": {"bn": n.body_bn, "en": n.body_en},
         "link": n.link,
+        "about": about.get(n.event_id),
         "created_at": n.created_at.isoformat(),
         "read": n.read_at is not None,
         "archived": n.archived_at is not None,
@@ -301,8 +309,9 @@ def notifications(
     rows = list(session.scalars(statement))
     more = len(rows) > limit
     rows = rows[:limit]
+    about = _about(session, principal.user.id, rows)
     return {
-        "items": [_notification_view(n) for n in rows],
+        "items": [_notification_view(n, about) for n in rows],
         "next_cursor": _cursor(rows[-1]) if more and rows else None,
         "unread": _unread(session, principal.user.id, is_staff),
     }
@@ -326,7 +335,7 @@ def update_notification(notification_id: uuid.UUID, body: NotificationPatch, pri
     if body.archived is not None:
         row.archived_at = (row.archived_at or now) if body.archived else None
     session.commit()
-    return _notification_view(row) | {"unread": _unread(session, principal.user.id, is_staff)}
+    return _notification_view(row, _about(session, principal.user.id, [row])) | {"unread": _unread(session, principal.user.id, is_staff)}
 
 
 @router.post("/notifications/mark-all-read")
@@ -374,7 +383,8 @@ def _newer(user_id: uuid.UUID, since: datetime) -> tuple[list[dict[str, Any]], i
             )
         )
         latest = rows[-1].created_at if rows else since
-        return [_notification_view(n) for n in rows], _unread(session, user_id, is_staff), latest
+        about = _about(session, user_id, rows)
+        return [_notification_view(n, about) for n in rows], _unread(session, user_id, is_staff), latest
 
 
 @router.get("/notifications/stream")

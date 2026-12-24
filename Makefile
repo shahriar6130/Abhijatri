@@ -54,7 +54,7 @@ OPS_URL ?=
 NEED_OPS_URL = @test -n "$(OPS_URL)" || (echo "OPS_URL is not set: put OPS_URL=<ops dashboard address> in private.local (ask the dev team)." && exit 1)
 NEED_STAFF_PATH = @test -n "$(STAFF_PATH)" || (echo "STAFF_PATH is not set: put STAFF_PATH=<secret> in private.local (ask the dev team; make staff-secret makes a new one)." && exit 1)
 
-.PHONY: help backend frontend staff staff-open staff-live staff-bundle staff-secret list-staff superadmin moderator revoke-role bootstrap reset-mfa gmail-token test-mail test test-backend test-frontend test-staff test-records
+.PHONY: help backend frontend staff staff-open staff-live staff-bundle staff-secret list-staff superadmin moderator revoke-role bootstrap reset-mfa gmail-token test-mail test test-backend test-frontend test-staff test-records check-secrets hooks
 
 help:
 	@echo "make backend                         start the API on :8000 (local)"
@@ -77,6 +77,8 @@ help:
 	@echo "make test                            run all three test suites; each run is stacked in Docs/Testing"
 	@echo "make test-backend | test-frontend | test-staff   one suite (backend needs TEST_DATABASE_URL for integration)"
 	@echo "make test-records                    rebuild Docs/Testing/Test-Cases.md and Test-Runs.md from the register"
+	@echo "make check-secrets                   run CI's credential and binary-document check locally"
+	@echo "make hooks                           run that check before every git push (once per clone)"
 
 backend:
 	cd backend && $(UVICORN) app.main:app --reload
@@ -164,3 +166,11 @@ test-staff:
 
 test-records:
 	cd backend && $(PY) ../tools/test-records/testrecords.py render
+
+# --- the CI "security" job's credential check, run locally so a new PDF or Office file is caught before push ---
+check-secrets:
+	python3 .github/scripts/check_committed_secrets.py
+
+hooks:
+	git config core.hooksPath .githooks
+	@echo "Installed: git push now runs .github/scripts/check_committed_secrets.py first."

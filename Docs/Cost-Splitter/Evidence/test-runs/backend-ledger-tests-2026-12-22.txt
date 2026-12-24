@@ -1,0 +1,25 @@
+........................................................................ [ 47%]
+........................................................................ [ 95%]
+.......                                                                  [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+
+Name                         Stmts   Miss Branch BrPart  Cover
+--------------------------------------------------------------
+app/ledgers/__init__.py          0      0      0      0   100%
+app/ledgers/engine.py          300     25    116     20    89%
+app/ledgers/feed.py             10      0      0      0   100%
+app/ledgers/invitations.py     118     20     40     15    78%
+app/ledgers/jobs.py             17     17      0      0     0%
+app/ledgers/legacy.py          101    101     40      0     0%
+app/ledgers/models.py          240      0      0      0   100%
+app/ledgers/plan.py            157     68     60     15    49%
+app/ledgers/policy.py           38      5      8      2    80%
+app/ledgers/reports.py         124     75     44      2    36%
+app/ledgers/routes.py          211     18      6      2    91%
+app/ledgers/schemas.py         133      0      0      0   100%
+app/ledgers/service.py        1214    392    502    114    63%
+app/ledgers/tour_link.py       144     35     52     12    71%
+--------------------------------------------------------------
+TOTAL                         2807    756    868    182    68%
+151 passed in 125.09s (0:02:05)

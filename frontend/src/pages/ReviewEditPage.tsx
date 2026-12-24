@@ -221,7 +221,7 @@ const ReviewEditor: React.FC<{ id: string }> = ({ id }) => {
               detail.status === 'CHANGES_REQUESTED' ? (
                 <Notice tone="info">
                   {t('মডারেটর আপনার রিভিউ ফেরত পাঠিয়েছেন।', 'A moderator sent your review back.')}
-                  {detail.decision_reason && <> {t('কারণ', 'Reason')}: <span className="font-semibold">{detail.decision_reason}</span></>}
+                  {detail.decision_reason && <> {t('কারণ', 'Reason')}: <span className="font-semibold">{detail.decision_reason_label ? t(detail.decision_reason_label.bn, detail.decision_reason_label.en) : detail.decision_reason}</span></>}
                 </Notice>
               ) : undefined
             }

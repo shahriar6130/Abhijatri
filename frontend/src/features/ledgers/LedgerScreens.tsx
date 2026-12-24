@@ -4,7 +4,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ApiError } from '../../api/client';
 import {
   addLedgerExpense, addParticipant, answerCorrection, answerSettlement, closeLedger, createInvitation, editLedgerExpense, exportUrl,
@@ -23,6 +23,7 @@ import { BalanceWords, Provisional, Waiting, panel, queuedAmount, useLedgerConte
 import { digits, formatTaka, moneyProblem, parseMoney } from './money';
 import { askForPersistence, discardOp, exportOps, importOps, persistenceState, queueOp, resendOp, type PersistState } from './offlineStore';
 import { CATEGORIES, CATEGORY_LABELS, METHOD_LABELS, NEVER_MOVES_MONEY, SPLIT_LABELS, actionLabel, activityText, codeLabel, fieldMessage, ledgerError, term } from './text';
+import { repeatedNames } from './names';
 
 const offline = (error: unknown) => error instanceof ApiError && error.status === 0;
 const pill = 'rounded-full border border-surface-muted/40 px-4 min-h-11 inline-flex items-center gap-2 text-sm';
@@ -74,7 +75,7 @@ export const ExpensesScreen: React.FC = () => {
       </div>
       <div role="radiogroup" aria-label={t('সাজানো', 'Group by')} className="flex flex-wrap gap-1">
         {(['day', 'category', 'person'] as const).map((g) => (
-          <button key={g} role="radio" aria-checked={group === g} className={`${pill} ${group === g ? 'bg-primary text-white' : ''}`} onClick={() => setGroup(g)}>
+          <button key={g} role="radio" aria-checked={group === g} className={`${pill} ${group === g ? 'bg-primary text-primary-foreground' : ''}`} onClick={() => setGroup(g)}>
             {g === 'day' ? t('দিন অনুযায়ী', 'By day') : g === 'category' ? t('ধরন অনুযায়ী', 'By category') : t('যিনি দিয়েছেন', 'By person')}
           </button>
         ))}
@@ -160,15 +161,18 @@ export const ExpenseEditorScreen: React.FC<{ mode: 'create' | 'edit' | 'correcti
       navigate(`${ctx.base}/expenses/${current.id}`);
       return;
     }
+    // #243: the saved expense shows as soon as the server answers; the ledger is brought up to date once, in the
+    // background (one ledger read and the change feed), instead of three reloads before anything moved.
+    const refreshLater = () => { void (ctx.userId ? ctx.syncNow() : ctx.reload()); };
     try {
       if (mode === 'create') {
         const result = await addLedgerExpense(ctx.ledgerId, { ...body, client_id: clientId, currency: 'BDT' }, key);
-        await ctx.reload();
-        navigate(`${ctx.base}/expenses/${result.expense.id}`);
+        navigate(`${ctx.base}/expenses/${result.expense.id}`, { state: { justSaved: result.expense } });
+        refreshLater();
       } else if (current) {
-        await editLedgerExpense(ctx.ledgerId, current.id, { ...body, expected_version: current.version }, key);
-        await ctx.reload();
-        navigate(`${ctx.base}/expenses/${current.id}`);
+        const result = await editLedgerExpense(ctx.ledgerId, current.id, { ...body, expected_version: current.version }, key);
+        navigate(`${ctx.base}/expenses/${current.id}`, { state: { justSaved: result.expense } });
+        refreshLater();
       }
     } catch (error) {
       if (!offline(error) || !ctx.userId) throw error;
@@ -200,7 +204,11 @@ export const ExpenseDetailScreen: React.FC = () => {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
   const { expenseId = '' } = useParams();
-  const { data, error, reload } = useLoad(() => getExpense(ctx.ledgerId, expenseId), [ctx.ledgerId, expenseId]);
+  const { data: loaded, error, reload } = useLoad(() => getExpense(ctx.ledgerId, expenseId), [ctx.ledgerId, expenseId]);
+  // #243: just saved: draw the expense from the save's own answer while its history and permissions load.
+  // Nothing is assumed meanwhile: no revisions, flags or corrections, and no edit buttons until the server says so.
+  const justSaved = (useLocation().state as { justSaved?: ExpenseView } | null)?.justSaved;
+  const data = loaded ?? (justSaved?.id === expenseId ? { expense: justSaved, revisions: [], corrections: [], flags: [], can_edit: false, can_request_correction: false } : null);
   const [notice, setNotice] = useState<{ tone: 'error' | 'success' | 'info'; text: string } | null>(null);
   const [reason, setReason] = useState('');
   const [answerReason, setAnswerReason] = useState('');
@@ -347,6 +355,8 @@ export const PeopleScreen: React.FC = () => {
   const standalone = summary.ledger.kind === 'STANDALONE';
   const invites = useLoad(() => (standalone && ctx.can('ledger.invite') ? listInvitations(ctx.ledgerId) : Promise.resolve({ items: [] })), [ctx.ledgerId, standalone]);
   const [label, setLabel] = useState('');
+  // Everyone who has been in the ledger keeps their name in history, so a new name must differ from all (#184).
+  const nameTaken = repeatedNames([label], summary.participants.map((p) => p.label)).length > 0;
   const [kind, setKind] = useState<'PLACEHOLDER' | 'COMPANION'>('PLACEHOLDER');
   const [link, setLink] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: 'error' | 'success' | 'info'; text: string } | null>(null);
@@ -406,10 +416,11 @@ export const PeopleScreen: React.FC = () => {
           ))}
         </ul>
         {ctx.can('ledger.participants') && (
-          <form className="flex flex-wrap gap-2 items-end" onSubmit={(e) => { e.preventDefault(); void run(() => addParticipant(ctx.ledgerId, { kind, label: label.trim(), ...(kind === 'COMPANION' ? { responsible_participant_id: summary.you.participant_id } : {}) }), t('যোগ হয়েছে।', 'Added.')).then(() => setLabel('')); }}>
-            {standalone && <select className={`${field} max-w-48`} value={kind} onChange={(e) => setKind(e.target.value as 'PLACEHOLDER' | 'COMPANION')}><option value="PLACEHOLDER">{t('নাম (পরে যোগ দেবেন)', 'Name (joins later)')}</option><option value="COMPANION">{t('আমার সঙ্গী (শিশু ইত্যাদি)', 'My companion (child etc.)')}</option></select>}
-            <input className={`${field} max-w-xs`} value={label} minLength={1} maxLength={60} onChange={(e) => setLabel(e.target.value)} placeholder={t('নাম', 'Name')} required />
-            <button disabled={busy || !label.trim()} className={pill}>{t('যোগ করুন', 'Add')}</button>
+          <form className="flex flex-wrap gap-2 items-end" onSubmit={(e) => { e.preventDefault(); if (nameTaken) return; void run(() => addParticipant(ctx.ledgerId, { kind, label: label.trim(), ...(kind === 'COMPANION' ? { responsible_participant_id: summary.you.participant_id } : {}) }), t('যোগ হয়েছে।', 'Added.')).then(() => setLabel('')); }}>
+            {standalone && <label className="flex flex-col gap-1 text-sm"><span className="font-semibold">{t('কে', 'Who')}</span><select className={`${field} max-w-48`} value={kind} onChange={(e) => setKind(e.target.value as 'PLACEHOLDER' | 'COMPANION')}><option value="PLACEHOLDER">{t('নাম (পরে যোগ দেবেন)', 'Name (joins later)')}</option><option value="COMPANION">{t('আমার সঙ্গী (শিশু ইত্যাদি)', 'My companion (child etc.)')}</option></select></label>}
+            <label className="flex flex-col gap-1 text-sm"><span className="font-semibold">{t('নাম', 'Name')}</span><input className={`${field} max-w-xs`} value={label} minLength={1} maxLength={60} onChange={(e) => setLabel(e.target.value)} required aria-invalid={nameTaken} aria-describedby={nameTaken ? 'name-taken' : undefined} /></label>
+            <button disabled={busy || !label.trim() || nameTaken} className={pill}>{t('যোগ করুন', 'Add')}</button>
+            {nameTaken && <p id="name-taken" role="alert" className="basis-full text-sm text-error-alert">{t(`"${label.trim()}" নামে এই খাতায় আগেই একজন আছেন। আলাদা করে চেনা যায় এমন নাম দিন, যেমন "${label.trim()} (ঢাকা)"।`, `Someone in this ledger is already called "${label.trim()}". Use a name that tells them apart, such as "${label.trim()} (Dhaka)".`)}</p>}
           </form>
         )}
       </section>
@@ -478,8 +489,8 @@ const LedgerAdmin: React.FC = () => {
         </div>
       )}
       {open && summary.ledger.kind === 'STANDALONE' && summary.you.role === 'OWNER' && (
-        <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); void run(() => linkTour(ctx.ledgerId, tourId.trim(), summary.ledger.version), t('ট্যুরের সাথে যুক্ত হয়েছে।', 'Linked to the tour.')); }}>
-          <input className={`${field} max-w-xs`} value={tourId} onChange={(e) => setTourId(e.target.value)} placeholder={t('ট্যুরের পাবলিক আইডি', 'Tour public ID')} />
+        <form className="flex flex-wrap gap-2 items-end" onSubmit={(e) => { e.preventDefault(); void run(() => linkTour(ctx.ledgerId, tourId.trim(), summary.ledger.version), t('ট্যুরের সাথে যুক্ত হয়েছে।', 'Linked to the tour.')); }}>
+          <label className="flex flex-col gap-1 text-sm"><span className="font-semibold">{t('ট্যুরের পাবলিক আইডি', 'Tour public ID')}</span><input className={`${field} max-w-xs`} value={tourId} onChange={(e) => setTourId(e.target.value)} placeholder="TR-0001" /></label>
           <button className={pill} disabled={!tourId.trim()}>{t('ট্যুরের সাথে যুক্ত করুন', 'Link to a tour')}</button>
         </form>
       )}
@@ -504,7 +515,7 @@ export const BalanceScreen: React.FC = () => {
       <section className={panel}>
         <h2 className="text-lg font-bold">{data.participant.label}</h2>
         <p className="text-xl font-bold"><BalanceWords paisa={eq.net_paisa} you={data.participant.is_you} name={data.participant.label} /></p>
-        <p className="flex flex-col min-[400px]:flex-row flex-wrap gap-x-2 tabular-nums" aria-label={t('হিসাবের সমীকরণ', 'Balance equation')}>
+        <p role="group" className="flex flex-col min-[400px]:flex-row flex-wrap gap-x-2 tabular-nums" aria-label={t('হিসাবের সমীকরণ', 'Balance equation')}>
           <span>{t('দিয়েছেন', 'Paid')} {tk(eq.paid_paisa)}</span><span>− {t('ভাগ', 'Share')} {tk(eq.share_paisa)}</span>
           <span>+ {t('নিশ্চিত পাঠানো', 'Confirmed sent')} {tk(eq.sent_paisa)}</span><span>− {t('নিশ্চিত পাওয়া', 'Confirmed received')} {tk(eq.received_paisa)}</span>
           <strong>= {formatTaka(eq.net_paisa, language, { signed: true, alwaysPaisa: true })}</strong>
@@ -610,7 +621,7 @@ export const SettleScreen: React.FC = () => {
       <form className="flex flex-col gap-3" onSubmit={(e) => void submit(e)}>
         <div role="radiogroup" className="flex gap-2">
           {(closed ? ['RECEIVED'] as const : ['PAID', 'RECEIVED'] as const).map((d) => (
-            <button key={d} type="button" role="radio" aria-checked={direction === d} className={`${pill} ${direction === d ? 'bg-primary text-white' : ''}`} onClick={() => { setDirection(d); if (!typed) setAmount(suggest(d, other)); setOwed(null); setAck(false); }}>
+            <button key={d} type="button" role="radio" aria-checked={direction === d} className={`${pill} ${direction === d ? 'bg-primary text-primary-foreground' : ''}`} onClick={() => { setDirection(d); if (!typed) setAmount(suggest(d, other)); setOwed(null); setAck(false); }}>
               {d === 'PAID' ? t('আমি দিয়েছি', 'I paid') : t('আমি পেয়েছি', 'I received')}
             </button>
           ))}
@@ -834,28 +845,28 @@ export const PlanScreen: React.FC = () => {
         <section className={panel}>
           <h3 className="font-semibold">{term(t, 'plannedBudget')}</h3>
           <form className="flex flex-col gap-3" onSubmit={(e) => void save(e)}>
-            <select className={field} value={source} onChange={(e) => setSource(e.target.value as typeof source)}>
+            <label className="flex flex-col gap-1 text-sm"><span className="font-semibold">{t('বাজেট কোথা থেকে', 'Budget from')}</span><select className={field} value={source} onChange={(e) => setSource(e.target.value as typeof source)}>
               <option value="MANUAL">{t('নিজে লিখুন', 'Enter it myself')}</option>
               <option value="TRIP_BRIEF">{t('সংরক্ষিত ভ্রমণ পরিকল্পনা থেকে', 'From a saved Trip Brief')}</option>
               {summary.ledger.kind === 'TOUR' && <option value="TOUR_RANGE">{t('ট্যুরের বাজেট থেকে', "From the tour's budget")}</option>}
               <option value="NONE">{t('বাজেট নেই', 'No budget')}</option>
-            </select>
+            </select></label>
             {source === 'MANUAL' && (
-              <div className="grid sm:grid-cols-3 gap-2">
-                <select className={field} value={basis} onChange={(e) => setBasis(e.target.value)}>
+              <div className="grid sm:grid-cols-3 gap-2 items-end">
+                <label className="flex flex-col gap-1 text-sm"><span className="font-semibold">{t('বাজেটের হিসাব', 'Budget basis')}</span><select className={field} value={basis} onChange={(e) => setBasis(e.target.value)}>
                   <option value="PER_PERSON_PER_DAY">{t('জনপ্রতি দৈনিক', 'Per person per day')}</option>
                   <option value="PER_PERSON_PER_TRIP">{t('জনপ্রতি পুরো ভ্রমণ', 'Per person, whole trip')}</option>
                   <option value="GROUP_PER_TRIP">{t('পুরো দল, পুরো ভ্রমণ', 'Whole group, whole trip')}</option>
-                </select>
-                <input className={field} inputMode="decimal" value={min} onChange={(e) => setMin(e.target.value)} placeholder={t('সর্বনিম্ন ৳', 'Minimum ৳')} aria-label={t('সর্বনিম্ন ৳', 'Minimum ৳')} />
-                <input className={field} inputMode="decimal" value={max} onChange={(e) => setMax(e.target.value)} placeholder={t('সর্বোচ্চ ৳', 'Maximum ৳')} aria-label={t('সর্বোচ্চ ৳', 'Maximum ৳')} />
+                </select></label>
+                <label className="flex flex-col gap-1 text-sm"><span className="font-semibold">{t('সর্বনিম্ন (৳)', 'Minimum (৳)')}</span><input className={field} inputMode="decimal" value={min} onChange={(e) => setMin(e.target.value)} /></label>
+                <label className="flex flex-col gap-1 text-sm"><span className="font-semibold">{t('সর্বোচ্চ (৳)', 'Maximum (৳)')}</span><input className={field} inputMode="decimal" value={max} onChange={(e) => setMax(e.target.value)} /></label>
               </div>
             )}
             {source === 'TRIP_BRIEF' && (
-              <select className={field} value={briefId} onChange={(e) => setBriefId(e.target.value)}>
+              <label className="flex flex-col gap-1 text-sm"><span className="font-semibold">{t('সংরক্ষিত ভ্রমণ পরিকল্পনা', 'Saved Trip Brief')}</span><select className={field} value={briefId} onChange={(e) => setBriefId(e.target.value)}>
                 <option value="">{t('একটি বেছে নিন', 'Choose one')}</option>
                 {briefs.map((b) => <option key={b.id} value={b.id}>{b.title}</option>)}
-              </select>
+              </select></label>
             )}
             {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
             <button className={`${primaryButtonClass} px-5 self-start`}>{t('সংরক্ষণ', 'Save')}</button>

@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 
 from app.errors import ApiError
 from app.ledgers import feed, policy
+from app.ledgers import names as names_module
 from app.ledgers.models import Ledger, LedgerInvitation, LedgerParticipant, utcnow
 from app.ledgers.service import Actor, _new_participant, _writable, invalid, names_for, summary
 from app.models import User
@@ -163,7 +164,9 @@ def accept(session: Session, user: User, token: str) -> dict[str, Any]:
         if placeholder is None or placeholder.kind != "PLACEHOLDER" or placeholder.left_at is not None:
             raise ApiError("INVITATION_INVALID")
         placeholder.kind, placeholder.user_id, placeholder.role = "MEMBER", user.id, "PARTICIPANT"
-        placeholder.label, placeholder.claimed_from_placeholder_at = first_name, utcnow()
+        # A joining member is never refused for their own name: they become "Rafi (2)" when "Rafi" is taken (#184).
+        placeholder.label = names_module.member_label(session, ledger.id, first_name, except_id=placeholder.id)
+        placeholder.claimed_from_placeholder_at = utcnow()
         placeholder.updated_at = utcnow()
         participant, claimed = placeholder, True
         kind = "participant.claimed"
@@ -171,7 +174,7 @@ def accept(session: Session, user: User, token: str) -> dict[str, Any]:
         existing.left_at, existing.include_in_new, existing.updated_at = None, True, utcnow()  # a former participant rejoins
         participant, kind = existing, "participant.rejoined"
     else:
-        participant = _new_participant(session, ledger, kind="MEMBER", user_id=user.id, role="PARTICIPANT", label=first_name)
+        participant = _new_participant(session, ledger, kind="MEMBER", user_id=user.id, role="PARTICIPANT", label=names_module.member_label(session, ledger.id, first_name))
         kind = "participant.joined"
     row.uses += 1
     session.flush()

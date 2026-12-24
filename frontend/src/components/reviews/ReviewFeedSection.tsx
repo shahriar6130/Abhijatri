@@ -216,7 +216,7 @@ export const ReviewFeedSection: React.FC<{ destinationId: string }> = ({ destina
           {shown.map((review) => (
             <li key={review.id} className="tonal-card p-5 flex flex-col gap-2">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-on-surface-variant dark:text-on-dark-muted">
-                <span className="inline-flex items-center gap-0.5" aria-label={t(
+                <span role="img" className="inline-flex items-center gap-0.5" aria-label={t(
                     `৫-এর মধ্যে ${formatNumber(review.overall_rating, language)} তারকা`,
                     `${review.overall_rating} out of 5 stars`,
                   )}>

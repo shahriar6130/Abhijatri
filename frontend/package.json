@@ -8,6 +8,7 @@
     "build": "tsc -b && tsc -p tsconfig.sw.json && vite build",
     "preview:offline": "npm run build && vite preview --port 4173",
     "preview": "vite preview",
+    "check:performance": "node scripts/check-performance.mjs",
     "test": "vitest run --reporter=default --reporter=../tools/test-records/vitest-recorder.mjs"
   },
   "dependencies": {

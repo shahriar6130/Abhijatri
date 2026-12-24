@@ -1,0 +1,27 @@
+DEF-07 evidence: offline pack contents (local build of main 2a11bcf, Cox's Bazar)
+
+{
+    "schema_version": 1,
+    "destination_id": "a3933bfe-c594-5826-ac28-f889ab588737",
+    "pack_version": 1,
+    "content_version": "538e339194795f25d430f97ba11b201c6a6aded939c1528b92d1a2fc508f67df",
+    "sha256": "a1395c4b8c815e6335f640e002b60e2f0cce752724eccb1ec50c6381d08afc6e",
+    "size_bytes": 15985,
+    "generated_at": "2026-12-22T09:52:01Z",
+    "expires_at": "2026-12-29T09:52:01Z",
+    "max_age_seconds": 604800,
+    "stale_after_days": 30,
+    "advisories_verified_on": "2026-10-19",
+    "languages": [
+        "bn",
+        "en"
+    ],
+    "review_snapshot": {
+        "count": 0,
+        "limit": 20
+    },
+
+Top-level keys of the pack:
+['advisories', 'advisories_verified_on', 'advisory_states', 'contacts', 'content_version', 'destination', 'destination_id', 'expires_at', 'generated_at', 'generated_on', 'guide_items', 'languages', 'max_age_seconds', 'pack_version', 'reviews', 'schema_version', 'stale_after_days']
+
+Proposal Table 'Functional requirement catalogue', FR10: Versioned IndexedDB pack containing public guidance, contacts, coordinates, advisories, and costs (input: destination and generated estimate).

@@ -77,9 +77,13 @@ jobs:
         working-directory: backend
         run: |
           uv export --frozen --no-emit-project -o requirements.txt
-          uvx pip-audit -r requirements.txt --disable-pip
+          # CVE-2026-137940 (pillow 13.0.0) has no fixed release yet (22 Dec 2026). Remove this ignore and
+          # run `uv lock --upgrade-package pillow` as soon as Pillow publishes a fix.
+          uvx pip-audit -r requirements.txt --disable-pip --ignore-vuln CVE-2026-137940
       - name: No credentials in tracked files or binary documents (audit F-01)
         run: python3 .github/scripts/check_committed_secrets.py
+      - name: No broken relative links in README.md or Docs (#178)
+        run: python3 .github/scripts/check_doc_links.py
       - name: Secret scan
         # Runs even when a step above fails, so one finding can never hide another.
         if: success() || failure()
@@ -108,6 +112,7 @@ jobs:
           npm audit --audit-level=moderate
           npm run lint --if-present
           npm run build
+          npm run check:performance
           npm test --if-present
       - if: steps.detect.outputs.present == 'true'
         name: Public build carries no ops dashboard code (System-Monitoring-Dashboard 11)

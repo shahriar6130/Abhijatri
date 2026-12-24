@@ -1,14 +1,22 @@
 """Who may see and do what in Tours (spec 2, 6, 13.2; architecture 10.2).
 
-Gate order on every tour route: verified and 18+ -> not restricted -> member or eligible viewer -> role ->
-resource state. Any failure before "member or eligible viewer" is a 404, never a 403, so private tours and
-their existence are never revealed (AC-01). Eligibility reads ``verification_attributes`` only, never values
-sent by the client (VF-10).
+Gate order on every tour route: feature flag -> verified and 18+ -> not restricted -> member or eligible viewer
+-> role -> resource state. Any failure before "member or eligible viewer" is a 404, never a 403, so private
+tours and their existence are never revealed (AC-01). Eligibility reads ``verification_attributes`` only, never
+values sent by the client (VF-10).
+
+Every ``tours_*`` module flag sits under ``tours_core``: turning ``tours_core`` off closes the whole module,
+whatever the sub-flags say (C-04).
+
+Private trips (TourMate TM-F20, decision TM-D1 as recommended) use a second gate, ``access_private``: the
+``tours_private`` flag and a member with a verified email address. Who may open which trip is still decided per
+trip by membership.
 """
 
 import secrets
 import uuid
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 
@@ -28,8 +36,23 @@ LIVE_LIFECYCLES = ("RECRUITING", "CONFIRMED", "ONGOING")
 FINAL_LIFECYCLES = ("COMPLETED", "CANCELLED", "ARCHIVED")
 
 
+_FROZEN: datetime | None = None
+
+
 def now() -> datetime:
-    return datetime.now(UTC)
+    """The tours clock. Every tours module calls this function, so a test can move time for all of them."""
+    return _FROZEN if _FROZEN is not None else datetime.now(UTC)
+
+
+@contextmanager
+def frozen_clock(at: datetime) -> Iterator[None]:
+    """Tests only: run the block as if it were ``at`` (aware UTC). Never used by application code."""
+    global _FROZEN
+    previous, _FROZEN = _FROZEN, at
+    try:
+        yield
+    finally:
+        _FROZEN = previous
 
 
 def dhaka_today(at: datetime | None = None) -> date:
@@ -60,6 +83,15 @@ def normalise_code(raw: str) -> str:
     if not value.startswith("ABH-") and len(value) == 6:
         value = "ABH-" + value
     return value
+
+
+def code_matches(tour_code: str | None, raw: str | None) -> bool:
+    """True only when ``raw`` is this tour's code. The single test for "reached by code": the visibility gate
+    and the join-request blockers must both use it, so a wrong code can never pass one and fail the other
+    (a 409 there would reveal that a hidden invite-only tour exists)."""
+    if not raw or not tour_code:
+        return False
+    return secrets.compare_digest(normalise_code(raw).encode(), tour_code.encode())
 
 
 @dataclass(frozen=True)
@@ -121,29 +153,61 @@ def feature_on(name: str) -> bool:
     return name in get_settings().enabled_features
 
 
+def module_on(feature: str = "tours_core") -> bool:
+    """A tours module is on only when ``tours_core`` is on as well (C-04)."""
+    return feature_on("tours_core") and feature_on(feature)
+
+
+def user_access(session: Session, user: User, feature: str = "tours_core", mode: str = "OPEN_TOUR") -> Viewer:
+    """The gate for ``user`` on a tour of ``mode``: 404 on any failure (AC-01, AC-02).
+
+    - ``OPEN_TOUR``: the feature is on and the person is a Verified Member aged 18 or over.
+    - ``PRIVATE_TRIP`` (TM-D1): ``tours_private`` is on as well and the person has a verified email address.
+      There is no identity check; each trip still admits only its own members."""
+    if not module_on(feature):
+        raise ApiError("NOT_FOUND")
+    if mode == "PRIVATE_TRIP":
+        if not private_trips_on() or not email_verified(user):
+            raise ApiError("NOT_FOUND")
+        return viewer_for(session, user.id)
+    viewer = viewer_for(session, user.id)
+    if not viewer.verified or not viewer.adult:
+        raise ApiError("NOT_FOUND")
+    return viewer
+
+
 def access(session: Session, principal: Principal, feature: str = "tours_core") -> Viewer:
     """The Tours gate: 404 unless the feature is on and the person is a Verified Member aged 18 or over."""
-    if not feature_on(feature):
-        raise ApiError("NOT_FOUND")
-    viewer = viewer_for(session, principal.user.id)
-    if not viewer.verified or not viewer.adult:
-        raise ApiError("NOT_FOUND")  # AC-01, AC-02
-    return viewer
+    return user_access(session, principal.user, feature)
+
+
+def private_trips_on() -> bool:
+    return module_on("tours_private")
+
+
+def email_verified(user: User) -> bool:
+    return user.email_verified_at is not None and user.status == "active"
+
+
+def access_private(session: Session, principal: Principal, feature: str = "tours_core") -> Viewer:
+    return user_access(session, principal.user, feature, "PRIVATE_TRIP")
 
 
 def access_state(session: Session, principal: Principal) -> dict[str, object]:
     """For the landing page: why a member does not see Tours yet (never 404 itself)."""
+    private = private_trips_on() and email_verified(principal.user)
     if not feature_on("tours_core"):
-        return {"access": False, "reason": "FEATURE_OFF"}
+        return {"access": False, "reason": "FEATURE_OFF", "private_trips": False}
     viewer = viewer_for(session, principal.user.id)
     if not viewer.verified:
-        return {"access": False, "reason": "NOT_VERIFIED"}
+        return {"access": False, "reason": "NOT_VERIFIED", "private_trips": private}
     if not viewer.adult:
-        return {"access": False, "reason": "UNDER_18"}
+        return {"access": False, "reason": "UNDER_18", "private_trips": private}
     return {
         "access": True,
         "reason": None,
         "restricted": viewer.restricted,
+        "private_trips": private,
         "features": sorted(f for f in get_settings().enabled_features if f.startswith("tours_")),
     }
 
@@ -211,6 +275,15 @@ PERMISSIONS: dict[str, frozenset[str]] = {
     "safety.own": frozenset({"CREATOR", "CO_ORGANIZER", "TOURMATE"}),
     "safety.others": frozenset({"CREATOR", "CO_ORGANIZER"}),
     "safety.checkin": frozenset({"CREATOR", "CO_ORGANIZER"}),
+    # Planning tools (TM 9.9): organisers plan, everyone reads, votes and ticks their own items.
+    "trip.invite_link": frozenset({"CREATOR", "CO_ORGANIZER"}),
+    "trip.confirm": frozenset({"CREATOR"}),
+    "trip.estimate": frozenset({"CREATOR", "CO_ORGANIZER"}),
+    "trip.poll_manage": frozenset({"CREATOR", "CO_ORGANIZER"}),
+    "trip.poll_vote": frozenset({"CREATOR", "CO_ORGANIZER", "TOURMATE"}),
+    "trip.bookings_manage": frozenset({"CREATOR", "CO_ORGANIZER"}),
+    "trip.checklist_shared": frozenset({"CREATOR", "CO_ORGANIZER"}),
+    "trip.checklist_own": frozenset({"CREATOR", "CO_ORGANIZER", "TOURMATE"}),
 }
 
 
@@ -226,9 +299,17 @@ def require(member: TourMember | None, action: str) -> TourMember:
     return member
 
 
+def modules_open(tour: Tour) -> bool:
+    """Discussion, budget and safety open at confirmation; a private trip has them from creation (TM-D7)."""
+    return tour.confirmed_at is not None or (tour.mode == "PRIVATE_TRIP" and tour.lifecycle in LIVE_LIFECYCLES)
+
+
 def locked_tour(session: Session, tour_id: uuid.UUID) -> Tour:
-    """Every write locks the tour row first: one lock order, so no deadlocks (architecture 6.1)."""
-    tour = session.scalar(select(Tour).where(Tour.id == tour_id).with_for_update())
+    """Every write locks the tour row first: one lock order, so no deadlocks (architecture 6.1).
+
+    ``populate_existing`` reloads the row the lock returned: an instance read earlier in this session (before
+    another transaction committed) must never be the one a locked write changes (AC-07)."""
+    tour = session.scalar(select(Tour).where(Tour.id == tour_id).with_for_update().execution_options(populate_existing=True))
     if tour is None:
         raise ApiError("NOT_FOUND")
     return tour

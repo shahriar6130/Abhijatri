@@ -207,7 +207,7 @@ describe('packStore', () => {
   it('saves, lists, replaces in place and deletes one pack only', async () => {
     const a = await served(packDoc());
     await savePack(packDoc(), a.manifest);
-    await savePack(packDoc({ destination_id: 'other', destination: { id: 'other' } as PackDocument['destination'] }), { ...a.manifest, destination_id: 'other' });
+    await savePack(packDoc({ destination_id: 'other', destination: { id: 'other', name_bn: 'সিলেট', name_en: 'Sylhet' } as PackDocument['destination'] }), { ...a.manifest, destination_id: 'other' });
     await savePack(packDoc({ pack_version: 4 }), { ...a.manifest, pack_version: 4 });
     const all = await listPacks();
     expect(all.ok && all.value.map((p) => `${p.destination_id}:${p.pack.pack_version}`).sort()).toEqual([`${ID}:4`, 'other:3']);

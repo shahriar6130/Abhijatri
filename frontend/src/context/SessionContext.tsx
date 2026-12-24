@@ -3,9 +3,11 @@ import { getSession, login as loginRequest, logout as logoutRequest } from '../a
 import { AUTH_REQUIRED_EVENT } from '../api/client';
 import type { AuthSession, StaffRole } from '../types';
 import { ApiError, NETWORK_ERROR, TIMEOUT_ERROR } from '../api/client';
-import { claimBriefs, clearBriefs } from '../offline/briefStore';
+import { claimBriefs, clearBriefs } from '../offline/briefStore';
+import { clearMemberEstimates } from '../offline/estimateStore';
 import { claimLedgers, clearLedgerStores } from '../features/ledgers/offlineStore';
 import { clearCommunityCache } from '../features/community/logic';
+import { claimChat, clearChatStores } from '../offline/tourChat';
 import {
   loadGuestName,
   loadGuestTag,
@@ -52,7 +54,8 @@ interface SessionContextValue {
    * dates stay (Decisions 20 Oct 2026). When member accounts land (R04) a member sign-out will
    * also post `/auth/logout`.
    */
-  signOut: () => Promise<void>;
+  /** Signs out this device; `{ everywhere: true }` signs the member out on every device (#170). */
+  signOut: (options?: { everywhere?: boolean }) => Promise<void>;
   /** True after a signed-in member's session ended on the server (expired or revoked). */
   sessionExpired: boolean;
   dismissSessionExpired: () => void;
@@ -195,19 +198,23 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setGuestTag(await resetGuest());
   }, []);
 
-  const signOut = useCallback(async () => {
+  const signOut = useCallback(async (options?: { everywhere?: boolean }) => {
     if (account) {
       // End the server session; the page returns to the guest view whether or not the call succeeds.
       // Resolves once the guest view is in place, so callers can wait before moving on.
       signingOut.current = true;
       generation.current += 1;
       try {
-        await logoutRequest().catch(() => undefined);
+        await logoutRequest(Boolean(options?.everywhere)).catch(() => undefined);
       } finally {
         // Saved trip briefs kept for offline use leave with the member (E09, owner decision 6 Dec 2026).
         await clearBriefs();
+        // A member's estimates kept for offline reading leave too; a guest's stay (#181).
+        await clearMemberEstimates();
         // So do ledger copies and the ledger queue (Cost Splitter 15.2 rule 1; the user was warned).
         await clearLedgerStores();
+        // Tour conversations are private: messages and waiting messages leave with the member (#147).
+        await clearChatStores();
         // Community content is kept in memory only, and leaves with the member too (CM 7).
         clearCommunityCache();
         generation.current += 1;
@@ -227,6 +234,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (memberId) {
       void claimBriefs(memberId);
       void claimLedgers(memberId);
+      void claimChat(memberId);
     }
   }, [memberId]);
 

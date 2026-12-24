@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, Header, Query, Request, Response, status
 from sqlalchemy import or_, select, text
 from sqlalchemy.orm import Session
 
-from app import abuse, media, visits
+from app import abuse, media, reasons, visits
 from app import idempotency as idem
 from app import review_parameters as rp
 from app.abuse import CounterSessions
@@ -26,7 +26,9 @@ from app.errors import ApiError
 from app.guest_tag import display_guest_tag
 from app.limits import guest_submit_limit, guest_visit_limit, limiter, receipt_limit
 from app.models import (
+    Destination,
     DestinationRatingStats,
+    DestinationStatus,
     ModerationDecision,
     PlatformRole,
     RatingAudience,
@@ -421,9 +423,14 @@ def public_reviews(
     session: Session = Depends(get_session),
     storage: StorageClient = Depends(get_storage),
 ) -> ReviewFeed:
-    rows = published_review_rows(
-        session, destination_id, limit=limit + 1, after=_decode_cursor(after) if after else None
-    )
+    # An unknown or unpublished place is 404, as GET /destinations/{id} is, so "no reviews yet" and
+    # "no such place" can be told apart (#164).
+    cursor = _decode_cursor(after) if after else None
+    if session.scalar(
+        select(Destination.id).where(Destination.id == destination_id, Destination.status == DestinationStatus.PUBLISHED)
+    ) is None:
+        raise ApiError("NOT_FOUND")
+    rows = published_review_rows(session, destination_id, limit=limit + 1, after=cursor)
     has_more = len(rows) > limit
     rows = rows[:limit]
     categories = revision_category_ratings(session, [revision.id for _, revision in rows])
@@ -480,6 +487,7 @@ def _receipt_status(session: Session, review: Review) -> ReceiptStatus:
         version=review.version,
         published_at=review.published_at,
         decision_reason=details.decision_reason,
+        decision_reason_label=reasons.review_decision_label(details.decision_reason),
         appeal_deadline=details.appeal_deadline,
         appeal_state=review_appeal_state(session, review.id),
     )

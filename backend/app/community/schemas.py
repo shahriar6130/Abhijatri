@@ -19,6 +19,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictBool, St
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from app import reasons
 from app.auth.validation import DELETED_MEMBER
 from app.community import policy
 from app.community.freshness import freshness, windows
@@ -122,6 +123,10 @@ class BlockIn(_Body):
 class JoinRequestCreate(_Body):
     share_token: StrictStr = Field(min_length=20, max_length=64)
     message: StrictStr | None = None
+
+
+class SharePreviewIn(_Body):
+    share_token: StrictStr = Field(min_length=20, max_length=64)
 
 
 class CommunityInvitationCreate(_Body):
@@ -431,6 +436,17 @@ def _decisions(session: Session, column: Any, ids: list[uuid.UUID]) -> dict[uuid
 
 
 STATUS_OF_DECISION = {"REJECT": "REJECTED", "HIDE": "HIDDEN", "DELETE": "DELETED"}
+# The reason groups of the decisions an author is told about (moderation.GROUP has the full map).
+REASON_GROUP = {"PUBLISH": "publish", "REJECT": "reject", "HIDE": "hide", "DELETE": "community_delete"}
+
+
+def reason_label(decision: str, code: str | None) -> dict[str, str] | None:
+    """The reason a moderator picked, in both languages, for the author (#208). An unknown code falls back to itself."""
+    if not code:
+        return None
+    group = REASON_GROUP.get(decision)
+    found = next((r for r in reasons.GROUPS[group][1] if r.code == code), None) if group in reasons.GROUPS else None
+    return {"code": code, "bn": found.bn if found else code, "en": found.en if found else code}
 
 
 def _decision_view(item: Content, action: CommunityModerationAction | None) -> dict[str, Any] | None:
@@ -440,6 +456,8 @@ def _decision_view(item: Content, action: CommunityModerationAction | None) -> d
     return {
         "decision": action.decision,
         "reason_code": action.reason_code,
+        "reason": reason_label(action.decision, action.reason_code),  # #208: shown to the author in words
+        "note": action.note,  # the decision forms say that the author sees it
         "decided_at": iso(action.created_at),
         "appeal_until": iso(until) if until > now() else None,
     }
@@ -450,12 +468,17 @@ def posts(session: Session, actor: Actor, rows: Sequence[CommunityPost], access:
     waiting for approval are listed too; the author always sees theirs."""
     if not rows:
         return []
+    from app.community.blocks import not_blocked  # blocks imports this module
+
     ids = [p.id for p in rows]
     people = load_people(session, [p.author_user_id for p in rows], [access[p.community_id].community.destination_id for p in rows])
+    # Count only the replies this reader can open: the same filter as replies.listing.
     counts: dict[uuid.UUID, int] = {
         post_id: count
         for post_id, count in session.execute(
-            select(CommunityReply.post_id, func.count()).where(CommunityReply.post_id.in_(ids), CommunityReply.status == "PUBLISHED").group_by(CommunityReply.post_id)
+            select(CommunityReply.post_id, func.count())
+            .where(CommunityReply.post_id.in_(ids), CommunityReply.status == "PUBLISHED", not_blocked(actor.user_id, CommunityReply.author_user_id))
+            .group_by(CommunityReply.post_id)
         )
     }
     accepted_ids = [p.accepted_reply_id for p in rows if p.accepted_reply_id]

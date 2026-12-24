@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom';
 import { BadgeCheck, CheckCircle2, ChevronDown, ImageIcon, Lock, MessageSquare, MoreHorizontal } from 'lucide-react';
 import { getPhoto, isPost, type Author, type CommunitySummary, type Freshness, type Post, type PostMedia, type Reply } from '../../api/community';
 import { Notice, primaryButtonClass } from '../../components/auth/AccountUi';
+import { DecisionDetails } from '../../components/common/DecisionDetails';
 import { SignInLink } from '../../components/common/SignInLink';
 import { LoadingState } from '../../components/common/StatusViews';
 import { useLanguage } from '../../context/LanguageContext';
@@ -19,9 +20,9 @@ import { KIND_LABEL, POST_KIND_LABEL, ROLE_LABEL, STATUS_LABEL, SUBJECT_LABEL } 
 
 export const panel = 'tonal-card p-5 flex flex-col gap-3';
 export const field = 'w-full rounded-xl border border-surface-muted/40 bg-white/70 dark:bg-dark-surface-2 px-3 py-2.5 text-sm min-h-11';
-export const chip = (active: boolean) => `rounded-full px-4 min-h-11 text-sm ${active ? 'bg-primary text-white font-semibold' : 'border border-surface-muted/40'}`;
+export const chip = (active: boolean) => `rounded-full px-4 min-h-11 text-sm ${active ? 'bg-primary text-primary-foreground font-semibold' : 'border border-surface-muted/40'}`;
 export const smallButton = 'inline-flex items-center gap-1 rounded-lg border border-surface-muted/40 px-3 min-h-11 text-sm hover:border-primary disabled:opacity-50';
-export const dangerButton = 'inline-flex items-center gap-1 rounded-lg bg-destructive text-white px-4 min-h-11 text-sm font-semibold disabled:opacity-50';
+export const dangerButton = 'inline-flex items-center gap-1 rounded-lg bg-destructive dark:bg-[oklch(0.577_0.245_27.325)] text-white px-4 min-h-11 text-sm font-semibold disabled:opacity-50';
 
 /* ---------- gates ---------- */
 
@@ -178,6 +179,7 @@ export interface MenuAction { label: string; onSelect: () => void; danger?: bool
 export const ActionMenu: React.FC<{ actions: MenuAction[]; label: string }> = ({ actions, label }) => {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!open) return undefined;
     const close = (event: MouseEvent) => {
@@ -188,15 +190,21 @@ export const ActionMenu: React.FC<{ actions: MenuAction[]; label: string }> = ({
   }, [open]);
   if (actions.length === 0) return null;
   return (
-    <div ref={box} className="relative" onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}>
-      <button type="button" aria-expanded={open} aria-label={label} className="inline-flex size-11 items-center justify-center rounded-lg hover:bg-muted" onClick={() => setOpen(!open)}>
+    <div ref={box} className="relative" onKeyDown={(e) => { if (e.key === 'Escape' && open) { setOpen(false); trigger.current?.focus(); } }}>
+      <button ref={trigger} type="button" aria-expanded={open} aria-label={label} className="inline-flex size-11 items-center justify-center rounded-lg hover:bg-muted" onClick={() => setOpen(!open)}>
         <MoreHorizontal aria-hidden="true" className="size-5" />
       </button>
       {open && (
         <ul className="absolute right-0 z-20 mt-1 min-w-52 rounded-xl border bg-background p-1 shadow-lg">
           {actions.map((action) => (
             <li key={action.label}>
-              <button type="button" className={`w-full rounded-lg px-3 min-h-11 text-left text-sm hover:bg-muted ${action.danger ? 'text-error-alert' : ''}`} onClick={() => { setOpen(false); action.onSelect(); }}>
+              <button type="button" className={`w-full rounded-lg px-3 min-h-11 text-left text-sm hover:bg-muted ${action.danger ? 'text-error-alert' : ''}`} onClick={() => {
+                // #239: the chosen item disappears with the menu; focus goes back to the More button first, so a dialog
+                // opened by the action returns focus there when it closes (Escape or Cancel).
+                trigger.current?.focus();
+                setOpen(false);
+                action.onSelect();
+              }}>
                 {action.label}
               </button>
             </li>
@@ -235,7 +243,7 @@ export const PostCard = memo(function PostCard({ post, menu }: { post: Post; men
   );
 });
 
-export const ReplyItem = memo(function ReplyItem({ reply, menu, accept }: { reply: Reply; menu: MenuAction[]; accept?: { label: string; onClick: () => void; busy: boolean } }) {
+export const ReplyItem = memo(function ReplyItem({ reply, menu, accept, pinned = false }: { reply: Reply; menu: MenuAction[]; accept?: { label: string; onClick: () => void; busy: boolean }; pinned?: boolean }) {
   const { t } = useLanguage();
   return (
     <article className={`${panel} ${reply.is_accepted ? 'border-primary' : ''}`}>
@@ -243,13 +251,17 @@ export const ReplyItem = memo(function ReplyItem({ reply, menu, accept }: { repl
         <AuthorLine author={reply.author} at={reply.published_at ?? reply.created_at} />
         <ActionMenu actions={menu} label={t('আরও কাজ', 'More actions')} />
       </div>
-      {reply.is_accepted && <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary"><CheckCircle2 aria-hidden="true" className="size-4" />{t('গৃহীত উত্তর', 'Accepted answer')}</span>}
+      {reply.is_accepted && !pinned && <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary"><CheckCircle2 aria-hidden="true" className="size-4" />{t('গৃহীত উত্তর', 'Accepted answer')}</span>}
       {reply.status !== 'PUBLISHED' && <span className="self-start rounded-full border px-2 py-0.5 text-xs">{t(STATUS_LABEL[reply.status][0], STATUS_LABEL[reply.status][1])}</span>}
       <p className="whitespace-pre-line">{reply.body ?? t('এই লেখাটি আর নেই।', 'This text is no longer available.')}</p>
       {accept && <button type="button" className={`${smallButton} self-start`} disabled={accept.busy} onClick={accept.onClick}>{accept.label}</button>}
     </article>
   );
 });
+
+/** The reason and the moderator's note, in words (#208). Nothing when no decision stands. */
+export const PostDecision: React.FC<{ post: Post }> = ({ post: { decision } }) =>
+  decision ? <DecisionDetails about={{ decision: decision.decision, reason: decision.reason ?? null, note: decision.note ?? null }} /> : null;
 
 /** The author's own post that is not public: why, and what can be done (CF 3.4). */
 export const StatusBanner: React.FC<{ post: Post }> = ({ post }) => {
@@ -268,7 +280,7 @@ export const StatusBanner: React.FC<{ post: Post }> = ({ post }) => {
     DELETED: <>{t('মডারেটর এটি সরিয়ে দিয়েছেন।', 'A moderator removed this.')}{appeal}</>,
     WITHDRAWN: t('আপনি এটি প্রত্যাহার করেছেন।', 'You withdrew this.'),
   };
-  return <Notice tone={post.status === 'PENDING' || post.status === 'WITHDRAWN' ? 'info' : 'error'}>{words[post.status]}</Notice>;
+  return <Notice tone={post.status === 'PENDING' || post.status === 'WITHDRAWN' ? 'info' : 'error'}>{words[post.status]}<PostDecision post={post} /></Notice>;
 };
 
 /* ---------- photos: text first; photos only when wanted (CF 7.3) ---------- */

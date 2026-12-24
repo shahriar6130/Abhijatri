@@ -19,20 +19,22 @@ import { FAILURE_TEXT, formatSize } from './packText';
 export const PackDownloadButton: React.FC<{ destinationId: string }> = ({ destinationId }) => {
   const { language, t } = useLanguage();
   const online = useOnlineStatus();
-  const { packs, jobs, storage } = useOfflinePacks();
+  const { packs, outdated, jobs, storage } = useOfflinePacks();
   const stored = packs?.find((p) => p.destination_id === destinationId) ?? null;
+  /** A pack saved by an older app version that this one cannot read (H03): needs downloading again. */
+  const old = stored ? null : outdated.find((p) => p.destination_id === destinationId) ?? null;
   const job = jobs[destinationId];
   const [size, setSize] = useState<number | null>(null);
 
   // The size is shown before the first download; one small public request, only while online.
   useEffect(() => {
-    if (!online || stored || packs === null) return undefined;
+    if (!online || stored || old || packs === null) return undefined;
     const controller = new AbortController();
     getPackManifest(destinationId, controller.signal)
       .then((m) => setSize(m.size_bytes))
       .catch(() => undefined);
     return () => controller.abort();
-  }, [destinationId, online, stored, packs]);
+  }, [destinationId, online, stored, old, packs]);
 
   if (packs === null) return null;
 
@@ -74,6 +76,30 @@ export const PackDownloadButton: React.FC<{ destinationId: string }> = ({ destin
         {failed && <p role="alert" className="text-xs text-destructive">{t(...FAILURE_TEXT[failed])}</p>}
         <div className="flex flex-wrap gap-2">
           {canUpdate && (
+            <button type="button" onClick={() => void download(destinationId)} className={buttonVariants({ size: 'sm' })}>
+              <RefreshCw aria-hidden="true" />
+              {t('হালনাগাদ করুন', 'Update')}
+            </button>
+          )}
+          <Link to="/offline-packs" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+            {t('অফলাইন প্যাক', 'Offline packs')}
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (old) {
+    return (
+      <div className={box}>
+        <p className="text-sm text-foreground">
+          {online
+            ? t('এই গন্তব্যের অফলাইন কপি অ্যাপের পুরনো সংস্করণে সংরক্ষিত, তাই খোলা যায় না। হালনাগাদ করুন।', "The offline copy of this destination was saved by an older version of the app, so it can't be opened. Update it.")
+            : t('এই গন্তব্যের অফলাইন কপি অ্যাপের পুরনো সংস্করণে সংরক্ষিত, তাই খোলা যায় না। ইন্টারনেট পেলে নিজে থেকেই হালনাগাদ হবে।', "The offline copy of this destination was saved by an older version of the app, so it can't be opened. It updates itself when you are back online.")}
+        </p>
+        {failed && <p role="alert" className="text-xs text-destructive">{t(...FAILURE_TEXT[failed])}</p>}
+        <div className="flex flex-wrap gap-2">
+          {online && (
             <button type="button" onClick={() => void download(destinationId)} className={buttonVariants({ size: 'sm' })}>
               <RefreshCw aria-hidden="true" />
               {t('হালনাগাদ করুন', 'Update')}

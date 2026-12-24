@@ -46,6 +46,7 @@ class FakeGoTrue:
         self.refresh_tokens: dict[str, str] = {}
         self.calls: list[str] = []
         self.sign_outs: list[str] = []
+        self.sign_out_scopes: list[str] = []
         self.verify_tokens: dict[str, tuple[str, str]] = {}  # token_hash -> (email, kind)
         self.factors: dict[str, list[dict[str, Any]]] = {}
         self.aal_for: dict[str, str] = {}
@@ -110,9 +111,10 @@ class FakeGoTrue:
             raise GoTrueError(400, "refresh_token_not_found")
         return self.mint(email)
 
-    def sign_out(self, access_token: str) -> None:
+    def sign_out(self, access_token: str, scope: str = "global") -> None:
         self.calls.append("sign_out")
         self.sign_outs.append(access_token)
+        self.sign_out_scopes.append(scope)
 
     def admin_generate_link(self, kind: str, email: str, password: str | None = None, data: dict[str, Any] | None = None) -> str:
         self.calls.append(f"generate:{kind}")

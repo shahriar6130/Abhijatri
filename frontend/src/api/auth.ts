@@ -26,6 +26,12 @@ export function forgetCsrfToken(): void {
   csrfToken = null;
 }
 
+/** Keeps the token a write answered with: `/auth/reauth` rotates it, and the old one is refused (#136). */
+export function rememberCsrfToken(token: string | null | undefined): void {
+  if (token) csrfToken = token;
+  else csrfToken = null;
+}
+
 async function csrf(): Promise<string> {
   if (csrfToken === null) {
     const { csrf_token } = await apiRequest<{ csrf_token: string }>(`${BASE}/csrf`, { credentials: 'include' });
@@ -93,9 +99,10 @@ export async function login(email: string, password: string): Promise<AuthSessio
   return session;
 }
 
-export async function logout(): Promise<void> {
+/** Signs out this device; `everywhere` ends the member's sessions on every device (#170). */
+export async function logout(everywhere = false): Promise<void> {
   try {
-    await call<void>('/logout', { session: true });
+    await call<void>(everywhere ? '/logout?scope=global' : '/logout', { session: true });
   } finally {
     forgetCsrfToken();
   }

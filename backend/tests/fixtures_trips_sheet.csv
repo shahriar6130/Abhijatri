@@ -1,0 +1,28 @@
+"Trip code
+ভ্রমণ কোড","Destination
+গন্তব্য","Start date (YYYY-MM-DD)
+শুরুর তারিখ","Days
+দিন","Nights
+রাত","People
+মোট মানুষ","Comfort level
+খরচের ধরন","How they got there
+কীভাবে গেছেন","Where they stayed
+কোথায় ছিলেন","Local transport
+স্থানীয় যাতায়াত","Days with the vehicle
+গাড়ি কত দিন","Meals bought per day (0-3)
+দিনে কয়বেলা কিনে খেয়েছেন","Activities done (write the names)
+কী কী করেছেন (নাম লিখুন)","Spent: getting there and back (whole group, taka)
+খরচ: যাওয়া-আসা (পুরো দল, টাকা)","Spent: stay (whole group, taka)
+খরচ: থাকা (পুরো দল, টাকা)","Spent: food (whole group, taka)
+খরচ: খাবার (পুরো দল, টাকা)","Spent: local transport (whole group, taka)
+খরচ: স্থানীয় যাতায়াত (পুরো দল, টাকা)","Spent: entry fees (whole group, taka)
+খরচ: প্রবেশ ফি (পুরো দল, টাকা)","Spent: guide or permit (whole group, taka)
+খরচ: গাইড বা অনুমতি (পুরো দল, টাকা)","Spent: activities (boats etc.) (whole group, taka)
+খরচ: অ্যাক্টিভিটি (নৌকা ইত্যাদি) (পুরো দল, টাকা)","Spent: other (whole group, taka)
+খরচ: অন্যান্য (পুরো দল, টাকা)","Receipts or records?
+রসিদ বা হিসাব আছে?","Collected by
+সংগ্রহকারী","Notes
+মন্তব্য"
+EXAMPLE,Cox's Bazar / কক্সবাজার,2026-11-01,3,2,4,Standard / মাঝারি,Bus from Dhaka (return) / ঢাকা থেকে বাস (যাওয়া-আসা),Hotel room (2 people) / হোটেল রুম (২ জন),Not needed / লাগেনি,,3,Himchari entry fee,11111,22222,3333,444,,,,,No / না,Your name,"EXAMPLE row with made-up numbers. Do not count it. / উদাহরণ, বানানো সংখ্যা।"
+T01,Sylhet / সিলেট,2026-10-10,3,2,3,Economy / সাশ্রয়ী,Train from Dhaka (return) / ঢাকা থেকে ট্রেন (যাওয়া-আসা),Hotel room (2 people) / হোটেল রুম (২ জন),CNG for the day (3 people) / সারাদিনের সিএনজি (৩ জন),1,3,"Ratargul boat, Ratargul entry","3,600","6,000",4000,1500,150,,900,,Yes / হ্যাঁ,tester,
+T02,Bandarban / বান্দরবান,2026-09-01,2,1,2,Standard / মাঝারি,Flight from Dhaka (return) / ঢাকা থেকে বিমান (যাওয়া-আসা),Not needed / লাগেনি,Not needed / লাগেনি,,2,,,,,,,,,,No / না,tester,

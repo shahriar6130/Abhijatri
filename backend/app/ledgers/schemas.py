@@ -124,7 +124,7 @@ class ExpenseCreate(_Body):
     split: SplitIn | None = None
     note: StrictStr | None = None
     original: ForeignIn | None = None
-    receipt_object: StrictStr | None = Field(default=None, max_length=200)
+    receipt_object: StrictStr | None = Field(default=None, max_length=200, description="Refused (422 NOT_SUPPORTED) until receipt upload ships (#185).")
 
 
 class ExpenseEdit(_Body):
@@ -140,7 +140,7 @@ class ExpenseEdit(_Body):
     split: SplitIn | None = None
     note: StrictStr | None = None
     original: ForeignIn | None = None
-    receipt_object: StrictStr | None = Field(default=None, max_length=200)
+    receipt_object: StrictStr | None = Field(default=None, max_length=200, description="Refused (422 NOT_SUPPORTED) until receipt upload ships (#185).")
 
 
 class FlagIn(_Body):

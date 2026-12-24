@@ -7,9 +7,10 @@ title = "Abhijatri gitleaks config"
 useDefault = true
 
 [allowlist]
-description = "Published guest-tag test vector, synthetic ledger test-case identifiers, and RFC 4122 v4 UUID documentation examples; none is a credential"
+description = "Published guest-tag test vector, synthetic ledger and frontend API test-case identifiers, and RFC 4122 v4 UUID documentation examples; none is a credential"
 regexes = [
   '''^Zm9vYmFyLXRlc3QtdmVjdG9yLW5vdC1hLXJlYWwtc2VjcmV0LTAwMDAwMDAwMDAw$''',
   '''^BE-LEDGERS-API-[0-9]{3}$''',
+  '''^FE-API-[A-Z]+-[0-9]{3}$''',
   '''^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'''
 ]

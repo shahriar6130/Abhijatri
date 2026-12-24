@@ -1,0 +1,24 @@
+DEF-06 evidence: backend/scripts/e2e_smoke.py run against a local stack of main 2a11bcf (FastAPI, Supabase Auth v2.177.0, Mailpit, PostgreSQL 16, Redis), 22 Dec 2026
+
+PASS  boss: register -> 202
+PASS  boss: login before verifying -> 403 EMAIL_NOT_VERIFIED
+PASS  boss: email link verifies
+PASS  boss: login -> 200
+PASS  reader: register -> 202
+PASS  reader: login before verifying -> 403 EMAIL_NOT_VERIFIED
+PASS  reader: email link verifies
+PASS  reader: login -> 200
+Done. boss-554dc88a@example.com is now a superadmin. Next: sign in and enrol an authenticator app (TOTP).
+PASS  bootstrap makes the first superadmin
+PASS  superadmin without TOTP -> 403 MFA_REQUIRED
+PASS  boss: TOTP enrol returns a secret and QR
+PASS  boss: a wrong TOTP code is refused
+PASS  boss: the right TOTP code gives aal2
+PASS  queue opens after TOTP
+PASS  a plain member gets 404 for staff routes
+FAIL  a guest review is accepted (no account needed)  [{"error":{"code":"VALIDATION_FAILED","message":"প্রদত্ত তথ্য সঠিক নয়।","request_id":"4e9717ab-fbde-450c-add0-8e68c66becfd","field_errors":[{"field":"category_ratings","code":"REQUIRED"},{"field":"consent_version","code":"INVALID_VALUE"}]}}]
+
+Script payload (backend/scripts/e2e_smoke.py):
+140:            "title": f"Lovely bay {run}", "body": "A long enough review body for the validation rules.", "overall_rating": 5, "consent_version": "v1",
+Server rule: backend/app/review_parameters.py:20
+CONSENT_VERSIONS: frozenset[str] = frozenset({"2026-10-01"})

@@ -105,7 +105,7 @@ def _pending_review(session: Session, title: str = "Lovely beach", destination: 
             "body": "A long enough review body for the validation rules.",
             "overall_rating": 5,
             "category_ratings": {c: 5 for c in ("CLEANLINESS","ACCESSIBILITY","HOSPITALITY","FOOD","TRANSPORT","SAFETY_PERCEPTION","VALUE")},
-            "consent_version": "v1",
+            "consent_version": "2026-10-01",
         }
     )
     review = submit_guest_review(session, payload).review
@@ -285,6 +285,9 @@ def test_new_reviews_are_queued_and_the_queue_shows_content_without_leaking_leas
     # The moderator sees the seven ratings the overall is calculated from, and the guest tag (QA 12 Nov 2026).
     assert items[0]["subject"]["category_ratings"] == {c: 5 for c in ("CLEANLINESS", "ACCESSIBILITY", "HOSPITALITY", "FOOD", "TRANSPORT", "SAFETY_PERCEPTION", "VALUE")}
     assert items[0]["subject"]["guest_tag"]
+    # The row can tell similar reviews apart: the place, the author type and the waiting time (#165).
+    assert items[0]["subject"]["destination"] == {"id": str(review.destination_id), "name_bn": "কক্সবাজার", "name_en": "Cox"}
+    assert items[0]["subject"]["author"] == "guest" and items[0]["created_at"]
     task = _task_for(postgres_session, review)
     mine = _claim(one, task)
     assert mine["lease_token"], "the holder is given the token"

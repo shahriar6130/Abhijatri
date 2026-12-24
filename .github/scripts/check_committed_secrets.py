@@ -42,6 +42,14 @@ ALLOWED_DOCUMENTS = {
     # 2 December 2026 (no hit).
     "Docs/Proposal/Abhijatri Project Gantt — CSE 3102.pdf",
     "Docs/Proposal/Abhijatri_Project_Proposal_UseCase_Connected.pdf",
+    # Project audit workbook (openpyxl, 6 sheets, no images, macros or embedded objects). Every cell was scanned
+    # for connection strings, JWTs, keys, passwords, secrets and email addresses on 22 December 2026 (no hit);
+    # added with the project leader's approval.
+    "Docs/Project-Audit/REQUIREMENTS_TRACEABILITY_MATRIX.xlsx",
+    # Cost Splitter test matrix: scanned all archive parts for credential terms, connection strings,
+    # JWTs and email addresses on 22 December 2026. The only credential term is a CSRF test description;
+    # the workbook has no embedded media, macros or files.
+    "Docs/Cost-Splitter/COST_SPLITTER_TEST_MATRIX.xlsx",
 }
 DOCUMENT_SUFFIXES = (".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".odt", ".ods")
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "postgres", "redis", "h"}
@@ -84,6 +92,12 @@ if __name__ == "__main__":
     issues = problems()
     for issue in issues:
         print(f"::error::{issue}")
-    if issues:
+    if any("binary document" in issue for issue in issues):
+        print(
+            "A binary document (PDF, Office) was added. Open it and check every sheet or page for credentials, "
+            "then add its exact path to ALLOWED_DOCUMENTS in .github/scripts/check_committed_secrets.py in the "
+            "same commit, with a comment saying what was checked, when, and who approved it."
+        )
+    if any("connection URL" in issue for issue in issues):
         print("Remove the credential (rotate it if it was ever pushed) or use a placeholder.")
     sys.exit(1 if issues else 0)

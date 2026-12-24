@@ -29,7 +29,7 @@ import { CommunityGate, communityName, dangerButton, field, NotFoundPanel, panel
 import { useCommunity } from './CommunityPages';
 import { ConfirmDialog, DecisionDialog } from './dialogs';
 import { buildShareLink, cacheDrop, replaceById } from './logic';
-import { communityError, decisionLabel, ROLE_LABEL } from './text';
+import { communityError, confirmLabel, decisionLabel, PUNITIVE_DECISIONS, ROLE_LABEL } from './text';
 import { useCursorList } from './useCursorList';
 
 type Row = Member & { id: string };
@@ -105,6 +105,8 @@ const Members: React.FC<{ slug: string }> = ({ slug }) => {
         <DecisionDialog
           title={`${decisionLabel(t, acting.decision, 'PUBLISHED', false)}: ${acting.member.display_name}`}
           reasons={codes[acting.decision.toLowerCase()] ?? []}
+          danger={PUNITIVE_DECISIONS.has(acting.decision)}
+          confirmLabel={PUNITIVE_DECISIONS.has(acting.decision) ? confirmLabel(t, acting.decision) : undefined}
           withMute={acting.decision === 'MUTE'}
           onClose={() => setActing(null)}
           onDecide={async (choice) => {

@@ -347,7 +347,7 @@ def test_the_access_sweep(world: World) -> None:
         ("PUT", f"{c}/moderators", {"moderator_user_ids": [], "expected_version": 1}), ("POST", f"{c}/owner-transfer", {"new_owner_user_id": uid, "expected_version": 1}),
         ("POST", f"{c}/archive", {"expected_version": 1, "reason_code": "inactive"}), ("POST", f"{c}/invitations", {"invitee_user_id": uid}),
         ("POST", f"{c}/posts", {"kind": "TIP", "title": "Hello there", "body": "x" * 30, "language": "EN", "client_id": str(uuid.uuid4())}),
-        ("POST", f"{c}/join-requests", {"share_token": "y" * 43}),
+        ("POST", f"{c}/join-requests", {"share_token": "y" * 43}), ("POST", f"{c}/share-link/preview", {"share_token": "y" * 43}),
         ("PATCH", f"/community-posts/{post['id']}/pending", {"expected_version": 1, "title": "Changed title"}), ("POST", f"{p}/withdraw", {"expected_version": 1}),
         ("PUT", f"{p}/accepted-reply", {"reply_id": reply["id"], "expected_version": 1}), ("POST", f"{p}/replies", {"body": "Hello", "client_id": str(uuid.uuid4())}),
         ("POST", f"/community-replies/{reply['id']}/withdraw", {"expected_version": 1}),
@@ -370,7 +370,7 @@ def test_the_access_sweep(world: World) -> None:
     for person in outsiders:
         for method, path, body in calls:
             answer = call(person, method, path, body)
-            allowed = {404} | ({403} if person.name in ("guest", "staffmod", "staffsuper") and path.endswith("/join-requests") and method == "POST" else set())
+            allowed = {404} | ({403} if person.name in ("guest", "staffmod", "staffsuper") and path.endswith(("/join-requests", "/share-link/preview")) and method == "POST" else set())
             assert answer.status_code in allowed, f"{person.name} {method} {path}: {answer.status_code} {answer.text}"
         assert slug not in json.dumps(ok(person.get("/communities")))
     for method, path, body in calls:  # a plain member: never a moderator's tools, and never 5xx

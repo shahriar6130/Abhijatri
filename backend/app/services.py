@@ -11,7 +11,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app import crypto
+from app import crypto, reasons
 from app.admin.tasks import cancel_open_tasks, ensure_task
 from app.auth.validation import DELETED_MEMBER, public_author_name
 from app.config import get_settings
@@ -1031,6 +1031,7 @@ def review_detail(session: Session, review: Review, *, staff: bool) -> ReviewDet
         published_at=review.published_at,
         withdrawn_at=review.withdrawn_at,
         decision_reason=details.decision_reason,
+        decision_reason_label=reasons.review_decision_label(details.decision_reason),
         appeal_deadline=details.appeal_deadline,
         appeal_state=review_appeal_state(session, review.id),
         revisions=[

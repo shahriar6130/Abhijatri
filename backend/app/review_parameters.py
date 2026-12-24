@@ -14,6 +14,10 @@ RATING_MAX = 5
 DISPLAY_NAME_MAX = 80
 TITLE_MIN, TITLE_MAX = 3, 160
 NOTE_MIN, NOTE_MAX = 1, 6000  # 2026-11-11 (P4d): the note stays required but may be short
+# #151: a visit month older than this many years is refused, as is one in the future.
+VISIT_MONTH_YEARS_BACK = 10
+# #151: the consent texts the server has published. A review names one of these, never free text.
+CONSENT_VERSIONS: frozenset[str] = frozenset({"2026-10-01"})
 
 # Review.md 6.1 and 6.4: fixed semester prior and the Top Rated threshold.
 COMMUNITY_PRIOR_MEAN = 3.5

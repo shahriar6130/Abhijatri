@@ -90,7 +90,8 @@ def test_ac01_unverified_member_sees_landing_state_but_no_tour_data(
 ) -> None:
     member = admin.staff_client(client, postgres_session, fake, "member@example.com", None, "203.0.113.180", aal="aal1")
     state = member.get("/api/v1/tours/access")
-    assert state.status_code == 200 and state.json() == {"access": False, "reason": "NOT_VERIFIED"}
+    # An email-verified member still sees that private trips are open to them (TM-D1).
+    assert state.status_code == 200 and state.json() == {"access": False, "reason": "NOT_VERIFIED", "private_trips": True}
     refused = member.get("/api/v1/me/tours")
     assert refused.status_code == 404 and refused.json()["error"]["code"] == "NOT_FOUND"
 
@@ -192,6 +193,24 @@ def test_ac13_code_rotation_and_staff_suspend_restore(
     assert viewer.get(f"/api/v1/tours/by-code/{rotated.json()['code']}").status_code == 404
     restored = moderator.post(f"/api/v1/admin/tours/{tour['public_id']}/restore", json={"reason_code": "resolved"})
     assert restored.status_code == 200 and not restored.json()["suspended"]
+
+
+def test_invite_only_join_request_needs_the_tour_code(
+    client: TestClient, postgres_session: Session, fake: support.FakeGoTrue
+) -> None:
+    """The web app must send the code it was opened with: without it an invite-only tour stays hidden (AC-05)."""
+    place = destination(postgres_session)
+    owner = verified(client, postgres_session, fake, "owner@example.com", "203.0.113.191")
+    friend = verified(client, postgres_session, fake, "friend@example.com", "203.0.113.192")
+    tour = create_and_publish(owner, place, minimum=2, policy_name="INVITE_ONLY")
+    path = f"/api/v1/tours/{tour['public_id']}/requests"
+    hidden = friend.post(path, json={"accept_rules": True})
+    assert hidden.status_code == 404 and hidden.json()["error"]["code"] == "NOT_FOUND"
+    wrong = friend.post(path, json={"accept_rules": True, "code": "ABH-WRONG1"})
+    # a wrong code must look exactly like no code: a 409 here would confirm that the hidden tour exists
+    assert wrong.status_code == 404 and wrong.json()["error"]["code"] == "NOT_FOUND", wrong.text
+    joined = friend.post(path, json={"accept_rules": True, "code": tour["code"]})
+    assert joined.status_code == 201 and joined.json()["state"] == "PENDING"
 
 
 def test_permission_matrix_matches_spec_table() -> None:

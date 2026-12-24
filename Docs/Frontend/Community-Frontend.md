@@ -36,13 +36,27 @@ The backend exists. CB section 0 lists every difference from the design; these a
 **Built (20 December 2026)**, with these differences from the sections below:
 
 - **Leaving unsent text:** the app uses `BrowserRouter`, which has no navigation blocker, so `useBlocker` (3.5) is not used.
-  Closing or reloading the tab asks through the browser (`beforeunload`), and the composer's own back link asks first.
-  Leaving through the sidebar does not ask.
+  Closing or reloading the tab asks through the browser (`beforeunload`). Any in-app link (the composer's back link, the
+  sidebar, the navbar, a link in the page) asks first: `useLeaveGuard` holds a plain left click on a link to another page
+  of the app and the form asks "Discard this post?"; "Discard" then goes where the link pointed. A new-tab click, a
+  download or another site is left to the browser. The browser's own Back button is not caught (added 20 December 2026).
 - **Edit route:** editing a pending post is `/communities/posts/:postId/edit` (not listed in 3.1; `posts` is reserved).
 - **Post page:** links back through the new `post.community` field.
 - **Invite:** offered on every living member's post or reply; the dialog lists the private communities the viewer owns or
   moderates, or says there is none.
-- **Not built:** scroll restoration across back navigation (7.6), the "{n} new posts" pill (7.6), the 150 ms chunk prefetch
+- **Scroll restoration (7.6, added 20 December 2026):** `useCursorList` with `keepFor` saves the loaded pages and the
+  scroll spot in the in-memory cache when the feed is left, under `savedListKey(key)` (`feed:<slug>:<kind>#saved`), so
+  every `cacheDrop('feed:')` or `cacheDrop('feed:<slug>')` clears it too. Posting, replying, accepting an answer,
+  withdrawing, reporting and blocking now drop `feed:` as well, so a changed feed is never shown from memory. Coming back
+  with the browser's Back within 5 minutes shows the saved pages without a request and puts the first post that was on
+  screen back at the same height (the page can lay out a little differently on the way back, so a raw `scrollY` is only
+  the fallback). Any other way in loads afresh from the top. Nothing is written to the device.
+- **New posts on return (6.4, 7.6, added 20 December 2026):** after more than 2 minutes hidden, the first page is fetched
+  quietly. Posts already on screen take the new details in place (reply count, accepted answer) without moving; newer posts
+  wait behind a sticky "{n} new posts" button under the navbar (`newAtTop` in `logic.ts`). Tapping it puts them at the top,
+  scrolls there, moves focus to the list and announces it. If the fresh page does not reach the posts on screen (more than
+  a page arrived), the button says "20+ new posts" and loads the list again. A failed check is silent; Refresh still works.
+- **Not built:** the 150 ms chunk prefetch
   (7.2), an automatic "Show more" on good connections (7.2), and the Playwright journeys of 12.2 (the journeys were walked
   by hand in Chrome instead, see `Docs/Frontend/Frontend-Implemented.md`).
 
@@ -209,7 +223,7 @@ single column, desktop max width `max-w-3xl` for reading columns; guest -> `Comm
 | `/communities`                         | Community list             | `CommunityPages`          |
 | `/communities/new`                     | Create private community   | `CommunityPages`          |
 | `/communities/invitations`             | My invitations and join requests | `CommunityPages`    |
-| `/communities/join`                    | Share-link join request (token in the URL fragment) | `CommunityPages` |
+| `/communities/join`                    | Share-link preview and join request (token in the URL fragment) | `CommunityPages` |
 | `/communities/blocked`                 | Blocked people             | `CommunityPages`          |
 | `/communities/posts/:postId`           | Post page                  | `CommunityPost`           |
 | `/communities/:slug`                   | Community page (feed)      | `CommunityPages`          |
@@ -293,7 +307,7 @@ can still edit it."), Rejected ("Not published: {reason label}. You can appeal u
 
 | Aspect       | Specification |
 | ------------ | ------------- |
-| Fields       | Kind (segmented: Question, Tip, Field report); for field report: Subject (select of 6), "Date you saw it" (`<input type="date">` with `max` = today in Dhaka and `min` = today − 30 from `currentDisplayDate()`); Title; Body; Language (Bangla, English, Mixed; default from interface language); Photos (up to 3). Adding photos sends `with_images: true`, so the post is always checked before it shows (CD-1); the result banner says so. |
+| Fields       | Kind (segmented: Question, Tip, Field report); for field report: Subject (select of 6), "Date you saw it" (`<input type="date">` with `max` = today in Dhaka and `min` = today − 30 from `currentDisplayDate()`; choosing Field report fills in today when no date is set, and Today and Yesterday chips set the date, #217); Title; Body; Language (Bangla, English, Mixed; default from interface language); Photos (up to 3). Adding photos sends `with_images: true`, so the post is always checked before it shows (CD-1); the result banner says so. |
 | Counters     | Live code-point counters "{n}/120" and "{n}/4000" using `[...text.normalize('NFC')].length` (matches the server's count). |
 | Validation   | On blur and on submit, same rules as CB 5.3.9; server `field_errors` are mapped onto fields by `field` name; `FIELD_REPORT_DATE_INVALID` goes to the date field. |
 | Submit       | One button; disabled while sending; keeps the same `Idempotency-Key` and `client_id` across retries of the same content (section 10.6). |
@@ -354,7 +368,7 @@ Visible only with `community.moderate`; others get the not-found panel (the serv
 
 | Tab            | Content |
 | -------------- | ------- |
-| Queue          | `QueueItem` list filtered by reason (Waiting for review, Reported, Hidden by report). Each item shows the full post or reply (including hidden text), report reasons and details (no reporter names, CB 5.4.1), and decision buttons valid for its state (table CB 7.5): Publish, Reject (pending); Hide, Delete (published); Restore, Delete (hidden). Each opens `DecisionDialog` with a reason select from the response's `reason_codes` and an optional note (500). |
+| Queue          | `QueueItem` list filtered by reason (Waiting for review, Reported, Hidden by report). Each item shows the full post or reply (including hidden text), report reasons and details (no reporter names, CB 5.4.1), and decision buttons valid for its state (table CB 7.5): Publish, Reject (pending); Hide, Delete (published); Restore, Delete (hidden). Each opens `DecisionDialog` with a reason select from the response's `reason_codes` and an optional note (500). A decision that takes something away (Reject, Hide, Delete, Mute, Remove member, Reject join request; `PUNITIVE_DECISIONS`) starts on "Choose a reason", and its confirm button is red, names the action ("Reject post", `confirmLabel`) and stays disabled until a reason is chosen (#209). |
 | Join requests  | Pending requests: name, message, time; Approve / Reject (reason). `COMMUNITY_FULL` inline. |
 | Members        | Link to `/communities/:slug/members`. |
 
@@ -657,6 +671,7 @@ evicted).
 | Moderation decision           | Remove from queue; invalidate that community's feed snapshot (so the next visit refetches). |
 | Block / unblock               | Block: remove locally everywhere. Unblock: invalidate all feed snapshots. |
 | Window regains focus          | If the community page has been hidden more than 2 minutes, refetch the first feed page and merge new posts at the top (no polling while hidden, no timers while visible). |
+| Post page open (#213)         | Every 25 s while the tab is visible, and on coming back to it, refetch the first replies page and add new replies at the end, announced politely. Only while the whole thread fits in one page (up to 50); beyond that "Show more" brings them. |
 | `EDIT_CONFLICT`               | Show "This changed meanwhile", refetch the item, keep the user's typed text in the form (edit) or reopen the dialog (decision). |
 | Version tracking              | Every write that needs `expected_version` reads it from the latest object in state, never from a stale closure (pass the object, not the number captured at render). |
 
@@ -730,7 +745,7 @@ evicted).
 | Rule | Value |
 | ---- | ----- |
 | Debounce search | 300 ms, minimum 2 characters, abort the previous request. |
-| No polling | No intervals; refresh on focus after 2 minutes hidden, or by the user. |
+| No polling | No intervals on feeds and lists; refresh on focus after 2 minutes hidden, or by the user. One exception (#213, owner 23 Dec 2026): an open post checks for new replies every 25 s while visible. |
 | Optimistic updates | Only for accept-answer (cheap to roll back). Posts, replies, reports, blocks and moderation wait for the server, because the server decides `PENDING` vs `PUBLISHED`, auto-hide and permissions. |
 | Throttle | "Show more" and refresh ignore calls while one is running. |
 | Retry | Reads: user-driven "Try again". Writes: same idempotency key on retry. `429`: show the wait from `retryAfterSeconds`. |

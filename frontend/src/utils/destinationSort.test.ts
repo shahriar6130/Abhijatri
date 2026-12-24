@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DestinationSummary, GuideItem } from '../types';
-import { filterGuideItems, googleMapsPlaceUrl, googleMapsUrl, sortDestinations } from './destinationSort';
+import { filterGuideItems, googleMapsPlaceUrl, googleMapsUrl, mergeDestinations, sortDestinations } from './destinationSort';
 
 const destination = (
   name: string,
@@ -116,5 +116,21 @@ describe('googleMapsPlaceUrl', () => {
   it('falls back to the point without a name, and gives no link without either', () => {
     expect(googleMapsPlaceUrl({ name: ' ' }, { latitude: 24.9, longitude: 91.87 })).toBe('https://www.google.com/maps/search/?api=1&query=24.9,91.87');
     expect(googleMapsPlaceUrl({ name: null }, { latitude: null, longitude: null })).toBeNull();
+  });
+});
+
+describe('mergeDestinations (#149)', () => {
+  const d = (id: string) => ({ id, name_en: id }) as unknown as DestinationSummary;
+  it('keeps every destination already offered when the list shrinks offline', () => {
+    const online = [d('sajek'), d('bandarban'), d('kuakata')];
+    const offline: DestinationSummary[] = [];
+    expect(mergeDestinations(mergeDestinations([], online), offline).map((x) => x.id)).toEqual(['sajek', 'bandarban', 'kuakata']);
+  });
+  it('returns the same list when nothing is new, so the form is not re-rendered with a new list', () => {
+    const kept = [d('sajek')];
+    expect(mergeDestinations(kept, [d('sajek')])).toBe(kept);
+  });
+  it('adds destinations that appear later', () => {
+    expect(mergeDestinations([d('sajek')], [d('sajek'), d('sylhet')]).map((x) => x.id)).toEqual(['sajek', 'sylhet']);
   });
 });

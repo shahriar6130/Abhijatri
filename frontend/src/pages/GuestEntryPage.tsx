@@ -51,7 +51,7 @@ export const GuestEntryPage: React.FC = () => {
   };
 
   const tagBadge = guestTag && (
-    <p className="inline-flex items-center gap-2 text-sm font-semibold text-forest-primary dark:text-neon-lime">
+    <p className="inline-flex items-center gap-2 text-sm font-semibold text-forest-container dark:text-neon-lime">
       <UserRound size={16} aria-hidden="true" />
       {t('আপনি অতিথি', 'You are Guest')}{' '}
       <code className="px-1.5 py-0.5 rounded-sm bg-surface-container dark:bg-dark-surface-2 font-mono tracking-wide">{guestTag}</code>

@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, OfflineEmptyState, OfflineSavedNotice, SlowNetw
 import { communityScore } from '../components/destination/RatingSummary';
 import { GuestFeedbackLine, PhotoCredits } from '../components/destination/CardBits';
 import { AdvisoriesPanel } from '../components/destination/AdvisoriesPanel';
+import { VerifyInvite } from '../components/common/VerifyInvite';
 import { destinationImage } from '../data/destinationImages';
 import { buttonVariants } from '@/components/ui/button';
 import { formatNumber, pick, pickLang } from '../utils/format';
@@ -45,6 +46,9 @@ export const OverviewPage: React.FC = () => {
           )}
         </p>
       </div>
+
+      {/* #197: what a Verified Member check unlocks, or where an open application stands. */}
+      <VerifyInvite />
 
       {loading && <OverviewSkeleton />}
       {!loading && error !== null && <ErrorState error={error} onRetry={reload} />}

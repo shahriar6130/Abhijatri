@@ -20,12 +20,15 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.ledgers import feed
+from app.ledgers import names as names_module
 from app.ledgers.models import Ledger, LedgerParticipant, utcnow
 from app.models import User
 from app.tours import policy as tour_policy
 from app.tours.models import Tour, TourDestination, TourMember
 
 TOUR_ROLE = {"CREATOR": "OWNER", "CO_ORGANIZER": "ORGANISER", "TOURMATE": "PARTICIPANT"}
+# The tour's budget basis (TM-D8) in the ledger's own words (CS-05).
+LEDGER_BASIS = {"PER_PERSON_PER_DAY": "PER_PERSON_PER_DAY", "PER_PERSON_TRIP": "PER_PERSON_PER_TRIP", "GROUP_TRIP": "GROUP_PER_TRIP"}
 ACTIVE_STATES = ("ACTIVE", "INACTIVE")
 
 
@@ -33,8 +36,13 @@ def role_for(tour_role: str) -> str:
     return TOUR_ROLE.get(tour_role, "PARTICIPANT")
 
 
-def viewer_allowed(session: Session, user_id: uuid.UUID) -> bool:
-    """The tour's Verified Member and adult gates (7.1.3) for reading or writing a tour-linked ledger."""
+def viewer_allowed(session: Session, user_id: uuid.UUID, tour_id: uuid.UUID | None = None) -> bool:
+    """The tour's gates (7.1.3) for reading or writing a tour-linked ledger: Verified Member and adult for an
+    open tour; a verified email for a private trip (TM-D1)."""
+    tour = session.get(Tour, tour_id) if tour_id is not None else None
+    if tour is not None and tour.mode == "PRIVATE_TRIP":
+        user = session.get(User, user_id)
+        return user is not None and tour_policy.email_verified(user)
     viewer = tour_policy.viewer_for(session, user_id)
     return viewer.verified and viewer.adult
 
@@ -76,7 +84,7 @@ def _first_name(display_name: str | None) -> str:
 def _plan_from_tour(ledger: Ledger, tour: Tour) -> None:
     low, high = tour.budget_min_bdt, tour.budget_max_bdt
     if low and high and low > 0 and high >= low and ledger.start_date is not None:
-        ledger.plan_source, ledger.budget_basis = "TOUR_RANGE", "PER_PERSON_PER_DAY"
+        ledger.plan_source, ledger.budget_basis = "TOUR_RANGE", LEDGER_BASIS.get(tour.budget_basis, "PER_PERSON_PER_DAY")
         ledger.budget_min_paisa, ledger.budget_max_paisa = int(low) * 100, int(high) * 100
 
 
@@ -96,8 +104,9 @@ def open_for_tour(session: Session, tour: Tour) -> Ledger:
 
 
 def sync_tour(session: Session, tour: Tour) -> None:
-    """Mirror membership, roles, title and dates into the tour's ledger; open it at confirmation."""
-    if tour.confirmed_at is None:
+    """Mirror membership, roles, title and dates into the tour's ledger; open it at confirmation (a private
+    trip: at creation)."""
+    if not tour_policy.modules_open(tour):
         return
     ledger = ledger_for_tour(session, tour.id, lock=True)
     if ledger is None:
@@ -110,9 +119,9 @@ def sync_tour(session: Session, tour: Tour) -> None:
         ledger.version += 1
         changed = True
     if ledger.plan_source == "TOUR_RANGE":
-        before = (ledger.budget_min_paisa, ledger.budget_max_paisa)
+        before = (ledger.budget_min_paisa, ledger.budget_max_paisa, ledger.budget_basis)
         _plan_from_tour(ledger, tour)
-        changed = changed or before != (ledger.budget_min_paisa, ledger.budget_max_paisa)
+        changed = changed or before != (ledger.budget_min_paisa, ledger.budget_max_paisa, ledger.budget_basis)
     if changed:
         feed.bump(session, ledger, "ledger.changed", subject=ledger.id)
     _mirror_members(session, tour, ledger)
@@ -148,7 +157,8 @@ def _mirror_members(session: Session, tour: Tour, ledger: Ledger) -> None:
             next_position += 1
             row = LedgerParticipant(
                 ledger_id=ledger.id, kind="MEMBER", user_id=member.user_id, role=role,
-                label=_first_name(names.get(member.user_id)), position=next_position, joined_at=member.joined_at,
+                label=names_module.member_label(session, ledger.id, _first_name(names.get(member.user_id))),  # #184
+                position=next_position, joined_at=member.joined_at,
             )
             session.add(row)
             session.flush()

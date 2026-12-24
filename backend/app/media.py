@@ -65,8 +65,8 @@ def _invalid(field: str, code: str) -> ApiError:
 # ---- images ----
 
 
-def process_image(data: bytes) -> tuple[bytes, int, int]:
-    """Return the re-encoded WebP bytes and their size. Raises ``MediaRejected``."""
+def process_image(data: bytes, long_edge: int = PROCESSED_LONG_EDGE) -> tuple[bytes, int, int]:
+    """Return the re-encoded WebP bytes and their size, at most ``long_edge`` pixels. Raises ``MediaRejected``."""
     try:
         with Image.open(io.BytesIO(data)) as probe:
             if probe.format not in ("JPEG", "PNG", "WEBP"):
@@ -82,7 +82,7 @@ def process_image(data: bytes) -> tuple[bytes, int, int]:
         raise MediaRejected("BROKEN") from error
     if picture.mode not in ("RGB", "RGBA"):
         picture = picture.convert("RGBA" if "A" in picture.getbands() else "RGB")
-    picture.thumbnail((PROCESSED_LONG_EDGE, PROCESSED_LONG_EDGE))
+    picture.thumbnail((long_edge, long_edge))
     out = io.BytesIO()
     picture.save(out, format="WEBP", quality=85, method=4)  # no exif/icc/xmp arguments: nothing carried over
     return out.getvalue(), picture.width, picture.height

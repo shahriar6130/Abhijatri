@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { StaffError } from './api';
-import { INBOX_POLL_MS, QUEUE_POLL_MS, RELOAD_CODES, REASONS, decisionsFor, keepFresh, errorText, formatCountdown, newIdempotencyKey, qrImageSource, reportMoves, secondsLeft } from './logic';
+import { INBOX_POLL_MS, QUEUE_POLL_MS, RELOAD_CODES, REASONS, decisionsFor, keepFresh, errorText, formatCountdown, newIdempotencyKey, qrImageSource, reportMoves, secondsLeft, waitingFor } from './logic';
 
 describe('decisionsFor (mirrors the server state machine)', () => {
   it('offers publish, reject or ask for changes for a waiting review', () => {
@@ -152,5 +152,18 @@ describe('verificationMoves and enforcementActions', () => {
     expect(enforcementActions('removed')).toEqual(['restore']);
     expect(enforcementActions('open')).toEqual(['close']);
     expect(enforcementActions('closed')).toEqual([]);
+  });
+});
+
+describe('waitingFor (#165)', () => {
+  const now = Date.parse('2026-12-22T12:00:00Z');
+  it('says how long a task has waited, in the staff language', () => {
+    expect(waitingFor('2026-12-22T11:48:00Z', now, 'en')).toBe('12 min');
+    expect(waitingFor('2026-12-22T09:00:00Z', now, 'en')).toBe('3 h');
+    expect(waitingFor('2026-12-19T12:00:00Z', now, 'en')).toBe('3 days');
+    expect(waitingFor('2026-12-22T09:00:00Z', now, 'bn')).toBe('৩ ঘণ্টা');
+  });
+  it('never shows a negative time for a clock slightly ahead', () => {
+    expect(waitingFor('2026-12-22T12:01:00Z', now, 'en')).toBe('0 min');
   });
 });

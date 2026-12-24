@@ -196,10 +196,21 @@ def _authenticate(websocket: WebSocket) -> uuid.UUID | None:
         user = session.get(User, claims.user_id)
         if user is None or user.status != "active":
             return None
-        viewer = policy.viewer_for(session, user.id)
-        if not viewer.verified or not viewer.adult or not policy.feature_on("tours_chat"):
-            return None
-        return user.id
+        # Either gate admits the socket; each tour is then checked against its own mode (TM-D7).
+        for mode in ("OPEN_TOUR", "PRIVATE_TRIP"):
+            try:
+                policy.user_access(session, user, "tours_chat", mode)
+                return user.id
+            except ApiError:
+                continue
+        return None
+
+
+def _gate(session: Session, user_id: uuid.UUID, tour: Tour) -> policy.Viewer:
+    user = session.get(User, user_id)
+    if user is None:
+        raise ApiError("NOT_FOUND")
+    return policy.user_access(session, user, "tours_chat", tour.mode)
 
 
 def _subscribe(user_id: uuid.UUID, public_id: str, after_seq: int) -> tuple[uuid.UUID, dict[str, Any]]:
@@ -207,7 +218,7 @@ def _subscribe(user_id: uuid.UUID, public_id: str, after_seq: int) -> tuple[uuid
         tour = session.scalar(select(Tour).where(Tour.public_id == public_id.upper()))
         if tour is None:
             raise ApiError("NOT_FOUND")
-        return tour.id, chat.history(session, policy.viewer_for(session, user_id), tour, after_seq=after_seq)
+        return tour.id, chat.history(session, _gate(session, user_id, tour), tour, after_seq=after_seq)
 
 
 def _one(user_id: uuid.UUID, tour_id: uuid.UUID, seq: int) -> dict[str, Any] | None:
@@ -215,8 +226,7 @@ def _one(user_id: uuid.UUID, tour_id: uuid.UUID, seq: int) -> dict[str, Any] | N
         message = session.get(ChatMessage, (tour_id, seq))
         if message is None:
             return None
-        names = chat._names(session, tour_id)  # noqa: SLF001
-        return chat.view(message, names, user_id, chat._blocked(session, user_id))  # noqa: SLF001
+        return chat._one(session, message, user_id, tour_id, chat._blocked(session, user_id))  # noqa: SLF001
 
 
 def _send(user_id: uuid.UUID, public_id: str, body: dict[str, Any]) -> dict[str, Any]:
@@ -225,10 +235,12 @@ def _send(user_id: uuid.UUID, public_id: str, body: dict[str, Any]) -> dict[str,
             tour = session.scalar(select(Tour).where(Tour.public_id == public_id.upper()))
             if tour is None:
                 raise ApiError("NOT_FOUND")
-            result = chat.post(
-                session, policy.viewer_for(session, user_id), tour, client_msg_id=uuid.UUID(str(body.get("client_msg_id"))), body=str(body.get("body") or ""),
-                reply_to=body.get("reply_to"),
-            )
+            try:
+                client_msg_id = uuid.UUID(str(body.get("client_msg_id")))
+                reply_to = int(body["reply_to"]) if body.get("reply_to") is not None else None
+            except (TypeError, ValueError) as error:
+                raise ApiError("VALIDATION_FAILED", field_errors=[{"field": "client_msg_id", "code": "INVALID_VALUE"}]) from error
+            result = chat.post(session, _gate(session, user_id, tour), tour, client_msg_id=client_msg_id, body=str(body.get("body") or ""), reply_to=reply_to)
             session.commit()
             return result
         except Exception:

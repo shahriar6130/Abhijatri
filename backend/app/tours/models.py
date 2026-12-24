@@ -44,6 +44,8 @@ PACES = ("RELAXED", "BALANCED", "PACKED")
 TRANSPORTS = ("BUS", "TRAIN", "LAUNCH", "PRIVATE_CAR", "MIXED")
 ACTIVITIES = ("HIKING", "BEACH", "HERITAGE", "FOOD", "PHOTOGRAPHY", "WILDLIFE", "BOATING", "CAMPING", "RELIGIOUS_SITES", "CITY")
 RULES = ("NO_SMOKING", "NO_ALCOHOL", "QUIET_HOURS")
+MODES = ("OPEN_TOUR", "PRIVATE_TRIP")  # TM-F20 (TM-D1)
+BUDGET_BASES = ("PER_PERSON_PER_DAY", "PER_PERSON_TRIP", "GROUP_TRIP")  # CSD CS-05, TM-D8
 
 
 def utcnow() -> datetime:
@@ -90,9 +92,20 @@ class Tour(Base):
         CheckConstraint("style IS NULL OR style IN " + _in(STYLES), name="ck_tours_style"),
         CheckConstraint("pace IS NULL OR pace IN " + _in(PACES), name="ck_tours_pace"),
         CheckConstraint("transport IS NULL OR transport IN " + _in(TRANSPORTS), name="ck_tours_transport"),
+        CheckConstraint(f"mode IN {_in(MODES)}", name="ck_tours_mode"),
+        CheckConstraint("mode <> 'PRIVATE_TRIP' OR policy = 'INVITE_ONLY'", name="ck_tours_private_invite_only"),
+        CheckConstraint(f"budget_basis IN {_in(BUDGET_BASES)}", name="ck_tours_budget_basis"),
         Index("ix_tours_discovery", "lifecycle", "recruitment", "start_date", postgresql_where=text("suspended_at IS NULL")),
         Index("ix_tours_creator", "creator_id"),
         Index("ix_tours_activities", "activities", postgresql_using="gin"),
+        # Due-only scheduler selection (B-03, NFR-TM-12): each partial index serves one transition.
+        Index("ix_tours_due_deadline", "recruit_deadline", postgresql_where=text("lifecycle IN ('RECRUITING', 'CONFIRMED') AND recruitment <> 'EXPIRED'")),
+        Index("ix_tours_due_start", "start_date", postgresql_where=text("lifecycle IN ('DRAFT', 'CONFIRMED')")),
+        Index("ix_tours_due_end", "end_date", postgresql_where=text("lifecycle = 'ONGOING'")),
+        Index("ix_tours_due_archive_completed", "completed_at", postgresql_where=text("lifecycle = 'COMPLETED'")),
+        Index("ix_tours_due_archive_cancelled", "cancelled_at", postgresql_where=text("lifecycle = 'CANCELLED'")),
+        Index("ix_tours_safety_purge", "end_date", postgresql_where=text("safety_purged_at IS NULL AND lifecycle IN ('COMPLETED', 'CANCELLED', 'ARCHIVED')")),
+        Index("ix_tours_newest", "published_at", "id", postgresql_where=text("lifecycle IN ('RECRUITING', 'CONFIRMED') AND suspended_at IS NULL")),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -108,6 +121,7 @@ class Tour(Base):
     is_at_risk: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=text("false"))
     suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     policy: Mapped[str] = mapped_column(String(12), nullable=False)
+    mode: Mapped[str] = mapped_column(String(12), nullable=False, default="OPEN_TOUR", server_default="OPEN_TOUR")
     start_date: Mapped[date] = mapped_column(Date, nullable=False)
     end_date: Mapped[date] = mapped_column(Date, nullable=False)
     recruit_deadline: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
@@ -116,6 +130,7 @@ class Tour(Base):
     seats_taken: Mapped[int] = mapped_column(SmallInteger, nullable=False, default=1, server_default="1")
     budget_min_bdt: Mapped[int | None] = mapped_column(Integer)
     budget_max_bdt: Mapped[int | None] = mapped_column(Integer)
+    budget_basis: Mapped[str] = mapped_column(String(20), nullable=False, default="PER_PERSON_PER_DAY", server_default="PER_PERSON_PER_DAY")
     budget_includes: Mapped[list[str]] = mapped_column(ARRAY(String(20)), nullable=False, default=list, server_default=text("'{}'::varchar[]"))
     style: Mapped[str | None] = mapped_column(String(10))
     pace: Mapped[str | None] = mapped_column(String(10))
@@ -159,7 +174,11 @@ event.listen(Tour.__table__, "after_create", DDL(CONFIRMED_ONCE))  # type: ignor
 
 class TourDestination(Base):
     __tablename__ = "tour_destinations"
-    __table_args__ = (PrimaryKeyConstraint("tour_id", "position", name="tour_destinations_pkey"), UniqueConstraint("tour_id", "destination_id", name="uq_tour_destinations_once"))
+    __table_args__ = (
+        PrimaryKeyConstraint("tour_id", "position", name="tour_destinations_pkey"),
+        UniqueConstraint("tour_id", "destination_id", name="uq_tour_destinations_once"),
+        Index("ix_tour_destinations_destination", "destination_id"),
+    )
 
     tour_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tours.id", ondelete="CASCADE"), nullable=False)
     position: Mapped[int] = mapped_column(SmallInteger, nullable=False)
@@ -172,7 +191,7 @@ class TourMember(Base):
         CheckConstraint("role IN ('CREATOR', 'CO_ORGANIZER', 'TOURMATE')", name="ck_tour_members_role"),
         CheckConstraint("state IN ('ACTIVE', 'LEFT', 'REMOVED', 'INACTIVE')", name="ck_tour_members_state"),
         CheckConstraint("seats BETWEEN 1 AND 5", name="ck_tour_members_seats"),
-        CheckConstraint("joined_via IN ('CREATED', 'REQUEST', 'INVITATION')", name="ck_tour_members_joined_via"),
+        CheckConstraint("joined_via IN ('CREATED', 'REQUEST', 'INVITATION', 'LINK')", name="ck_tour_members_joined_via"),
         Index("one_active_membership", "tour_id", "user_id", unique=True, postgresql_where=text("state IN ('ACTIVE', 'INACTIVE')")),
         Index("one_creator", "tour_id", unique=True, postgresql_where=text("role = 'CREATOR' AND state = 'ACTIVE'")),
         Index("ix_tour_members_user", "user_id", "state"),
@@ -326,7 +345,7 @@ class ChatMessage(Base):
     __tablename__ = "chat_messages"
     __table_args__ = (
         PrimaryKeyConstraint("tour_id", "seq", name="chat_messages_pkey"),
-        CheckConstraint("kind IN ('TEXT', 'SYSTEM', 'ANNOUNCEMENT')", name="ck_chat_messages_kind"),
+        CheckConstraint("kind IN ('TEXT', 'SYSTEM', 'ANNOUNCEMENT', 'MEDIA', 'POLL')", name="ck_chat_messages_kind"),
         CheckConstraint("body IS NULL OR char_length(body) <= 2000", name="ck_chat_messages_body"),
         UniqueConstraint("id", name="uq_chat_messages_id"),
         Index("uq_chat_messages_client", "tour_id", "sender_id", "client_msg_id", unique=True, postgresql_where=text("client_msg_id IS NOT NULL")),
@@ -346,6 +365,76 @@ class ChatMessage(Base):
     hidden_by_staff_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     held_for_report: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=text("false"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    attachment_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("chat_attachments.id", ondelete="SET NULL"))  # MEDIA (TM-F28)
+    poll_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("chat_polls.id", ondelete="SET NULL"))  # POLL (TM-F28)
+
+
+class ChatAttachment(Base):
+    """A photo or short video sent in tour chat (VUI 14.3, TM-F28).
+
+    ``awaiting_upload`` until the browser has put the file in quarantine; ``ready`` once the server has checked it,
+    stripped its metadata and stored the processed copies; ``removed`` when its message is deleted or the chat is
+    archived; ``purged`` after the retention job deleted the files. Members only ever see processed copies.
+    """
+
+    __tablename__ = "chat_attachments"
+    __table_args__ = (
+        CheckConstraint("kind IN ('image', 'video')", name="ck_chat_attachments_kind"),
+        CheckConstraint("state IN ('awaiting_upload', 'ready', 'removed', 'purged')", name="ck_chat_attachments_state"),
+        Index("ix_chat_attachments_tour", "tour_id", "state"),
+        Index("ix_chat_attachments_uploader", "uploader_id", "created_at"),
+        Index("ix_chat_attachments_purge", "state", "created_at", postgresql_where=text("state IN ('awaiting_upload', 'removed')")),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    tour_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tours.id", ondelete="CASCADE"), nullable=False)
+    uploader_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    kind: Mapped[str] = mapped_column(String(5), nullable=False)
+    state: Mapped[str] = mapped_column(String(16), nullable=False, default="awaiting_upload", server_default="awaiting_upload")
+    content_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    size_bytes: Mapped[int | None] = mapped_column(Integer)
+    width: Mapped[int | None] = mapped_column(Integer)
+    height: Mapped[int | None] = mapped_column(Integer)
+    duration_ms: Mapped[int | None] = mapped_column(Integer)
+    quarantine_key: Mapped[str] = mapped_column(String(200), nullable=False)
+    processed_key: Mapped[str | None] = mapped_column(String(200))
+    preview_key: Mapped[str | None] = mapped_column(String(200))  # 320 px image for low-data mode
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    ready_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    removed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ChatPoll(Base):
+    """A quick decision in chat (VUI 14.1.4, TM-F28): 2 to 6 text options, one vote per member, changeable."""
+
+    __tablename__ = "chat_polls"
+    __table_args__ = (
+        CheckConstraint("jsonb_typeof(options) = 'array' AND jsonb_array_length(options) BETWEEN 2 AND 6", name="ck_chat_polls_options"),
+        CheckConstraint("char_length(question) BETWEEN 1 AND 200", name="ck_chat_polls_question"),
+        Index("ix_chat_polls_tour", "tour_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    tour_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tours.id", ondelete="CASCADE"), nullable=False)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    question: Mapped[str] = mapped_column(String(200), nullable=False)
+    options: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
+    closes_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class ChatPollVote(Base):
+    __tablename__ = "chat_poll_votes"
+    __table_args__ = (
+        PrimaryKeyConstraint("poll_id", "user_id", name="chat_poll_votes_pkey"),
+        CheckConstraint("option BETWEEN 0 AND 5", name="ck_chat_poll_votes_option"),
+    )
+
+    poll_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("chat_polls.id", ondelete="CASCADE"), nullable=False)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    option: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    voted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
 
 class ChatRead(Base):
@@ -601,3 +690,142 @@ class TourStaffAction(Base):
     state: Mapped[str] = mapped_column(String(8), nullable=False, default="pending", server_default="pending")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+# ---- planning tools and private trips (TourMate TM-F20 to TM-F24; migration 0030) ----
+
+
+class TripInviteLink(Base):
+    """A share link to a private trip (TM-D1). Only the SHA-256 of the 256-bit token is stored; the token is
+    shown once, travels in a request body (never a URL path), and every invalid token answers the same 404."""
+
+    __tablename__ = "trip_invite_links"
+    __table_args__ = (
+        CheckConstraint("max_uses BETWEEN 1 AND 30 AND uses >= 0 AND uses <= max_uses", name="ck_trip_invite_links_uses"),
+        Index("uq_trip_invite_links_token", "token_hash", unique=True),
+        Index("ix_trip_invite_links_tour", "tour_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    tour_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tours.id", ondelete="CASCADE"), nullable=False)
+    token_hash: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    max_uses: Mapped[int] = mapped_column(SmallInteger, nullable=False, default=10, server_default="10")
+    uses: Mapped[int] = mapped_column(SmallInteger, nullable=False, default=0, server_default="0")
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class TripEstimate(Base):
+    """A planner estimate snapshot attached to a trip (TM-F21, TM-D2): it never changes until recalculated
+    (AC-TM-13), and an itinerary or key-detail change marks it stale (AC-TM-16)."""
+
+    __tablename__ = "trip_estimates"
+
+    tour_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tours.id", ondelete="CASCADE"), primary_key=True)
+    inputs: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    estimate: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    rules_version: Mapped[str] = mapped_column(String(40), nullable=False)
+    catalogue_version: Mapped[str] = mapped_column(String(80), nullable=False)
+    calculated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    calculated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    stale: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=text("false"))
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
+
+
+class TripPoll(Base):
+    """A date poll (TM-F22): 2 to 5 candidate ranges; at most one open poll per trip."""
+
+    __tablename__ = "trip_polls"
+    __table_args__ = (
+        CheckConstraint("kind IN ('DATES')", name="ck_trip_polls_kind"),
+        Index("one_open_poll", "tour_id", unique=True, postgresql_where=text("closed_at IS NULL")),
+        Index("ix_trip_polls_tour", "tour_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    tour_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tours.id", ondelete="CASCADE"), nullable=False)
+    kind: Mapped[str] = mapped_column(String(8), nullable=False, default="DATES", server_default="DATES")
+    question: Mapped[str | None] = mapped_column(String(200))
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    applied_option_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+
+
+class TripPollOption(Base):
+    __tablename__ = "trip_poll_options"
+    __table_args__ = (
+        CheckConstraint("end_date >= start_date AND end_date - start_date <= 30", name="ck_trip_poll_options_dates"),
+        UniqueConstraint("poll_id", "start_date", "end_date", name="uq_trip_poll_options_range"),
+        Index("ix_trip_poll_options_poll", "poll_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    poll_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("trip_polls.id", ondelete="CASCADE"), nullable=False)
+    position: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    start_date: Mapped[date] = mapped_column(Date, nullable=False)
+    end_date: Mapped[date] = mapped_column(Date, nullable=False)
+
+
+class TripPollVote(Base):
+    __tablename__ = "trip_poll_votes"
+    __table_args__ = (
+        PrimaryKeyConstraint("option_id", "user_id", name="trip_poll_votes_pkey"),
+        CheckConstraint("vote IN ('YES', 'MAYBE', 'NO')", name="ck_trip_poll_votes_vote"),
+        Index("ix_trip_poll_votes_poll", "poll_id"),
+    )
+
+    option_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("trip_poll_options.id", ondelete="CASCADE"), nullable=False)
+    poll_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("trip_polls.id", ondelete="CASCADE"), nullable=False)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    vote: Mapped[str] = mapped_column(String(5), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class TripBooking(Base):
+    """Who books which ticket or room (TM-F23). No prices, payment data or files (TM-D10); ``reference`` is
+    checked against card, bank and mobile-wallet numbers (AC-TM-19)."""
+
+    __tablename__ = "trip_bookings"
+    __table_args__ = (
+        CheckConstraint("kind IN ('TRANSPORT', 'STAY', 'ACTIVITY', 'OTHER')", name="ck_trip_bookings_kind"),
+        CheckConstraint("status IN ('TODO', 'BOOKED', 'CANCELLED')", name="ck_trip_bookings_status"),
+        CheckConstraint("char_length(title) BETWEEN 2 AND 120", name="ck_trip_bookings_title"),
+        Index("ix_trip_bookings_tour", "tour_id", "for_date"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    tour_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tours.id", ondelete="CASCADE"), nullable=False)
+    kind: Mapped[str] = mapped_column(String(10), nullable=False)
+    title: Mapped[str] = mapped_column(String(120), nullable=False)
+    assignee_member_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("tour_members.id", ondelete="SET NULL"))
+    status: Mapped[str] = mapped_column(String(10), nullable=False, default="TODO", server_default="TODO")
+    reference: Mapped[str | None] = mapped_column(String(60))
+    for_date: Mapped[date | None] = mapped_column(Date)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class TripChecklistItem(Base):
+    """A shared item (``member_id`` NULL) or one member's own item (TM-F24)."""
+
+    __tablename__ = "trip_checklist_items"
+    __table_args__ = (
+        CheckConstraint("char_length(title) BETWEEN 2 AND 120", name="ck_trip_checklist_items_title"),
+        Index("ix_trip_checklist_items_tour", "tour_id", "position"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    tour_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tours.id", ondelete="CASCADE"), nullable=False)
+    member_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("tour_members.id", ondelete="CASCADE"))
+    title: Mapped[str] = mapped_column(String(120), nullable=False)
+    position: Mapped[int] = mapped_column(SmallInteger, nullable=False, default=0, server_default="0")
+    done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    done_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)

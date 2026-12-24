@@ -9,6 +9,7 @@ closes pending requests at the maximum, and writes the outbox and audit events, 
 
 import json
 import uuid
+from collections.abc import Iterable
 from datetime import date, datetime, timedelta
 from typing import Any
 
@@ -22,9 +23,10 @@ from app.config import get_settings
 from app.errors import ApiError
 from app.models import Destination, DestinationAdvisory, DestinationStatus, User
 from app.notify import events
-from app.tours import policy
+from app.tours import policy, system_text
 from app.tours.models import (
     ACTIVITIES,
+    BUDGET_BASES,
     PACES,
     POLICIES,
     RULES,
@@ -58,6 +60,23 @@ def _invalid(field: str, code: str) -> ApiError:
     return ApiError("VALIDATION_FAILED", field_errors=[{"field": field, "code": code}])
 
 
+def _int(value: Any, field: str) -> int:
+    """A whole number from a body field, or a 422 naming the field (C-01: never a 500)."""
+    if isinstance(value, bool):
+        raise _invalid(field, "INVALID_VALUE")
+    try:
+        return int(value)
+    except (TypeError, ValueError) as error:
+        raise _invalid(field, "INVALID_VALUE") from error
+
+
+def private(tour: Tour) -> bool:
+    return tour.mode == "PRIVATE_TRIP"
+
+
+modules_open = policy.modules_open
+
+
 def _signal(session: Session, user_id: uuid.UUID | None, kind: str, **detail: Any) -> None:
     session.add(AbuseSignal(user_id=user_id, kind=kind, detail={k: str(v) for k, v in detail.items()}))
 
@@ -84,8 +103,9 @@ def member_ids(session: Session, tour_id: uuid.UUID) -> list[str]:
     return [str(i) for i in policy.active_member_ids(session, tour_id)]
 
 
-def system_message(session: Session, tour: Tour, body: str) -> None:
-    """A system line in the tour chat ("Rafi joined", "Dates changed"), once the chat exists."""
+def system_message(session: Session, tour: Tour, code: str, *, name: str = "", fields: Iterable[str] = ()) -> None:
+    """A system line in the tour chat ("Rafi joined", "Dates changed"), once the chat exists. ``code``: ``system_text.LINES``."""
+    body = system_text.sentence(code, name=name, fields=fields)
     channel = session.scalar(select(ChatChannel).where(ChatChannel.tour_id == tour.id).with_for_update())
     if channel is None:
         return
@@ -167,6 +187,7 @@ def _apply_fields(session: Session, tour: Tour, body: dict[str, Any], *, creatin
             session.flush()
             for position, destination in enumerate(found):
                 session.add(TourDestination(tour_id=tour.id, position=position, destination_id=destination.id))
+    live = not creating and tour.lifecycle != "DRAFT"
     for field in ("start_date", "end_date"):
         if field in body or creating:
             try:
@@ -178,21 +199,32 @@ def _apply_fields(session: Session, tour: Tour, body: dict[str, Any], *, creatin
             setattr(tour, field, parsed_date)
     if tour.end_date < tour.start_date or (tour.end_date - tour.start_date).days > 30:
         raise _invalid("end_date", "OUT_OF_RANGE")
-    if "recruit_deadline" in body:
+    if live and "start_date" in changes and tour.start_date <= dhaka_today():
+        raise _invalid("start_date", "TOO_SOON")  # a live tour cannot be moved to today or the past
+    if private(tour):
+        # A private trip has no recruitment deadline (TM-D1); the column keeps the latest valid instant.
+        tour.recruit_deadline = start_instant(tour.start_date) - timedelta(hours=24)
+    elif "recruit_deadline" in body:
         try:
             deadline = datetime.fromisoformat(str(body["recruit_deadline"]))
         except ValueError as error:
             raise _invalid("recruit_deadline", "INVALID_FORMAT") from error
         if deadline.tzinfo is None:
-            deadline = deadline.replace(tzinfo=get_settings().display_tz)
+            deadline = deadline.replace(tzinfo=get_settings().display_tz)  # Asia/Dhaka wall time
+        if live and deadline != tour.recruit_deadline and deadline <= now():
+            raise _invalid("recruit_deadline", "IN_THE_PAST")
+        if live and deadline != tour.recruit_deadline:
+            changes["recruit_deadline"] = (tour.recruit_deadline.isoformat(), deadline.isoformat())
         tour.recruit_deadline = deadline
-    elif creating or "start_date" in changes:
-        tour.recruit_deadline = start_instant(tour.start_date) - timedelta(days=3)  # default: 3 days before (5.1)
+    elif creating or ("start_date" in changes and not live):
+        # Drafts follow the start date (default 3 days before, 5.1). A live tour keeps the deadline its members
+        # were shown: moving the start date never moves it silently (7.6.3); it must still be valid below.
+        tour.recruit_deadline = start_instant(tour.start_date) - timedelta(days=3)
     if tour.recruit_deadline > start_instant(tour.start_date) - timedelta(hours=24):
         raise _invalid("recruit_deadline", "TOO_LATE")  # AC-03
     for field, low in (("min_members", 2), ("max_members", 2)):
         if field in body:
-            member_limit = int(body[field])
+            member_limit = _int(body[field], field)
             if not low <= member_limit <= 30:
                 raise _invalid(field, "OUT_OF_RANGE")  # AC-03
             if getattr(tour, field) != member_limit:
@@ -218,10 +250,12 @@ def _apply_fields(session: Session, tour: Tour, body: dict[str, Any], *, creatin
         tour.custom_rules = lines
     for field in ("budget_min_bdt", "budget_max_bdt"):
         if field in body:
-            budget_value = body.get(field)
-            if budget_value is not None and not (0 <= int(budget_value) <= 1_000_000):
+            budget_value = None if body.get(field) in (None, "") else _int(body.get(field), field)
+            if budget_value is not None and not (0 <= budget_value <= 1_000_000):
                 raise _invalid(field, "OUT_OF_RANGE")
-            setattr(tour, field, int(budget_value) if budget_value is not None else None)
+            setattr(tour, field, budget_value)
+    if "budget_basis" in body:
+        tour.budget_basis = _enum(body.get("budget_basis") or "PER_PERSON_PER_DAY", BUDGET_BASES, "budget_basis", required=True) or "PER_PERSON_PER_DAY"
     if tour.budget_min_bdt is not None and tour.budget_max_bdt is not None and tour.budget_max_bdt < tour.budget_min_bdt:
         raise _invalid("budget_max_bdt", "BELOW_MINIMUM")
     if "budget_includes" in body:
@@ -281,10 +315,22 @@ def create_draft(session: Session, viewer: Viewer, body: dict[str, Any]) -> Tour
     return tour
 
 
+def stale(current: int) -> ApiError:
+    """409 with the version the client must reload (C-02)."""
+    return ApiError("STALE_VERSION", details={"current_version": current})
+
+
 def update_draft(session: Session, viewer: Viewer, tour: Tour, body: dict[str, Any], expected_version: int | None) -> Tour:
+    """Edit a draft or a live tour. The tour row is locked first, so two edits made from the same version
+    cannot both win (C-02): the second sees the new version and gets ``STALE_VERSION``."""
+    tour = policy.locked_tour(session, tour.id)
     member = policy.require(policy.membership(session, tour.id, viewer.user_id), "tour.edit_basics")
+    policy.require_unrestricted(viewer)
     if expected_version is not None and expected_version != tour.version:
-        raise ApiError("STALE_VERSION")
+        raise stale(tour.version)
+    body = {k: v for k, v in body.items() if k != "expected_version"}
+    if not body:
+        raise _invalid("body", "REQUIRED")
     if tour.suspended_at is not None:
         raise ApiError("TOUR_SUSPENDED")
     if tour.lifecycle == "DRAFT":
@@ -297,6 +343,8 @@ def update_draft(session: Session, viewer: Viewer, tour: Tour, body: dict[str, A
             raise ApiError("FORBIDDEN")  # 13.2: only the creator changes dates, destinations, size, policy
         if tour.lifecycle == "ONGOING" and {"start_date", "end_date"} & set(body):
             raise ApiError("TRANSITION_NOT_ALLOWED")  # 7.6.5
+        if private(tour) and "policy" in body and body["policy"] != "INVITE_ONLY":
+            raise _invalid("policy", "PRIVATE_TRIP")  # a private trip becomes open only through /convert
         if "policy" in body and _stricter(tour.policy, str(body["policy"])) and _has_tourmates(session, tour):
             raise _invalid("policy", "STRICTER_WITH_MEMBERS")  # 6.4
         before_policy = tour.policy
@@ -305,6 +353,9 @@ def update_draft(session: Session, viewer: Viewer, tour: Tour, body: dict[str, A
             raise ApiError("POLICY_NOT_MET")
         if changes:
             _key_change(session, viewer, tour, changes, before_policy)
+            from app.tours import planning
+
+            planning.mark_estimate_stale(session, tour)  # AC-TM-16
         # Changing a live tour's minimum or maximum must immediately update
         # confirmation/At-Risk/Full state using the same invariant-preserving
         # path as an approval or departure.
@@ -312,6 +363,7 @@ def update_draft(session: Session, viewer: Viewer, tour: Tour, body: dict[str, A
     tour.version += 1
     tour.updated_at = now()
     session.add(TourChange(tour_id=tour.id, actor_id=viewer.user_id, kind="edited", before={}, after={k: "changed" for k in body}))
+    session.flush()
     return tour
 
 
@@ -335,13 +387,13 @@ def _key_change(session: Session, viewer: Viewer, tour: Tour, changes: dict[str,
     if _has_tourmates(session, tour):
         tour.change_window_until = now() + timedelta(hours=72)
         _emit(session, "tour.key_details_changed", tour, {"member_ids": member_ids(session, tour.id), "fields": sorted(changes)})
-        system_message(session, tour, "Key details changed: " + ", ".join(sorted(changes)) + ". You can leave within 72 hours without any mark.")
+        system_message(session, tour, "KEY_DETAILS_CHANGED", fields=changes)
 
 
 def publish(session: Session, viewer: Viewer, tour: Tour, *, accept_rules: bool) -> Tour:
     policy.require(policy.membership(session, tour.id, viewer.user_id), "tour.cancel")
     policy.require_unrestricted(viewer)
-    if tour.lifecycle != "DRAFT":
+    if tour.lifecycle != "DRAFT" or private(tour):
         raise ApiError("TRANSITION_NOT_ALLOWED")
     if not accept_rules:
         raise _invalid("accept_rules", "REQUIRED")
@@ -399,7 +451,7 @@ def copy_to_draft(session: Session, viewer: Viewer, source: Tour) -> Tour:
         "title": source.title, "description": source.description, "destinations": destinations, "start_date": start.isoformat(),
         "end_date": (start + timedelta(days=length)).isoformat(), "policy": source.policy, "min_members": source.min_members,
         "max_members": source.max_members, "rules": source.rules, "custom_rules": source.custom_rules, "join_question": source.join_question,
-        "budget_min_bdt": source.budget_min_bdt, "budget_max_bdt": source.budget_max_bdt, "budget_includes": source.budget_includes,
+        "budget_min_bdt": source.budget_min_bdt, "budget_max_bdt": source.budget_max_bdt, "budget_basis": source.budget_basis, "budget_includes": source.budget_includes,
         "style": source.style, "pace": source.pace, "transport": source.transport, "activities": source.activities,
         "departure_city": source.departure_city, "meeting_area": source.meeting_area,
     }
@@ -459,7 +511,7 @@ def open_companions(blob: bytes | None, aad: str) -> list[dict[str, str]]:
 def request_blockers(session: Session, viewer: Viewer, tour: Tour, *, via_code: bool) -> str | None:
     """Why this viewer cannot request this tour right now, or None (spec 8.2). Shown to the requester only
     as a stable code; who blocked whom is never revealed."""
-    if tour.lifecycle not in policy.OPEN_LIFECYCLES or tour.suspended_at is not None:
+    if tour.lifecycle not in policy.OPEN_LIFECYCLES or tour.suspended_at is not None or private(tour):
         return "RECRUITMENT_CLOSED"
     if tour.recruitment != "OPEN":
         return "TOUR_FULL" if tour.recruitment == "FULL" else "RECRUITMENT_CLOSED"
@@ -494,7 +546,7 @@ def create_request(
     policy.require_unrestricted(viewer)
     if not accept_rules:
         raise _invalid("accept_rules", "REQUIRED")
-    via_code = code is not None and tour.code is not None and policy.normalise_code(code) == tour.code
+    via_code = policy.code_matches(tour.code, code)
     blocker = request_blockers(session, viewer, tour, via_code=via_code)
     if blocker:
         raise ApiError(blocker)
@@ -580,29 +632,55 @@ def _join(session: Session, tour: Tour, user_id: uuid.UUID, *, seats: int, compa
     tour.seats_taken += seats
     tour.version += 1
     tour.updated_at = now()
+    # One way in: whichever path admitted this person closes the other open ones (accepting an invitation
+    # closes their pending request, approving a request closes a pending invitation).
+    session.execute(
+        update(TourJoinRequest)
+        .where(TourJoinRequest.tour_id == tour.id, TourJoinRequest.user_id == user_id, TourJoinRequest.state == "PENDING")
+        .values(state="CLOSED", decided_at=now(), decline_code="JOINED")
+    )
+    session.execute(
+        update(TourInvitation)
+        .where(TourInvitation.tour_id == tour.id, TourInvitation.invitee_id == user_id, TourInvitation.state == "PENDING")
+        .values(state="CLOSED", answered_at=now())
+    )
     _after_seats_change(session, tour)
-    if tour.confirmed_at is not None:
+    if modules_open(tour):
         from app.tours import safety
 
         safety.copy_default_contact(session, member)
     user = session.get(User, user_id)
-    system_message(session, tour, f"{policy.first_name(user.display_name if user else None)} joined the tour.")
+    system_message(session, tour, "MEMBER_JOINED", name=policy.first_name(user.display_name if user else None))
     return member
 
 
-def _after_seats_change(session: Session, tour: Tour) -> None:
-    """Confirmation, At Risk and Full, decided in the same transaction as the seat change (7.4)."""
-    if tour.lifecycle == "RECRUITING" and tour.seats_taken >= tour.min_members:
-        tour.lifecycle, tour.confirmed_at, tour.is_at_risk = "CONFIRMED", now(), False
+def open_modules(session: Session, tour: Tour) -> None:
+    """Create the discussion channel and copy each member's default contact into Safety (idempotent)."""
+    if session.get(ChatChannel, tour.id) is None:
         session.add(ChatChannel(tour_id=tour.id, last_seq=0))
         session.flush()
-        from app.tours import safety
+    from app.tours import safety
 
-        for joined in session.scalars(select(TourMember).where(TourMember.tour_id == tour.id, TourMember.state == "ACTIVE")):
-            safety.copy_default_contact(session, joined)  # the verification contact, copied into Safety (sign-up form 7)
-        system_message(session, tour, "The tour is confirmed. Discussion, budget and safety are open.")
-        _emit(session, "tour.confirmed", tour, {"member_ids": member_ids(session, tour.id)})
-        audit.record(session, actor=None, action="tour.confirmed", target_type="tour", target_id=tour.id, metadata={"seats": tour.seats_taken})
+    for joined in session.scalars(select(TourMember).where(TourMember.tour_id == tour.id, TourMember.state == "ACTIVE")):
+        safety.copy_default_contact(session, joined)  # the verification contact, copied into Safety (sign-up form 7)
+
+
+def confirm(session: Session, tour: Tour, at: datetime | None = None) -> None:
+    """RECRUITING -> CONFIRMED with its side effects, in the caller's transaction (7.4; TM-F20 confirm)."""
+    tour.lifecycle, tour.confirmed_at, tour.is_at_risk = "CONFIRMED", at or now(), False
+    open_modules(session, tour)
+    system_message(session, tour, "CONFIRMED")
+    _emit(session, "tour.confirmed", tour, {"member_ids": member_ids(session, tour.id)}, dedupe_key=f"tour.confirmed:{tour.id}")
+    audit.record(session, actor=None, action="tour.confirmed", target_type="tour", target_id=tour.id, metadata={"seats": tour.seats_taken})
+
+
+def _after_seats_change(session: Session, tour: Tour) -> None:
+    """Confirmation, At Risk and Full, decided in the same transaction as the seat change (7.4). A private
+    trip is confirmed by its creator and has no minimum, so it is never confirmed or put At Risk here."""
+    if private(tour):
+        pass
+    elif tour.lifecycle == "RECRUITING" and tour.seats_taken >= tour.min_members:
+        confirm(session, tour)
     elif tour.lifecycle == "CONFIRMED" and tour.is_at_risk and tour.seats_taken >= tour.min_members:
         tour.is_at_risk = False
         _emit(session, "tour.risk_cleared", tour, {"member_ids": member_ids(session, tour.id)})
@@ -652,8 +730,9 @@ def approve_request(session: Session, viewer: Viewer, tour_id: uuid.UUID, reques
     companions = request.companions_sealed
     if companions:
         companions = fieldcrypt.seal(json.dumps(open_companions(companions, f"tour_request:{request.id}"), ensure_ascii=False), aad=f"tour_member_companions:{tour.id}:{request.user_id}")
-    _join(session, tour, request.user_id, seats=request.seats, companions=companions, via="REQUEST", approved_by=viewer.user_id)
     request.state, request.decided_by, request.decided_at = "APPROVED", viewer.user_id, now()
+    session.flush()  # before _join, which closes this person's other open ways in
+    _join(session, tour, request.user_id, seats=request.seats, companions=companions, via="REQUEST", approved_by=viewer.user_id)
     _emit(session, "tour.request_approved", tour, {"user_id": str(request.user_id)})
     audit.record(session, actor=None, action="tour.request_approved", target_type="tour", target_id=tour.id, metadata={"request_id": str(request.id), "by": str(viewer.user_id)})
     return request
@@ -708,7 +787,7 @@ def leave(session: Session, viewer: Viewer, tour_id: uuid.UUID, *, safe_checkout
     _end_membership(session, tour, member, "LEFT", reason)
     user = session.get(User, viewer.user_id)
     if tour.confirmed_at is not None:
-        system_message(session, tour, f"{policy.first_name(user.display_name if user else None)} left the tour.")
+        system_message(session, tour, "MEMBER_LEFT", name=policy.first_name(user.display_name if user else None))
     _emit(session, "tour.member_left", tour, {"organiser_ids": organiser_ids(session, tour.id)})
     return tour
 
@@ -817,7 +896,10 @@ def cancel(session: Session, tour: Tour, *, by: str, reason: str, actor_id: uuid
         update(TourJoinRequest).where(TourJoinRequest.tour_id == tour.id, TourJoinRequest.state == "PENDING").values(state="EXPIRED", decided_at=now()).returning(TourJoinRequest.user_id)
     ).scalars().all()
     session.execute(update(TourInvitation).where(TourInvitation.tour_id == tour.id, TourInvitation.state == "PENDING").values(state="CLOSED", answered_at=now()))
-    system_message(session, tour, "The tour was cancelled." + (" Cancelled by Abhijatri." if by == "STAFF" else ""))
+    from app.tours.models import TripInviteLink
+
+    session.execute(update(TripInviteLink).where(TripInviteLink.tour_id == tour.id, TripInviteLink.revoked_at.is_(None)).values(revoked_at=now()))
+    system_message(session, tour, "CANCELLED_BY_STAFF" if by == "STAFF" else "CANCELLED")
     _emit(session, "tour.cancelled", tour, {"member_ids": member_ids(session, tour.id) + [str(u) for u in pending], "reason": reason, "by": by})
     audit.record(session, actor=None, action="tour.cancelled", target_type="tour", target_id=tour.id, reason=reason, metadata={"by": by, "actor": str(actor_id) if actor_id else ""})
     return tour
@@ -845,44 +927,82 @@ def _expire_pending(session: Session, tour: Tour) -> None:
     session.execute(update(TourInvitation).where(TourInvitation.tour_id == tour.id, TourInvitation.state == "PENDING").values(state="EXPIRED", answered_at=now()))
 
 
+AT_RISK_WARNINGS = (24, 48)  # hours before the At Risk cancellation instant, smallest first
+
+
+def is_due(tour: Tour, moment: datetime | None = None) -> bool:
+    """Cheap check, without a lock, of whether ``apply_due`` has anything to do (warnings excluded)."""
+    at = moment or now()
+    today = dhaka_today(at)
+    if tour.lifecycle == "RECRUITING":
+        return today >= tour.start_date if private(tour) else at >= tour.recruit_deadline
+    if tour.lifecycle == "CONFIRMED":
+        cancel_at = start_instant(tour.start_date) - timedelta(hours=24)
+        return (
+            today >= tour.start_date
+            or (not private(tour) and at >= tour.recruit_deadline and tour.recruitment != "EXPIRED")
+            or (not private(tour) and tour.is_at_risk and at >= cancel_at - timedelta(hours=max(AT_RISK_WARNINGS)))
+            or today == tour.start_date - timedelta(days=1)
+        )
+    if tour.lifecycle == "ONGOING":
+        return today > tour.end_date
+    finished = tour.completed_at or tour.cancelled_at
+    return tour.lifecycle in ("COMPLETED", "CANCELLED") and finished is not None and at - finished >= timedelta(days=90)
+
+
 def apply_due(session: Session, tour: Tour, moment: datetime | None = None) -> bool:
-    """Run every overdue transition on one locked tour. Returns True when something changed."""
+    """Run every overdue transition on one locked tour. Returns True when something changed.
+
+    Suspension is a flag, not a state (VUI 7.3): a suspended tour still starts, completes and is archived on
+    time, so it never stays Confirmed forever (B-03); its writes stay blocked by the suspension checks."""
     at = moment or now()
     today = dhaka_today(at)
     changed = False
-    if tour.lifecycle == "RECRUITING" and at >= tour.recruit_deadline:
+    if tour.lifecycle == "RECRUITING" and private(tour):
+        if today >= tour.start_date:
+            confirm(session, tour, at)  # an unconfirmed private trip still happens: friends need no minimum
+            changed = True
+    elif tour.lifecycle == "RECRUITING" and at >= tour.recruit_deadline:
         cancel(session, tour, by="SYSTEM", reason="NOT_ENOUGH_TOURMATES", actor_id=None)  # AC-09
         return True
-    if tour.lifecycle == "CONFIRMED" and at >= tour.recruit_deadline and tour.recruitment not in ("EXPIRED",):
+    if tour.lifecycle == "CONFIRMED" and not private(tour) and at >= tour.recruit_deadline and tour.recruitment != "EXPIRED":
         tour.recruitment = "EXPIRED"
         _expire_pending(session, tour)
         changed = True
-    if tour.lifecycle == "CONFIRMED" and tour.is_at_risk:
+    if tour.lifecycle == "CONFIRMED" and tour.is_at_risk and not private(tour):
         cancel_at = start_instant(tour.start_date) - timedelta(hours=24)
         if at >= cancel_at:
             cancel(session, tour, by="SYSTEM", reason="NOT_ENOUGH_BEFORE_START", actor_id=None)  # Q4, AC-08
             return True
-        for hours in (48, 24):
-            if at >= cancel_at - timedelta(hours=hours):
-                _emit(session, "tour.at_risk_warning", tour, {"member_ids": member_ids(session, tour.id), "count": str(hours)}, dedupe_key=f"tour.at_risk_warning:{tour.id}:{hours}:{tour.version}")
-                break
-    if tour.lifecycle == "CONFIRMED" and today >= tour.start_date and tour.suspended_at is None:
-        tour.lifecycle, tour.started_at, tour.recruitment = "ONGOING", at, "CLOSED"
-        _expire_pending(session, tour)
-        system_message(session, tour, "The tour has started. Have a safe trip!")
-        _emit(session, "tour.started", tour, {"member_ids": member_ids(session, tour.id)})
-        changed = True
+        # The nearest threshold already crossed, once per threshold and start date (B-03): a version change
+        # never repeats a warning, and the 24-hour one is reachable.
+        crossed = [hours for hours in AT_RISK_WARNINGS if at >= cancel_at - timedelta(hours=hours)]
+        if crossed:
+            hours = crossed[0]
+            _emit(session, "tour.at_risk_warning", tour, {"member_ids": member_ids(session, tour.id), "count": str(hours)}, dedupe_key=f"tour.at_risk_warning:{tour.id}:{hours}:{tour.start_date}")
     if tour.lifecycle == "CONFIRMED" and today == tour.start_date - timedelta(days=1):
         _emit(session, "tour.starts_tomorrow", tour, {"member_ids": member_ids(session, tour.id)}, dedupe_key=f"tour.starts_tomorrow:{tour.id}:{tour.start_date}")
+    if tour.lifecycle == "CONFIRMED" and today >= tour.start_date:
+        tour.lifecycle, tour.started_at, tour.recruitment = "ONGOING", at, "CLOSED"
+        _expire_pending(session, tour)
+        system_message(session, tour, "STARTED")
+        _emit(session, "tour.started", tour, {"member_ids": member_ids(session, tour.id)}, dedupe_key=f"tour.started:{tour.id}")
+        changed = True
     if tour.lifecycle == "ONGOING" and today > tour.end_date:
         tour.lifecycle, tour.completed_at = "COMPLETED", at
-        system_message(session, tour, "The tour is complete. The discussion stays readable for 90 days.")
-        _emit(session, "tour.completed", tour, {"member_ids": member_ids(session, tour.id)})
+        system_message(session, tour, "COMPLETED")
+        ids = member_ids(session, tour.id)
+        _emit(session, "tour.completed", tour, {"member_ids": ids}, dedupe_key=f"tour.completed:{tour.id}")
+        for user_id in ids:  # AC-TM-17: exactly one post-trip prompt per member
+            _emit(session, "tour.post_trip", tour, {"user_id": user_id}, dedupe_key=f"tour.post_trip:{tour.id}:{user_id}")
         changed = True
     finished = tour.completed_at or tour.cancelled_at
     if tour.lifecycle in ("COMPLETED", "CANCELLED") and finished is not None and at - finished >= timedelta(days=90):
         tour.lifecycle, tour.archived_at = "ARCHIVED", at
-        # Chat is deleted at archive, except messages held for an open report (14.1.3).
+        # Chat is deleted at archive, except messages held for an open report (14.1.3); files and polls go with it.
+        from app.tours import chat_extras
+
+        chat_extras.archive(session, tour.id, at)
         session.execute(delete(ChatMessage).where(ChatMessage.tour_id == tour.id, ChatMessage.held_for_report.is_(False)))
         changed = True
     if changed:
@@ -891,13 +1011,24 @@ def apply_due(session: Session, tour: Tour, moment: datetime | None = None) -> b
     return changed
 
 
-def settle(session: Session, tour_id: uuid.UUID) -> Tour | None:
-    """Apply overdue transitions before a read, so a missed scheduler tick is never visible."""
-    tour = session.scalar(select(Tour).where(Tour.id == tour_id).with_for_update(skip_locked=True))
-    if tour is None:
-        return session.get(Tour, tour_id)
-    if tour.lifecycle != "DRAFT" and apply_due(session, tour):
+def settle(session: Session, tour_id: uuid.UUID, current: Tour | None = None) -> Tour | None:
+    """Apply overdue transitions before a read, so a missed scheduler tick is never visible.
+
+    Must run before the request writes anything: it commits. It takes the row lock only when something is due
+    (checked first without a lock), and always commits after taking it, so a read never holds tour locks for
+    the rest of the request (B-01)."""
+    tour = current if current is not None else session.get(Tour, tour_id)
+    if tour is None or tour.lifecycle == "DRAFT" or not is_due(tour):
+        return tour
+    locked = session.scalar(select(Tour).where(Tour.id == tour_id).with_for_update(skip_locked=True).execution_options(populate_existing=True))
+    if locked is None:
+        return session.get(Tour, tour_id)  # another transaction is applying it right now
+    try:
+        apply_due(session, locked)
         session.commit()
+    except Exception:
+        session.rollback()
+        raise
     return session.get(Tour, tour_id)
 
 
@@ -954,12 +1085,13 @@ def card(session: Session, tour: Tour) -> dict[str, Any]:
         "suspended": tour.suspended_at is not None,
         "labels": display_labels(tour),
         "policy": tour.policy,
+        "mode": tour.mode,
         "destinations": [{"id": str(d.id), "name_bn": d.name_bn, "name_en": d.name_en} for d in destinations],
         "start_date": tour.start_date.isoformat(),
         "end_date": tour.end_date.isoformat(),
         "recruit_deadline": tour.recruit_deadline.isoformat(),
         "members": {"approved": tour.seats_taken, "minimum": tour.min_members, "maximum": tour.max_members},
-        "budget": {"min": tour.budget_min_bdt, "max": tour.budget_max_bdt},
+        "budget": {"min": tour.budget_min_bdt, "max": tour.budget_max_bdt, "basis": tour.budget_basis},
         "style": tour.style,
         "pace": tour.pace,
         "activities": tour.activities,
@@ -991,6 +1123,8 @@ def summary_view(session: Session, tour: Tour, viewer: Viewer, *, via_code: bool
     """The request screen (8.1). An ineligible viewer sees only title and dates (6.3)."""
     member = policy.membership(session, tour.id, viewer.user_id)
     eligible = policy.eligible(viewer, tour.policy, tour.start_date)
+    if member is None and private(tour):
+        raise ApiError("NOT_FOUND")
     if member is None and not eligible:
         return {"public_id": tour.public_id, "title": tour.title, "start_date": tour.start_date.isoformat(), "end_date": tour.end_date.isoformat(), "open_to_you": False}
     from app.tours import search
@@ -1022,7 +1156,7 @@ def workspace_view(session: Session, tour: Tour, viewer: Viewer) -> dict[str, An
     if member is None:
         raise ApiError("NOT_FOUND")
     organiser = member.state == "ACTIVE" and member.role in policy.ORGANISER_ROLES
-    confirmed = tour.confirmed_at is not None
+    confirmed = modules_open(tour)
     changes = session.scalars(select(TourChange).where(TourChange.tour_id == tour.id).order_by(TourChange.created_at.desc()).limit(15))
     pinned = session.scalars(
         select(ChatMessage).where(ChatMessage.tour_id == tour.id, ChatMessage.pinned_at.is_not(None), ChatMessage.deleted_at.is_(None), ChatMessage.hidden_by_staff_at.is_(None)).order_by(ChatMessage.pinned_at.desc()).limit(5)
@@ -1043,10 +1177,12 @@ def workspace_view(session: Session, tour: Tour, viewer: Viewer) -> dict[str, An
             "overview": True,
             "tourmates": True,
             "itinerary": True,
-            "discussion": confirmed and policy.feature_on("tours_chat"),
-            "budget": confirmed and policy.feature_on("tours_budget"),
-            "safety": confirmed and policy.feature_on("tours_safety"),
+            "discussion": confirmed and policy.module_on("tours_chat"),
+            "budget": confirmed and policy.module_on("tours_budget"),
+            "safety": confirmed and policy.module_on("tours_safety"),
+            "planning": policy.module_on("tours_planning"),
         },
+        "is_private": private(tour),
         "seats_needed": max(tour.min_members - tour.seats_taken, 0),
         "pinned": [{"seq": m.seq, "body": m.body, "pinned_at": m.pinned_at.isoformat() if m.pinned_at else None} for m in pinned],
         "changes": [{"kind": c.kind, "key_change": c.key_change, "before": c.before, "after": c.after, "at": c.created_at.isoformat()} for c in changes],
@@ -1056,7 +1192,7 @@ def workspace_view(session: Session, tour: Tour, viewer: Viewer) -> dict[str, An
         requests = session.execute(
             select(TourJoinRequest, User).join(User, User.id == TourJoinRequest.user_id).where(TourJoinRequest.tour_id == tour.id, TourJoinRequest.state == "PENDING").order_by(TourJoinRequest.created_at)
         ).all()
-        view["pending_requests"] = [request_for_organiser(session, tour, r, u) for r, u in requests]
+        view["pending_requests"] = [request_for_organiser(session, tour, r, u, viewer) for r, u in requests]
         invitations = session.execute(
             select(TourInvitation, User).join(User, User.id == TourInvitation.invitee_id).where(TourInvitation.tour_id == tour.id, TourInvitation.state == "PENDING")
         ).all()
@@ -1072,9 +1208,17 @@ def _members(session: Session, tour: Tour) -> list[TourMember]:
     return list(session.scalars(select(TourMember).join(User, User.id == TourMember.user_id).where(TourMember.tour_id == tour.id, TourMember.state.in_(("ACTIVE", "INACTIVE"))).order_by(TourMember.joined_at)))
 
 
-def request_for_organiser(session: Session, tour: Tour, request: TourJoinRequest, user: User) -> dict[str, Any]:
-    """8.4: first name, badge, score and reasons, answer, message, completed tours, and "Can't be approved"."""
+def request_for_organiser(session: Session, tour: Tour, request: TourJoinRequest, user: User, organiser: Viewer) -> dict[str, Any]:
+    """8.4: first name, badge, score and reasons, answer, message, completed tours, and "Can't be approved".
+
+    Who is asking (#222), within the limits of 10.2.2: an age band, never the age; the gender only on a tour whose policy
+    is about it; the home division only if they let travellers like this organiser find them; and the private
+    communities both are in, where each already sees the other in the member list.
+    """
+    from app.community import communities
     from app.tours import search
+
+    person = policy.viewer_for(session, user.id)
 
     completed = session.scalar(
         select(func.count()).select_from(TourMember).join(Tour, Tour.id == TourMember.tour_id).where(TourMember.user_id == user.id, Tour.lifecycle.in_(("COMPLETED", "ARCHIVED")), TourMember.state != "REMOVED")
@@ -1082,8 +1226,12 @@ def request_for_organiser(session: Session, tour: Tour, request: TourJoinRequest
     problem = requester_problem(session, tour, user.id, request.seats)
     return {
         "id": str(request.id),
-        "first_name": policy.first_name(user.display_name),
-        "verified": True,
+        "first_name": person.first_name,
+        "verified": person.verified,
+        "age_band": search.age_band(person.birth_year),
+        "gender": person.gender if tour.policy in ("WOMEN", "MEN") else None,
+        "home_division": search.shared_division(session, person, organiser),
+        "shared_communities": communities.shared_private(session, user.id, organiser.user_id),
         "answer": request.answer,
         "message": request.message,
         "seats": request.seats,
@@ -1112,7 +1260,7 @@ def dashboard(session: Session, viewer: Viewer) -> dict[str, Any]:
     alerts: list[dict[str, Any]] = []
     for tour, member in rows:
         if tour.lifecycle != "DRAFT":
-            refreshed = settle(session, tour.id)
+            refreshed = settle(session, tour.id, tour)
             tour = refreshed or tour
         item = card(session, tour) | {"your_role": member.role, "unread": chat.unread(session, tour.id, viewer.user_id)}
         if tour.lifecycle == "DRAFT":
@@ -1150,10 +1298,10 @@ def dashboard(session: Session, viewer: Viewer) -> dict[str, Any]:
                 }
                 for r, t in sent
             ],
-            "to_review": [request_for_organiser(session, t, r, u) | {"public_id": t.public_id, "title": t.title} for r, t, u in to_review],
+            "to_review": [request_for_organiser(session, t, r, u, viewer) | {"public_id": t.public_id, "title": t.title} for r, t, u in to_review],
         },
         "invitations": invitations.mine(session, viewer),
-        "suggested": search.find_tours(session, viewer, {}, limit=3)["items"] if policy.feature_on("tours_core") else [],
+        "suggested": search.find_tours(session, viewer, {}, limit=3)["items"] if policy.module_on("tours_core") else [],
         "preferences_completion": search.preferences_completion(session, viewer.user_id),
         "discoverable": search.discoverable(session, viewer.user_id),
         "limits": {"active": get_settings().tours_active_per_user, "drafts": get_settings().tours_drafts_per_user},
@@ -1171,8 +1319,8 @@ def visible_or_404(session: Session, viewer: Viewer, tour: Tour, *, via_code: bo
     """Members always see their tour; others only an open, listed (or code-reached) tour."""
     if policy.membership(session, tour.id, viewer.user_id) is not None:
         return
-    if tour.lifecycle not in policy.OPEN_LIFECYCLES or tour.suspended_at is not None:
-        raise ApiError("NOT_FOUND")
+    if tour.lifecycle not in policy.OPEN_LIFECYCLES or tour.suspended_at is not None or private(tour):
+        raise ApiError("NOT_FOUND")  # a private trip is seen by its members only (AC-TM-11)
     if tour.policy == "INVITE_ONLY" and not via_code:
         invited = session.scalar(select(TourInvitation.id).where(TourInvitation.tour_id == tour.id, TourInvitation.invitee_id == viewer.user_id, TourInvitation.state == "PENDING"))
         if invited is None:
@@ -1189,11 +1337,11 @@ def lookup_code(session: Session, viewer: Viewer, raw: str, factory: Any) -> Tou
     if wait is not None:
         raise ApiError("RATE_LIMITED", headers={"Retry-After": str(wait)})
     code = policy.normalise_code(raw)
-    tour = session.scalar(select(Tour).where(Tour.code == code, Tour.lifecycle.in_(policy.OPEN_LIFECYCLES), Tour.suspended_at.is_(None)))
+    tour = session.scalar(select(Tour).where(Tour.code == code, Tour.lifecycle.in_(policy.OPEN_LIFECYCLES), Tour.suspended_at.is_(None), Tour.mode == "OPEN_TOUR"))
     if tour is None or tour.recruitment in ("CLOSED", "EXPIRED"):
         count, _ = hit(factory, rule, key)
         if count >= get_settings().tour_code_failures_per_hour:
             _signal(session, viewer.user_id, "code_guessing", count=count)
-            session.commit()
+            session.commit()  # a read-only route: nothing else is pending in this transaction
         raise ApiError("NOT_FOUND")
     return tour

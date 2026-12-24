@@ -1,0 +1,37 @@
+Automated suite summaries, audit run 22 Dec 2026 (main 2a11bcf, local container)
+
+## Backend (backend/, uv, Python 3.13, PostgreSQL 16)
+ruff exit 0
+mypy exit 0
+unit exit 0
+alembic exit 0
+integration exit 0 (second run; see note)
+ruff: All checks passed!
+mypy: Success: no issues found in 174 source files
+unit: 706 passed, 1 skipped, 857 deselected, 2 warnings in 32.95s
+integration: 856 passed, 1 skipped, 707 deselected, 3259 warnings in 1409.68s (0:23:29)
+skipped: tests/test_rls.py:56 (this PostgreSQL has no Supabase roles; grants checked only for RLS)
+coverage (integration run): TOTAL                                23199   3429   5400    995    82%
+
+## Member app (frontend/, Node 22)
+fe ci 0
+fe audit 0
+fe lint 0
+fe build 0
+fe perf 0
+fe test 0
+ Test Files  63 passed (63)
+      Tests  590 passed (590)
+performance budget: {"shellKiB":999,"entryJsGzipKiB":151,"entryCssGzipKiB":16,"guideVisibleS":2.44}
+npm audit: found 0 vulnerabilities
+
+## Staff app (staff/)
+ Test Files  4 passed (4)
+      Tests  52 passed (52)
+
+## Ops dashboard (ops/)
+ Test Files  3 passed (3)
+      Tests  19 passed (19)
+
+Note: the first PostgreSQL run in this container reported 29 passed and 828 skipped right after the migration up/down cycle;
+the immediate re-run with the same settings gave 856 passed, 1 skipped. CI on main (run 50993890382) also reports 856 passed, 1 skipped.

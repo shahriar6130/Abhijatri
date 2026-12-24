@@ -239,7 +239,7 @@ function QueueDetail({ lang, item, codes, onDone }: { lang: Lang; item: Communit
               <select id="c-reason" value={reason} onChange={(e) => setReason(e.target.value)}>
                 {(codes[decision.toLowerCase()] ?? []).map((c) => <option key={c.code} value={c.code}>{lang === 'bn' ? c.bn : c.en}</option>)}
               </select>
-              <label htmlFor="c-note">{t('নোট (ঐচ্ছিক)', 'Note (optional)')}</label>
+              <label htmlFor="c-note">{t('নোট (ঐচ্ছিক; লেখক দেখবেন)', 'Note (optional; the author sees it)')}</label>
               <textarea id="c-note" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />
               <button type="submit" className="primary" disabled={busy || !reason}>{t('নিশ্চিত করুন', 'Confirm')}</button>
             </form>

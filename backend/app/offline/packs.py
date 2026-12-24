@@ -1,8 +1,9 @@
 """Build, version and describe offline destination packs (R14, PF 18.4, Security 7.4).
 
 A pack is the public content of one published destination: bilingual profile, guide items,
-contacts, dated advisories and a bounded snapshot of published reviews. It never carries
-researcher or reviewer names, account, receipt or staff data, or signed media links.
+contacts, dated advisories, a bounded snapshot of published reviews and the published planner
+prices (``costs``, #181). It never carries researcher or reviewer names, account, receipt or staff
+data, or signed media links.
 
 Versions:
 
@@ -50,6 +51,7 @@ from app.models import (
     DestinationStatus,
     User,
 )
+from app.planner.service import pack_costs
 from app.review_lists import published_review_rows
 from app.schemas import (
     PackAdvisory,
@@ -235,6 +237,7 @@ def build_content(session: Session, destination: Destination, today: date) -> tu
         ],
         contacts=_contacts(_contact_rows(session, destination.id)),
         reviews=_review_snapshot(session, destination.id, settings.pack_review_snapshot_limit),
+        costs=pack_costs(session, destination.id, as_of=today),
     )
     return content, advisory_rows
 

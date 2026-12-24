@@ -331,6 +331,33 @@ Tours P1 adds `chat_channels`, `chat_messages`, `chat_reads`, `itinerary_items`,
 constraint trigger. Safety fields are envelope-encrypted and crypto-shredded by retention. Every new table has RLS
 enabled and no Data API grants.
 
+TourMate completion (migration `0030_tourmate_completion`, Docs/Backend/Tourmate-Backend.md) adds:
+
+- **New columns on `tours`.** `mode` (`OPEN_TOUR` or `PRIVATE_TRIP`; a private trip must be `INVITE_ONLY`) and
+  `budget_basis` (`PER_PERSON_PER_DAY`, `PER_PERSON_TRIP`, `GROUP_TRIP`).
+- **Due-only partial indexes** for the scheduler: deadline, start, end, archive and safety purge. `ix_tours_newest` on
+  `(published_at, id)` and an index on `tour_destinations.destination_id` support Find Tours.
+- **`tour_members.joined_via`** may be `LINK`.
+- **`trip_invite_links`.** Only a keyed HMAC of the token is stored, never the token. Each link has `max_uses` (1 to
+  30), `uses`, `expires_at` and `revoked_at`.
+- **`trip_estimates`.** One planner snapshot per tour: `inputs`, `estimate`, rules and catalogue versions, `stale`
+  and `version`.
+- **Date polls.** `trip_polls`, `trip_poll_options` and `trip_poll_votes`. A partial unique index allows one open
+  poll per tour; there is one vote per member per option.
+- **`trip_bookings` and `trip_checklist_items`.** Text only, with no price or payment column. A checklist item with
+  no `member_id` is shared; one with a member is that member's own. Both carry a `version`.
+
+Every new table has RLS enabled and no Data API grants. The downgrade refuses while private trips exist.
+
+Web Push (migration `0031_web_push`, TM-F27) adds `push_subscriptions` (endpoint and browser keys sealed, a keyed
+HMAC of the endpoint as the unique lookup, the push service origin) and `push_deliveries` (one push of one
+notification to one subscription, queued, sent outside a transaction, retried with backoff).
+
+Chat media and polls (migration `0032_chat_media_polls`, TM-F28) add `chat_attachments` (quarantine and processed
+keys, state `awaiting_upload`, `ready`, `removed`, `purged`), `chat_polls` (2 to 6 options as JSONB) and
+`chat_poll_votes` (one per member per poll). `chat_messages` gains `attachment_id`, `poll_id` and the kinds `MEDIA`
+and `POLL`. All five tables have RLS enabled and no Data API grants.
+
 | Table                                                                           | Needed by                                                                       | Notes                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `auth_identities`                                                               | R04                                                                             | Password hash (Argon2id), email-verification and reset token digests with expiry.                                                                                                                                                                                                                                                                                                                                  |

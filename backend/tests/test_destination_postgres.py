@@ -1,5 +1,6 @@
 """Destination, advisory and contact services against real PostgreSQL."""
 
+import sys
 import uuid
 from collections.abc import Generator
 from datetime import date, timedelta
@@ -11,6 +12,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app import destination_services
 from app.db import get_session
 from app.destination_services import today_in_display_tz
 from app.main import create_app
@@ -30,6 +32,13 @@ from app.models import (
 pytestmark = pytest.mark.integration
 
 TODAY = today_in_display_tz()
+
+
+@pytest.fixture(autouse=True)
+def consistent_today(monkeypatch: pytest.MonkeyPatch) -> None:
+    today = today_in_display_tz()
+    monkeypatch.setattr(sys.modules[__name__], "TODAY", today)
+    monkeypatch.setattr(destination_services, "today_in_display_tz", lambda now=None: today)
 
 
 def _provenance(verified_on: date | None = None, effective_on: date | None = None) -> dict[str, Any]:

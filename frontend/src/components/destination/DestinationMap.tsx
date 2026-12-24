@@ -19,7 +19,7 @@ const MAX_ZOOM = 18;
 /**
  * An interactive OpenStreetMap map (Leaflet) with the destination and its emergency contacts.
  *
- * Leaflet and its stylesheet load only when this card is shown, so the rest of the app stays light; the
+ * Leaflet and its stylesheet load only when this card nears the screen (#233), so the rest of the app stays light; the
  * build precaches that chunk, so the map also opens offline. Markers are drawn as vector circles, so
  * there are no marker images to fetch.
  *
@@ -27,15 +27,33 @@ const MAX_ZOOM = 18;
  * areas stay grey. Tiles are never pre-downloaded: OpenStreetMap's tile policy forbids that (lib/mapTiles.ts).
  * The wheel zooms the map only after the reader clicks into it, so scrolling the page never gets stuck.
  */
+/** The map's zoom buttons in the reader's language (#169). */
+export const zoomTitles = (t: (bn: string, en: string) => string) => ({
+  in: t('মানচিত্র বড় করুন', 'Zoom in'),
+  out: t('মানচিত্র ছোট করুন', 'Zoom out'),
+});
+
 export const DestinationMap: React.FC<{ points: MapPoint[]; label: string }> = ({ points, label }) => {
   const { t } = useLanguage();
   const online = useOnlineStatus();
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletMap | null>(null);
   const [failed, setFailed] = useState(false);
+  // #233: Leaflet and its tiles wait until the map nears the screen, so they don't compete with the guide's photo.
+  const [near, setNear] = useState(false);
   const key = JSON.stringify(points);
 
   useEffect(() => {
+    const element = container.current;
+    if (near || !element) return undefined;
+    if (typeof IntersectionObserver === 'undefined') { setNear(true); return undefined; }
+    const watcher = new IntersectionObserver((seen) => { if (seen.some((s) => s.isIntersecting)) setNear(true); }, { rootMargin: '300px 0px' });
+    watcher.observe(element);
+    return () => watcher.disconnect();
+  }, [near, points.length]);
+
+  useEffect(() => {
+    if (!near) return undefined;
     let cancelled = false;
     (async () => {
       try {
@@ -47,11 +65,14 @@ export const DestinationMap: React.FC<{ points: MapPoint[]; label: string }> = (
         const contact = '#c2410c';
 
         const instance = L.map(container.current, {
-          zoomControl: true,
+          // Added below with titles in the reader's language (#169); Leaflet's own say "Zoom in" in English.
+          zoomControl: false,
           scrollWheelZoom: false,
           attributionControl: true,
           maxZoom: MAX_ZOOM,
         });
+        const zoom = zoomTitles(t);
+        L.control.zoom({ zoomInTitle: zoom.in, zoomOutTitle: zoom.out }).addTo(instance);
         instance.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">Leaflet</a>');
         // crossOrigin makes tile answers CORS, so the service worker can store real (not opaque) copies.
         L.tileLayer(MAP_TILE_URL, { attribution: MAP_ATTRIBUTION, maxZoom: MAX_ZOOM, crossOrigin: true }).addTo(instance);
@@ -88,7 +109,17 @@ export const DestinationMap: React.FC<{ points: MapPoint[]; label: string }> = (
     };
     // Rebuild only when the points change; `key` is their serialised form.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, near]);
+
+  // The language can change while the map is open: rename the zoom buttons in place (#169).
+  useEffect(() => {
+    const zoom = zoomTitles(t);
+    for (const [selector, title] of [['.leaflet-control-zoom-in', zoom.in], ['.leaflet-control-zoom-out', zoom.out]] as const) {
+      const button = container.current?.querySelector(selector);
+      button?.setAttribute('title', title);
+      button?.setAttribute('aria-label', title);
+    }
+  }, [t, failed, key]);
 
   if (points.length === 0) {
     return (

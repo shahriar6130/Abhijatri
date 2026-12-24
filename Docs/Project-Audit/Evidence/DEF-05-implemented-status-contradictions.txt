@@ -1,0 +1,20 @@
+DEF-05 evidence: rows of Docs/Implemented.md (main 2a11bcf) whose status contradicts the code and the audit's live runs
+
+15:| CI (lint, unit, integration, migrations, audit, secret scan, image build)                                                                                                                          
+16:| Render deployment blueprint                                                                                                                                                                        
+21:| Production authentication, staff MFA, CSRF                                                                                                                                                         
+29:| `Idempotency-Key` replay (WP4), edit-pending, appeals, reports (WP6, WP7), CSRF and credentialed CORS (WP9), authentication (WP10)                                                                 
+46:| Cost Splitter ledgers, frontend: `/ledgers` list, create, join by link, ledger dashboard, expenses, add/edit/correction form with live split preview, expense history, people and invitations, bala
+112:| Turnstile widget, member review path, review filters, offline drafts, PWA shell, staff build                                                                                                      
+
+Live results that contradict them (Docs/Project-Audit/Evidence/test-runs/e2e-api-results.json):
+  TC-SEC-01 session cookies HttpOnly/Secure/SameSite: Pass
+  TC-SEC-02 state-changing call without CSRF token refused: Pass
+  TC-ADM-02 staff routes need TOTP (MFA_REQUIRED): Pass
+  TC-REV-03 Idempotency-Key replay returns the same review: Pass
+
+Docs/Testing/Test-Cases.md summary (generated register) vs this audit's runs:
+13:| Backend API (pytest) | `cd backend && uv run pytest` | 65 | 895 | R0031, 20 Dec 2026 17:18 | PASSED: 1,429 passed · 0 failed · 0 skipped · 0 errors |
+14:| Member app (Vitest) | `cd frontend && npm test` | 45 | 436 | R0037, 20 Dec 2026 23:30 | PASSED: 442 passed · 0 failed · 0 skipped · 0 errors |
+15:| Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
+  Audit 22 Dec 2026: backend 706 unit + 856 PostgreSQL tests; member app 590 tests in 63 files; staff app 52 tests in 4 files.

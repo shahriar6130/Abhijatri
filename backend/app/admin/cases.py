@@ -230,7 +230,7 @@ def _approve(session: Session, principal: Principal, case: VerificationCase, att
     if case.doc_type is None and case.purpose == "initial":
         raise ApiError("EVIDENCE_REQUIRED")  # a legacy statement-only case: reject with "use-new-form"
     status = service.step_status(session, case)
-    missing = [step for step in service.required_steps(case) if not status[step]]
+    missing = [step for step in service.asked_steps(case, status) if not status[step]]
     if missing:
         raise ApiError("EVIDENCE_REQUIRED")
     unticked = sorted(required_checks(case) - set(checklist or []))

@@ -51,6 +51,14 @@ export function parseRetryAfter(value: string | null, now: number = Date.now()):
 
 /** Raised when the request never produced an HTTP response (offline, DNS, CORS, aborted). */
 export const NETWORK_ERROR = 'NETWORK_ERROR';
+
+/** The message of an answer without the API's error body (a proxy page, a crash): never the status text (#161). */
+export function httpFailureMessage(status: number, language: 'bn' | 'en'): string {
+  if (status >= 500) {
+    return language === 'en' ? 'The server had a problem. Please try again in a moment.' : 'সার্ভারে একটি সমস্যা হয়েছে। একটু পরে আবার চেষ্টা করুন।';
+  }
+  return language === 'en' ? 'The server could not accept this request.' : 'সার্ভার অনুরোধটি গ্রহণ করতে পারেনি।';
+}
 /** Raised when a request got no response before its deadline (slow or stalled network). */
 export const TIMEOUT_ERROR = 'TIMEOUT';
 /**
@@ -204,7 +212,8 @@ export async function toApiError(response: Response): Promise<ApiError> {
   return new ApiError(
     response.status,
     `HTTP_${response.status}`,
-    response.statusText || `HTTP ${response.status}`,
+    // Never the HTTP status text ("Internal Server Error"): a sentence in the reader's language (#161).
+    httpFailureMessage(response.status, document.documentElement.lang === 'en' ? 'en' : 'bn'),
     undefined,
     [],
     parseRetryAfter(response.headers.get('Retry-After')),

@@ -46,6 +46,15 @@ export const peekDestinationList = (): DestinationSummary[] | null => live?.item
 
 const listIsFresh = (now: number = Date.now()) => live !== null && now - live.at < DESTINATION_LIST_FRESH_MS;
 
+/**
+ * The server did not answer. With saved guides, show them. With none, a device that is online gets the error
+ * view with "Try again" ("the server cannot be reached"), not a message about saving guides (#157); a device
+ * that is offline is told how to save guides for next time.
+ */
+export function showSavedInstead(savedCount: number, deviceOnline: boolean): boolean {
+  return savedCount > 0 || !deviceOnline;
+}
+
 /** Tests only: forget the shared list. */
 export function forgetDestinationListForTests(): void {
   live = null;
@@ -103,8 +112,10 @@ export function useDestinationCatalog(): ApiResource<DestinationCatalog> {
         return { items: await sharedDestinationList(force), saved: false };
       } catch (failure) {
         const kind = failureKind(failure);
-        if (kind === 'offline' || kind === 'timeout') return { items: await offlineCatalog(), saved: true };
-        throw failure;
+        if (kind !== 'offline' && kind !== 'timeout') throw failure;
+        const items = await offlineCatalog();
+        if (!showSavedInstead(items.length, typeof navigator === 'undefined' || navigator.onLine !== false)) throw failure;
+        return { items, saved: true };
       }
     })()
       .then((result) => {

@@ -237,7 +237,7 @@ def test_researched_catalogue_prices_trips(postgres_session: Session) -> None:
     assert {n for n, i in items.items() if not i.complete} == {"Sylhet", "Bandarban"}  # no trusted meal price
     # Train 4*2886 + 2 rooms*2 nights*4800 + meals 4*3*3*600 + transfer 2*400 + CNG 2*1500 = 56144
     assert items["Cox's Bazar"].estimate_choices.intercity_transport == "train-dhaka"
-    assert items["Cox's Bazar"].total.expected == "56144"
+    assert items["Cox's Bazar"].total.expected == "55344"  # the station transfer (800) is optional since #258
     # Bus 4*1950 + package 4*14500 = 65800: the package holds the meals, fees, guide and guard
     assert items["Sundarbans"].total.expected == "65800"
     day_after = S.SuggestionRequest(start_date=monday + timedelta(days=1), days=1, party=2, tier=R.Tier.ECONOMY)
@@ -248,3 +248,20 @@ def test_researched_catalogue_prices_trips(postgres_session: Session) -> None:
         choices=S.ChoicesIn(intercity_transport="train-dhaka"),
     )
     assert [i.item_key for i in service.calculate(session, with_choices, as_of=RESEARCHED).no_data] == ["meals"]
+
+
+# #249: a fixed-length package states both its days and its nights, nights never above days.
+@pytest.mark.parametrize(("days", "nights", "ok"), [(3, 2, True), (3, None, False), (None, 2, False), (2, 3, False), (0, 0, False)])
+def test_fixed_length_items(days: int | None, nights: int | None, ok: bool) -> None:
+    data = copy.deepcopy(tiny())
+    item = data["destinations"][0]["items"][0]
+    if days is not None:
+        item["fixed_days"] = days
+    if nights is not None:
+        item["fixed_nights"] = nights
+    if ok:
+        parsed = seed.parse(data, today=TODAY).destinations[0].items[0]
+        assert (parsed.fixed_days, parsed.fixed_nights) == (3, 2)
+    else:
+        with pytest.raises(seed.SeedError):
+            seed.parse(data, today=TODAY)

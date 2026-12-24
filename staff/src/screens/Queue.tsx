@@ -18,6 +18,7 @@ import {
   DECISION_LABEL,
   type Decision,
   type ReportMove,
+  waitingFor,
 } from '../logic';
 import { StaffError } from '../api';
 import type { Lang, QueueItem, ReportSubject, ReviewMedia, ReviewSubject, Role } from '../types';
@@ -38,11 +39,16 @@ interface Lease {
 }
 
 const HEARTBEAT_MS = 60_000;
+/** Tasks per page; "Load more" asks for one more page and the poll keeps every shown page fresh (#152). */
+const QUEUE_PAGE = 100;
 
 /** The work queue: pick a task, claim it (a 5-minute lease), decide, and the next one appears. */
 export function Queue({ lang, role, userId }: Props) {
   const t = makeT(lang);
   const [items, setItems] = useState<QueueItem[] | null>(null);
+  const [totalOpen, setTotalOpen] = useState<number | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [wanted, setWanted] = useState(QUEUE_PAGE);
   const [filter, setFilter] = useState<'all' | QueueItem['task_type']>('all');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [leases, setLeases] = useState<Record<string, Lease>>({});
@@ -54,12 +60,23 @@ export function Queue({ lang, role, userId }: Props) {
 
   const load = useCallback(async () => {
     try {
-      const answer = await getQueue(filter === 'all' ? undefined : filter);
-      setItems(answer.items);
+      const taskType = filter === 'all' ? undefined : filter;
+      const collected: QueueItem[] = [];
+      let after: string | undefined;
+      let total: number | undefined;
+      do {
+        const answer = await getQueue(taskType, after);
+        collected.push(...answer.items);
+        after = answer.next_cursor ?? undefined;
+        total = answer.total_open;
+      } while (after && collected.length < wanted);
+      setItems(collected);
+      setHasMore(Boolean(after));
+      setTotalOpen(total ?? null);
       // A lease this person already holds (page reload, second tab) is picked up from the queue.
       setLeases((current) => {
         const next = { ...current };
-        for (const item of answer.items) {
+        for (const item of collected) {
           if (item.lease_token && item.claimed_by === userId && item.lease_expires_at) next[item.id] = { token: item.lease_token, expiresAt: item.lease_expires_at };
           if (!item.lease_active && next[item.id]) delete next[item.id];
         }
@@ -68,7 +85,7 @@ export function Queue({ lang, role, userId }: Props) {
     } catch (failure) {
       setMessage({ tone: 'error', text: errorText(failure, lang) });
     }
-  }, [filter, lang, userId]);
+  }, [filter, lang, userId, wanted]);
 
   // A new review must reach a moderator within seconds: poll often while visible, refresh on focus.
   useEffect(() => keepFresh(() => void load(), QUEUE_POLL_MS), [load]);
@@ -164,12 +181,17 @@ export function Queue({ lang, role, userId }: Props) {
         </div>
         <div className="segmented" role="group" aria-label={t('ধরন', 'Type')}>
           {(['all', 'review_moderation', 'report', 'verification', 'appeal', 'enforcement'] as const).map((value) => (
-            <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>
+            <button key={value} type="button" aria-pressed={filter === value} onClick={() => { setFilter(value); setWanted(QUEUE_PAGE); }}>
               {value === 'all' ? t('সব', 'All') : t(...TYPE_LABEL[value])}
             </button>
           ))}
         </div>
         {items === null && <p className="muted">{t('লোড হচ্ছে…', 'Loading…')}</p>}
+        {items !== null && totalOpen !== null && totalOpen > 0 && (
+          <p className="muted" aria-live="polite">
+            {t(`${totalOpen}টি খোলা কাজ, দেখানো হচ্ছে ${items.length}টি`, `${totalOpen} open tasks, showing ${items.length}`)}
+          </p>
+        )}
         {items?.length === 0 && <p className="muted">{t('কোনো খোলা কাজ নেই।', 'No open tasks.')}</p>}
         <ul className="list">
           {items?.map((item) => {
@@ -186,6 +208,12 @@ export function Queue({ lang, role, userId }: Props) {
                         <span className="tag">{reportReasonText(item.subject, lang)}</span>
                       </>
                     )}
+                    {rowDetails(item, lang).map((detail) => (
+                      <span key={detail} className="tag">{detail}</span>
+                    ))}
+                    <span className="tag" title={new Date(item.created_at).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-GB')}>
+                      {t('অপেক্ষায়', 'Waiting')} {waitingFor(item.created_at, now, lang)}
+                    </span>
                     {item.escalated && <span className="tag warn">{t('উপরে পাঠানো', 'Escalated')}</span>}
                     {lease ? (
                       <span className="tag ok">{t('আপনার দখলে', 'Yours')} {formatCountdown(secondsLeft(lease.expiresAt, now))}</span>
@@ -198,6 +226,11 @@ export function Queue({ lang, role, userId }: Props) {
             );
           })}
         </ul>
+        {hasMore && (
+          <button type="button" className="ghost" onClick={() => setWanted((current) => current + QUEUE_PAGE)}>
+            {t('আরও দেখুন', 'Load more')}
+          </button>
+        )}
       </section>
 
       <section className="card detail-pane" aria-label={t('বিস্তারিত', 'Details')}>
@@ -227,6 +260,16 @@ export function Queue({ lang, role, userId }: Props) {
 export function reportReasonText(subject: ReportSubject, lang: Lang): string {
   const label = subject.reason_label ?? REPORT_REASONS[subject.reason_code];
   return label ? (lang === 'bn' ? label.bn : label.en) : subject.reason_code;
+}
+
+/** The place and the author type of a review or report, so similar titles can be told apart (#165). */
+function rowDetails(item: QueueItem, lang: Lang): string[] {
+  const subject = item.subject;
+  if (!subject || (subject.kind !== 'review' && subject.kind !== 'report')) return [];
+  const place = subject.destination ? (lang === 'bn' ? subject.destination.name_bn || subject.destination.name_en : subject.destination.name_en) : null;
+  const author = subject.kind === 'review' ? subject.author : subject.review_author;
+  const who = author === 'guest' ? (lang === 'bn' ? 'অতিথি' : 'Guest') : author === 'member' ? (lang === 'bn' ? 'সদস্য' : 'Member') : null;
+  return [place, who].filter((value): value is string => Boolean(value));
 }
 
 function itemTitle(item: QueueItem, t: (bn: string, en: string) => string): string {

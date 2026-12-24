@@ -4,7 +4,7 @@
  */
 
 import { ApiError } from '../../api/client';
-import { InputError } from './money';
+import { InputError, digits } from './money';
 
 type T = (bn: string, en: string) => string;
 
@@ -65,7 +65,9 @@ const FIELD_CODES: Record<string, readonly [string, string]> = {
   TOO_LONG: ['লেখাটি বেশি লম্বা।', 'This is too long.'],
   LOOKS_LIKE_ACCOUNT_NUMBER: ['এখানে অ্যাকাউন্ট বা পিন নম্বর লিখবেন না।', "Don't write account or PIN numbers here."],
   DATES_REQUIRED: ['দৈনিক বাজেটের জন্য তারিখ দিন, অথবা পুরো ভ্রমণের হিসাব বেছে নিন।', 'Add dates to use a daily budget, or choose per trip.'],
+  BELOW_MINIMUM: ['সর্বোচ্চ অঙ্ক সর্বনিম্নের চেয়ে কম হতে পারে না।', 'The maximum cannot be below the minimum.'],
   BEFORE_START: ['শেষের তারিখ শুরুর আগে হতে পারে না।', 'The end date cannot be before the start.'],
+  DUPLICATE_NAME: ['এই নামে খাতায় আগেই একজন আছেন। আলাদা করে চেনা যায় এমন নাম দিন।', 'Someone in this ledger already has this name. Use a name that tells them apart.'],
   PARTICIPANT_INACTIVE: ['এই ব্যক্তি খাতা ছেড়ে গেছেন।', 'This person has left the ledger.'],
 };
 
@@ -77,7 +79,7 @@ const ERROR_CODES: Record<string, readonly [string, string]> = {
   CORRECTION_SUPERSEDED: ['খরচটি এর মধ্যে বদলেছে; আবার অনুরোধ করুন।', 'The expense changed; ask again.'],
   OVERPAY_NOT_ACKNOWLEDGED: ['এটি আপনার দেনার চেয়ে বেশি। নিশ্চিত হলে টিক দিন।', 'This is more than you owe. Tick the box if you are sure.'],
   LEDGER_CLOSED: ['খাতাটি বন্ধ।', 'This ledger is closed.'],
-  LEDGER_LIMIT: ['একসাথে সর্বোচ্চ ২০টি খোলা খাতা রাখা যায়। একটি বন্ধ করে আবার চেষ্টা করুন।', 'You can have at most 20 open ledgers. Close one and try again.'],
+  LEDGER_LIMIT: ['একসাথে সর্বোচ্চ ২০টি নিজস্ব খাতা খোলা রাখা যায় (ট্যুরের খাতা এতে গোনা হয় না)। একটি বন্ধ করে আবার চেষ্টা করুন।', 'You can have at most 20 standalone ledgers open (tour ledgers do not count). Close one and try again.'],
   LEDGER_FULL: ['খাতায় ৩০ জনের বেশি রাখা যায় না।', 'A ledger holds at most 30 people.'],
   INVITATION_INVALID: ['এই আমন্ত্রণ আর কাজ করে না। যিনি পাঠিয়েছেন তাঁর কাছে নতুন লিংক চান।', 'This invitation no longer works. Ask the sender for a new link.'],
   ALREADY_PARTICIPANT: ['আপনি এই খাতায় আগেই আছেন।', 'You are already in this ledger.'],
@@ -87,6 +89,7 @@ const ERROR_CODES: Record<string, readonly [string, string]> = {
   INVALID_TRANSITION: ['এই অবস্থায় এটি আর করা যায় না।', 'This can no longer be done in its current state.'],
   EMAIL_NOT_VERIFIED: ['খাতা খুলতে আগে ইমেইল নিশ্চিত করুন।', 'Confirm your email address before creating a ledger.'],
   CSRF_INVALID: ['পাতাটি নতুন করে খুলে আবার চেষ্টা করুন।', 'Reload the page and try again.'],
+  DUPLICATE_NAME: ['এই নামে খাতায় আগেই একজন আছেন। আলাদা করে চেনা যায় এমন নাম দিন।', 'Someone in this ledger already has this name. Use a name that tells them apart.'],
   RATE_LIMITED: ['খুব দ্রুত চেষ্টা হচ্ছে; একটু পরে আবার করুন।', 'Too many tries; wait a moment and try again.'],
 };
 
@@ -171,3 +174,11 @@ const CODE_LABELS: Record<string, readonly [string, string]> = {
 
 /** Correction and invitation states, and queued operations, as people read them. */
 export const codeLabel = (t: T, code: string) => (CODE_LABELS[code] ? t(CODE_LABELS[code][0], CODE_LABELS[code][1]) : code);
+
+/**
+ * The open-ledger counter under the list (#187). The server counts only open standalone ledgers you are in
+ * (app/ledgers/service.py `_open_count`, CS-A9), so the text says so; a tour ledger in the list is not counted.
+ */
+export function openLimitText(t: T, count: number, limit: number, language: 'bn' | 'en'): string {
+  return t(`নিজস্ব খাতা খোলা: ${digits(count, language)} / ${digits(limit, language)} (ট্যুরের খাতা এই সীমায় গোনা হয় না)`, `Standalone ledgers open: ${count} of ${limit} (tour ledgers don't count towards this limit)`);
+}

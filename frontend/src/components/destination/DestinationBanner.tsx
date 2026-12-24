@@ -34,7 +34,10 @@ export const DestinationBanner: React.FC<{
   destination: BannerDestination;
   /** On the Destinations list: the advisory count and the View button. */
   listed?: { advisoryCount: number };
-}> = ({ destination: d, listed }) => {
+  /** The first card on the list: its photo is the page's largest paint, so it loads first, not lazily (#233). */
+  priority?: boolean;
+}> = ({ destination: d, listed, priority }) => {
+  const first = !listed || priority;
   const { language, t } = useLanguage();
   const navigate = useNavigate();
   const name = pick(language, d.name_bn, d.name_en);
@@ -58,8 +61,10 @@ export const DestinationBanner: React.FC<{
             width={image.width}
             height={image.height}
             alt={image.alt[language]}
-            loading={listed ? 'lazy' : 'eager'}
-            decoding="async"
+            loading={first ? 'eager' : 'lazy'}
+            // React 18 passes only the lowercase attribute through without a warning (as in EntryLayout).
+            {...{ fetchpriority: first ? 'high' : 'auto' }}
+            decoding={first ? 'sync' : 'async'}
             className="absolute top-0 inset-x-0 h-44 w-full object-cover bg-muted sm:inset-y-0 sm:left-auto sm:h-full sm:w-[62%]"
           />
           {/* The photo fades into the card: downwards on a phone, sideways from the text on wider screens. */}

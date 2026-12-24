@@ -184,3 +184,9 @@ def test_oversized_body_uses_the_standard_body() -> None:
 def test_staff_routes_use_standard_codes() -> None:
     client = _client()
     _assert_standard(client.get("/api/v1/staff/moderation/reviews"), 501, "STAFF_AUTH_NOT_CONFIGURED")
+
+
+def test_duplicate_client_id_message_fits_every_module() -> None:
+    """Ledgers, Community posts and replies share this code, so the Bangla text must not speak of an expense."""
+    _status, bangla, _english = CATALOGUE["DUPLICATE_CLIENT_ID"]
+    assert "খরচ" not in bangla

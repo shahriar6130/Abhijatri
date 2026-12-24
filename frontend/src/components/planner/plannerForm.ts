@@ -179,6 +179,7 @@ const CODE_TEXT: Record<string, [string, string]> = {
   IN_PAST: ['শুরুর তারিখ আজ বা তার পরে হতে হবে।', 'The start date must be today or later.'],
   TOO_FAR: ['দুই বছরের বেশি পরের তারিখের হিসাব হয় না।', 'Dates more than two years ahead cannot be estimated.'],
   INVALID_CHOICE: ['এই বিকল্পটি এখন আর পাওয়া যায় না। আবার বেছে নিন।', 'This option is no longer offered. Choose again.'],
+  PACKAGE_LENGTH: ['এই প্যাকেজটি অন্য দৈর্ঘ্যের ভ্রমণের জন্য।', 'This package is for a trip of another length.'],
 };
 
 /** Maps one server field error (`choices.accommodation`, `IN_PAST`) to the form field and its text. */

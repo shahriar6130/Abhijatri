@@ -18,9 +18,26 @@ html.dark #boot-curtain {
   opacity: 0;
   pointer-events: none;
 }
+/* #238: the words go at once; only the plain background fades, so no frame shows boot text over the page. */
+#boot-curtain.boot-done > * {
+  visibility: hidden;
+}
 #boot-curtain [lang] { display: none; }
 html[lang='bn'] #boot-curtain [lang='bn'],
 html[lang='en'] #boot-curtain [lang='en'] { display: inline; }
+/* A prerendered guide (#156): its name and summary on the boot screen, readable before the app starts. */
+#boot-guide {
+  max-width: 40rem;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+#boot-guide h1 { margin: 0; font-size: 1.75rem; line-height: 1.25; }
+#boot-guide p { margin: 0; font-weight: 400; font-size: 1rem; line-height: 1.6; }
+#boot-guide small { font-weight: 400; font-size: 0.875rem; opacity: 0.75; }
+html[lang='bn'] #boot-guide [lang='bn'],
+html[lang='en'] #boot-guide [lang='en'] { display: inline; }
 @media (prefers-reduced-motion: reduce) {
   #boot-curtain { transition: none; }
 }

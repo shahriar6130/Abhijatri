@@ -5,7 +5,7 @@ import uuid
 from datetime import timedelta
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -13,7 +13,7 @@ from app.abuse import Rule, hit
 from app.config import get_settings
 from app.errors import ApiError
 from app.models import User
-from app.tours import policy, search, service
+from app.tours import policy, search, service, txn
 from app.tours.models import InvitationOptOut, Tour, TourInvitation, TourJoinRequest, TourMember
 from app.tours.policy import Viewer, now
 
@@ -55,6 +55,8 @@ def invite(session: Session, viewer: Viewer, tour_id: uuid.UUID, invitee_id: uui
     tour = policy.locked_tour(session, tour_id)
     policy.require(policy.membership(session, tour.id, viewer.user_id), "tour.invite")
     policy.require_unrestricted(viewer)
+    if service.private(tour):
+        raise ApiError("TRANSITION_NOT_ALLOWED")  # friends join a private trip by link (TM-D1)
     service._guard_open_for_members(tour)  # noqa: SLF001
     if tour.recruitment != "OPEN":
         raise ApiError("RECRUITMENT_CLOSED")
@@ -112,7 +114,20 @@ def _own(session: Session, viewer: Viewer, invitation_id: uuid.UUID) -> TourInvi
     return invitation
 
 
+def _settle_later(session: Session, invitation_id: uuid.UUID, state: str) -> None:
+    """Record why an invitation can no longer be accepted, after the refused request is rolled back."""
+
+    def write(fresh: Session) -> None:
+        fresh.execute(
+            update(TourInvitation).where(TourInvitation.id == invitation_id, TourInvitation.state == "PENDING").values(state=state, answered_at=now())
+        )
+
+    txn.after_rollback(session, write)
+
+
 def accept(session: Session, viewer: Viewer, invitation_id: uuid.UUID) -> Tour:
+    """Join at once (11.4). Never commits: a refusal that must be recorded goes through ``txn.after_rollback``,
+    so an idempotent retry can never replay a stored placeholder as success."""
     head = session.get(TourInvitation, invitation_id)
     if head is None or head.invitee_id != viewer.user_id:
         raise ApiError("NOT_FOUND")
@@ -120,23 +135,22 @@ def accept(session: Session, viewer: Viewer, invitation_id: uuid.UUID) -> Tour:
     invitation = _own(session, viewer, invitation_id)
     policy.require_unrestricted(viewer)
     if invitation.expires_at <= now():
-        invitation.state = "EXPIRED"
+        _settle_later(session, invitation.id, "EXPIRED")
         raise ApiError("TRANSITION_NOT_ALLOWED")
     try:
         service._guard_open_for_members(tour)  # noqa: SLF001
     except ApiError:
-        invitation.state, invitation.answered_at = "CLOSED", now()  # 11.4: the tour filled up or closed
-        session.commit()
+        _settle_later(session, invitation.id, "CLOSED")  # 11.4: the tour filled up or closed
         raise
     problem = service.requester_problem(session, tour, viewer.user_id, 1)
     if problem == "NO_SEATS":
-        invitation.state, invitation.answered_at = "CLOSED", now()
-        session.commit()
+        _settle_later(session, invitation.id, "CLOSED")
         raise ApiError("TOUR_FULL")
     if problem:
         raise ApiError("REQUEST_NOT_ALLOWED")
-    service._join(session, tour, viewer.user_id, seats=1, companions=None, via="INVITATION", approved_by=invitation.inviter_id)  # noqa: SLF001
     invitation.state, invitation.answered_at = "ACCEPTED", now()
+    session.flush()  # before _join, which closes this person's other open ways in (their own request)
+    service._join(session, tour, viewer.user_id, seats=1, companions=None, via="INVITATION", approved_by=invitation.inviter_id)  # noqa: SLF001
     service._emit(session, "tour.invitation_answered", tour, {"user_id": str(invitation.inviter_id), "outcome": "accepted"})  # noqa: SLF001
     return tour
 

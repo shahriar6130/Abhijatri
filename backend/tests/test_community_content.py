@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import sys
 import uuid
 from datetime import timedelta
 from typing import Any
@@ -14,7 +15,7 @@ from community_support import World, later, ok, refused
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.community import moderation
+from app.community import moderation, posts, schemas
 from app.community.models import CommunityPost, CommunityReport
 from app.config import get_settings
 from app.tours.policy import dhaka_today
@@ -27,6 +28,10 @@ _reset_limiter = support._reset_limiter  # noqa: SLF001
 
 @pytest.fixture()
 def world(auth_env: None, postgres_session: Session, fake: support.FakeGoTrue, redis_fake: Any, monkeypatch: pytest.MonkeyPatch) -> World:
+    today = dhaka_today()
+    monkeypatch.setattr(posts, "dhaka_today", lambda: today)
+    monkeypatch.setattr(schemas, "dhaka_today", lambda: today)
+    monkeypatch.setattr(sys.modules[__name__], "dhaka_today", lambda: today)
     return cs.make_world(postgres_session, fake, redis_fake, monkeypatch)
 
 
@@ -71,10 +76,11 @@ def test_first_posts_wait_and_then_a_member_is_trusted(world: World) -> None:
 @pytest.mark.integration
 @pytest.mark.parametrize(
     "extra",
-    [field_report("SAFETY"), field_report("CLOSURE"), {"with_images": True}, {"body": "Ask for Karim at 01712-345678 near the ghat."}, {"title": "কল ০১৭১২৩৪৫৬৭৮"}],
+    [lambda: field_report("SAFETY"), lambda: field_report("CLOSURE"), {"with_images": True}, {"body": "Ask for Karim at 01712-345678 near the ghat."}, {"title": "কল ০১৭১২৩৪৫৬৭৮"}],
     ids=["safety", "closure", "photos", "phone", "phone-in-title"],
 )
-def test_some_posts_always_wait(world: World, extra: dict[str, Any]) -> None:
+def test_some_posts_always_wait(world: World, extra: Any) -> None:
+    extra = extra() if callable(extra) else extra
     slug = world.private("owner", "nila")
     world.trust(slug, "nila", 50)
     made = ok(world.post(slug, "nila", **extra), 201)
@@ -90,12 +96,13 @@ def test_some_posts_always_wait(world: World, extra: dict[str, Any]) -> None:
         ({"title": "Hi"}, "VALIDATION_FAILED", "title"), ({"title": "x" * 121}, "VALIDATION_FAILED", "title"), ({"body": "Too short"}, "VALIDATION_FAILED", "body"),
         ({"body": "x" * 4001}, "VALIDATION_FAILED", "body"), ({"language": "FR"}, "VALIDATION_FAILED", "language"), ({"kind": "POLL"}, "VALIDATION_FAILED", "kind"),
         ({"kind": "FIELD_REPORT"}, "VALIDATION_FAILED", "report_subject"), ({"kind": "FIELD_REPORT", "report_subject": "ROAD"}, "VALIDATION_FAILED", "observed_on"),
-        ({"report_subject": "ROAD"}, "VALIDATION_FAILED", "report_subject"), ({"observed_on": day(1)}, "VALIDATION_FAILED", "observed_on"),
-        (field_report(ago=31), "FIELD_REPORT_DATE_INVALID", "observed_on"), (field_report(ago=-1), "FIELD_REPORT_DATE_INVALID", "observed_on"),
+        ({"report_subject": "ROAD"}, "VALIDATION_FAILED", "report_subject"), (lambda: {"observed_on": day(1)}, "VALIDATION_FAILED", "observed_on"),
+        (lambda: field_report(ago=31), "FIELD_REPORT_DATE_INVALID", "observed_on"), (lambda: field_report(ago=-1), "FIELD_REPORT_DATE_INVALID", "observed_on"),
         ({"status": "PUBLISHED"}, "VALIDATION_FAILED", "status"), ({"client_id": "abc"}, "VALIDATION_FAILED", "client_id"),
     ],
 )
-def test_bad_posts_are_refused_with_the_field(world: World, extra: dict[str, Any], code: str, field: str) -> None:
+def test_bad_posts_are_refused_with_the_field(world: World, extra: Any, code: str, field: str) -> None:
+    extra = extra() if callable(extra) else extra
     refused(world.post(world.private(), "owner", **extra), 422, code, field)
 
 
@@ -310,9 +317,13 @@ def test_a_block_hides_both_people_from_each_other(world: World) -> None:
         assert hidden["id"] not in [p["id"] for p in ok(person.get(f"/communities/{slug}/posts"))["items"]]
         refused(person.get(f"/community-posts/{hidden['id']}"), 404, "NOT_FOUND")
         assert len(ok(person.get(f"/community-posts/{shared['id']}/replies"))["items"]) == 1
+        in_feed = next(p for p in ok(person.get(f"/communities/{slug}/posts"))["items"] if p["id"] == shared["id"])
+        assert in_feed["reply_count"] == 1, "the count leaves out replies hidden by the block"
+        assert ok(person.get(f"/community-posts/{shared['id']}"))["reply_count"] == 1, "the post page agrees with the feed"
         refused(world.reply(hidden["id"], viewer), 403, "BLOCKED_BY_AUTHOR")
         refused(world.report("POST", hidden["id"], viewer), 404, "NOT_FOUND")
     assert len(ok(world.person("owner").get(f"/communities/{slug}/posts"))["items"]) == 3, "others see everything"
+    assert ok(world.person("owner").get(f"/community-posts/{shared['id']}"))["reply_count"] == 2, "others still count every reply"
 
 
 # ---------------------------------------------------------------- reports

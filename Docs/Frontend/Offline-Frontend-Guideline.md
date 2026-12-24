@@ -500,6 +500,7 @@ item in `Sidebar.tsx`, and update the "Soon" on `LandingPage.tsx` if it refers t
 | Update available | Last check found new content    | Update                                     |
 | Out of date      | Past `expires_at`               | Label; advisories are not shown as current |
 | Withdrawn        | Server said so                  | Notice; pack removed                       |
+| Needs an update  | Stored by an older app version (another `schema_version`) or damaged (H03) | Never opened or shown as guidance; "Needs an update" with Update and Delete; the reconnect check downloads it again, and removes it only on `WITHDRAWN` or `NOT_FOUND` |
 
 Delete needs a confirmation and removes only that pack. Packs do not depend on sign-in: they hold no account data and
 may remain after sign-out (Security 7.4).
@@ -828,6 +829,30 @@ window.fetch = async (url, init) => {
 | R4  | Network tab                                                     | `Idempotency-Key` on each write; the same value on a retry                                            |
 | R5  | Change the text after a failed save, save again                 | A new key; no `409 IDEMPOTENCY_KEY_REUSED`                                                            |
 | R6  | Register or reset with `password123`                            | "This password appears in a known data breach." The reset link still works                            |
+
+### 9.8 H03 on a real Android phone: H group
+
+Added 20 December 2026; **not yet run**. Use the deployed site in Chrome on Android (packs need HTTPS, 5.2). H1 and H3 need
+the phone connected to a computer with USB debugging and `chrome://inspect` open on the computer, to change a stored pack
+the way an older app version would have left it. Paste this in the remote DevTools console; it marks every stored pack as
+format 0:
+
+```js
+const r = indexedDB.open('abhijatri-offline');
+r.onsuccess = () => {
+  const store = r.result.transaction('packs', 'readwrite').objectStore('packs');
+  store.getAll().onsuccess = (e) => { for (const rec of e.target.result) { rec.pack.schema_version = 0; store.put(rec); } };
+};
+```
+
+| #  | Steps | Expected |
+| -- | ----- | -------- |
+| H1 | Save a pack. Turn on airplane mode, run the snippet (the USB link still works), reload `/offline-packs` | The pack shows "Needs an update" with the old saved date and size, no Update button, and "updates itself when you are back online". Opening the destination does not show the old copy as the guide |
+| H2 | Turn airplane mode off and wait a few seconds on `/offline-packs` | The pack is downloaded again and shows "Ready"; with airplane mode on again it opens |
+| H3 | Run the snippet again; while online press Update on the row | Same as H2 |
+| H4 | In a browser profile where the site is not installed, open `/offline-packs` after saving a pack | The storage card says the browser has not agreed to keep saved data (or that it has); never claims durability that was refused |
+| H5 | Install the app to the home screen, open it, open `/offline-packs` | Record what the storage card says (Chrome usually grants persistence to installed apps) |
+| H6 | Simulate eviction: Android Settings → Apps → Chrome → Storage → Manage space, clear this site's data; reopen the site | No crash; `/offline-packs` says no packs are saved; destinations still open online; the pack can be saved again |
 
 ### 9.7 Privacy audit (must pass)
 

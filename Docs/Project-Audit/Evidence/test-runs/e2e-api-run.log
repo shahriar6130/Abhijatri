@@ -1,0 +1,96 @@
+PASS TC-DST-01 FR01 Destination list returns the five seeded destinations
+PASS TC-DST-02 FR01 Destination profile has guide items, advisories, contacts, seasonality
+PASS TC-DST-03 FR02 Profile carries Bangla and English text
+PASS TC-DST-04 FR01 Guide covers attractions, accommodation, food, transport
+PASS TC-DST-05 FR15 Every advisory has source, verified date, effective and valid-until dates and a state
+PASS TC-DST-06 NFR-PERF Public profile is cacheable (ETag, 304 on revalidation)
+PASS TC-DST-07 FR01 Unknown destination answers 404 with the standard error body
+PASS TC-LNG-01 FR02 Error messages follow Accept-Language (Bangla default, English on request)
+PASS TC-PRF-01 NFR-PERF Catalogue API answers well under 2 s locally (20 sequential calls)
+PASS TC-AUT-01 FR03 Registration accepted (202)
+PASS TC-AUT-02 FR03 Re-registering an existing address answers the same (no account enumeration)
+PASS TC-AUT-03 FR03 Login before email verification is refused (EMAIL_NOT_VERIFIED)
+PASS TC-AUT-04 FR03 Email verification link from the real email verifies the account
+PASS TC-AUT-05 FR03 Wrong password refused with INVALID_CREDENTIALS
+PASS TC-AUT-06 FR03 Login after verification creates a session
+PASS TC-SEC-01 NFR-SEC Session cookies are HttpOnly, Secure and SameSite
+PASS TC-AUT-07 FR03 Session endpoint returns the signed-in member
+PASS  other: register -> 202
+PASS  other: login before verifying -> 403 EMAIL_NOT_VERIFIED
+PASS  other: email link verifies
+PASS  other: login -> 200
+PASS TC-SEC-02 NFR-SEC A state-changing call without the CSRF token is refused
+PASS TC-AUT-08 FR03 Password reset request accepted
+PASS TC-AUT-09 FR03 Password reset with the emailed token sets a new password
+PASS TC-REV-01 FR04 Guest submits a structured review (seven category ratings, travel context) without an account
+PASS TC-REV-02 FR04 A new review starts PENDING (moderated before publication)
+PASS TC-REV-03 FR13 Identical retry with the same Idempotency-Key returns the same review (no duplicate)
+PASS TC-REV-04 FR13 Retry with a new key but the same client draft id still maps to one review
+PASS TC-REV-05 FR04 Invalid review (blank title, visit in 1900) refused with field errors
+PASS TC-REV-06 FR04 Guest checks status with the receipt
+PASS TC-REV-07 NFR-SEC A wrong receipt secret is refused
+PASS TC-REV-08 FR04 Guest withdraws a pending review with the receipt
+PASS TC-REV-09 FR04 Signed-in member submits a review
+PASS TC-REV-10 FR04 Member edits the review while it is pending
+PASS TC-REV-11 FR04 'My reviews' lists the member's review
+PASS TC-SEC-03 NFR-SEC Another member cannot edit someone else's review
+PASS  boss: register -> 202
+PASS  boss: login before verifying -> 403 EMAIL_NOT_VERIFIED
+PASS  boss: email link verifies
+PASS  boss: login -> 200
+Done. boss-7aa1ae31@example.com is now a superadmin. Next: sign in and enrol an authenticator app (TOTP).
+PASS TC-ADM-01 FR16 A superadmin is created with the bootstrap/grant command
+PASS TC-ADM-02 NFR-SEC Staff routes need TOTP (MFA_REQUIRED before enrolment)
+PASS  boss: TOTP enrol returns a secret and QR
+PASS  boss: a wrong TOTP code is refused
+PASS  boss: the right TOTP code gives aal2
+PASS TC-ADM-03 NFR-SEC A plain member gets 404 for staff routes
+PASS TC-MOD-01 FR05 Pending guest review appears in the moderation queue
+PASS TC-MOD-02 FR05 Stale version is refused with 409 (concurrency control)
+PASS TC-MOD-03 FR05 Moderator publishes with a recorded reason
+PASS TC-MOD-04 FR04 Published review appears in the public feed
+PASS TC-RAT-01 FR07 Guest Feedback count updates after publication; Community Rating stays separate
+PASS TC-RPT-01 FR06 A member reports a published review
+PASS TC-RPT-02 FR06 A duplicate open report is refused (409)
+PASS TC-RPT-03 FR06 A guest (no account) can report a published review
+PASS TC-RPT-04 FR06 The report reaches the moderator queue
+PASS TC-MOD-05 FR05 Moderator hides the reported review
+PASS TC-RAT-02 FR07 A hidden review leaves the public feed
+PASS TC-RPT-05 FR06 The report is resolved as actioned
+PASS TC-ADM-04 FR16 Audit log records claim, publish, hide and report actions with actor
+PASS TC-MOD-06 FR05 Moderator rejects a review with a reason
+PASS TC-APL-00 ROLE-APPEAL The rejection is listed as appealable for the author
+PASS TC-APL-01 ROLE-APPEAL Author appeals the rejection
+PASS TC-ADM-05 FR16 Staff creates a dated advisory through the API (audited)
+PASS TC-ADM-06 FR16 New advisory appears on the public destination profile
+PASS TC-PLN-01 FR08 Estimate is itemised in BDT with low/expected/high per line
+PASS TC-PLN-02 FR08 Result separates shared and per-person costs and gives a per-person total
+PASS TC-PLN-03 FR08 Each line carries a source with a verified date and a confidence
+PASS TC-PLN-04 FR09 Several pricing units are applied (per meal, per group, per night/room, per person ...)
+PASS TC-PLN-05 FR08 Changing party size changes the estimate
+PASS TC-PLN-06 FR08 Invalid planner input refused with field errors
+PASS TC-BRF-01 FR11 Member saves a trip brief (estimate, notes, contacts)
+PASS TC-BRF-02 FR11 Brief list contains the saved brief
+PASS TC-BRF-03 FR11 Brief can be copied
+PASS TC-BRF-04 FR11 Brief can be deleted
+PASS TC-SEC-04 NFR-PRIV Another member cannot read the brief
+PASS TC-BRF-05 FR11 A guest cannot save a server-side trip brief (role table: Member only)
+PASS TC-PCK-01 FR10 Pack manifest gives version, sha256 and expiry; pack download matches the hash
+PASS TC-PCK-02 FR10 Pack holds guidance, contacts, coordinates and advisories, and no personal data
+FAIL TC-PCK-03 FR10 Pack carries cost data for the destination (proposal: 'and costs')  [['advisories', 'advisories_verified_on', 'advisory_states', 'contacts', 'content_version', 'destination', 'destination_id', 'expires_at', 'generated_at', 'generated_on', 'guide_items', 'languages', 'max_age_seconds', 'pack_version', 'reviews', 'schema_version', 'stale_after_days']]
+PASS TC-PCK-04 FR14 Freshness endpoint reports current pack version
+PASS TC-NTF-01 ROLE-NOTIFY Member notification list loads
+PASS TC-NTF-02 ROLE-REPORTS Member sees a list of their own reports
+PASS TC-SEC-05 NFR-SEC Guests get no notification list (401)
+PASS TC-TRM-01 XFR-03 Verified Member creates a tour draft with capacity, deadline and policy
+PASS TC-TRM-02 XFR-03 Organiser publishes the tour
+PASS TC-TRM-03 XFR-03 Another Verified Member sends a join request
+PASS TC-TRM-04 XFR-03 A guest cannot open tour details (Verified Members only)
+PASS TC-COM-01 XFR-02 Verified Member creates a private community
+PASS TC-LED-01 ADD-SPLIT Member creates a cost-splitter ledger
+PASS TC-DEL-01 ROLE-DELETE Member can see the account deletion status
+PASS TC-OPS-01 ADD-OPS Ops dashboard API refuses calls without the secret key
+PASS TC-SEC-07 NFR-SEC CORS refuses an unknown origin
+PASS TC-SEC-06 NFR-SEC Guest submissions from one network are rate limited (429 within 8 rapid posts)
+
+81 pass, 1 fail, 0 blocked

@@ -1,0 +1,47 @@
+name: Live content check
+
+# Release check for the deployed API (#175, #176; H11 deployment checklist). Read-only GET requests:
+# the planner must serve the researched prices (never the demo set) and every advisory in force in
+# backend/scripts/destination_seed_content.py must be shown, with no destination left with only stale
+# advisories. Runs daily at 03:00 UTC (09:00 Asia/Dhaka) and on demand after a deployment or a seed.
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-content:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      LIVE_API_URL: ${{ secrets.OPS_API_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          version: "0.5.11"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --locked
+      - name: Planner serves the researched prices
+        id: planner
+        continue-on-error: true
+        run: |
+          if [ -z "$LIVE_API_URL" ]; then echo "OPS_API_URL secret is not set; skipping."; exit 0; fi
+          uv run python scripts/check_live_planner.py
+      - name: Advisories match the repository
+        id: advisories
+        continue-on-error: true
+        run: |
+          if [ -z "$LIVE_API_URL" ]; then echo "OPS_API_URL secret is not set; skipping."; exit 0; fi
+          uv run python scripts/check_live_advisories.py
+      - name: Result
+        if: steps.planner.outcome == 'failure' || steps.advisories.outcome == 'failure'
+        run: |
+          echo "Planner check: ${{ steps.planner.outcome }}; advisory check: ${{ steps.advisories.outcome }}"
+          exit 1

@@ -13,7 +13,7 @@ import uuid
 from datetime import date, timedelta
 from typing import Any
 
-from sqlalchemy import and_, exists, func, not_, or_, select
+from sqlalchemy import Numeric, and_, case, cast, exists, func, not_, or_, select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -35,6 +35,30 @@ from app.tours.policy import Viewer, dhaka_today
 from app.verification import geo
 
 WEIGHTS = {"dates": 30, "budget": 25, "destinations": 20, "style": 15, "activities": 10}
+CANDIDATES = 500  # the Best sort scores at most this many tours, soonest first (B-02)
+
+
+def per_person_per_day(tour: Tour) -> tuple[int, int] | None:
+    """The tour's budget range as taka per person per day, whatever basis the creator chose (TM-D8, B-04)."""
+    if tour.budget_min_bdt is None or tour.budget_max_bdt is None:
+        return None
+    days = (tour.end_date - tour.start_date).days + 1
+    divisor = {"PER_PERSON_TRIP": days, "GROUP_TRIP": days * max(tour.max_members, 1)}.get(tour.budget_basis, 1)
+    return round(tour.budget_min_bdt / divisor), round(tour.budget_max_bdt / divisor)
+
+
+def _per_day_sql(column: Any) -> Any:
+    """The same normalisation in SQL, for the budget filters."""
+    days = Tour.end_date - Tour.start_date + 1
+    divisor = case((Tour.budget_basis == "PER_PERSON_TRIP", days), (Tour.budget_basis == "GROUP_TRIP", days * Tour.max_members), else_=1)
+    return cast(column, Numeric) / divisor
+
+
+def _like(text: str) -> str:
+    """A literal substring for ILIKE: the user's ``%`` and ``_`` match only themselves."""
+    return "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+
+
 LANGUAGES = ("BN", "EN", "HI", "UR", "AR", "OTHER")
 
 
@@ -84,7 +108,10 @@ def put_preferences(session: Session, user_id: uuid.UUID, body: dict[str, Any]) 
             raise _bad("date_ranges", "OUT_OF_RANGE")
         ranges.append({"from": start.isoformat(), "to": end.isoformat()})
     low, high = body.get("budget_min_bdt"), body.get("budget_max_bdt")
-    if low is not None and high is not None and int(high) < int(low):
+    for field, value in (("budget_min_bdt", low), ("budget_max_bdt", high)):
+        if value is not None and (isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 1_000_000):
+            raise _bad(field)
+    if low is not None and high is not None and high < low:
         raise _bad("budget_max_bdt", "BELOW_MINIMUM")
     destinations = []
     for raw in (body.get("destinations") or [])[:10]:
@@ -185,16 +212,18 @@ def score(prefs: TravelPreferences | None, tour: Tour, main: Destination | None,
         elif prefs.flexible_dates:
             parts["dates"] = 0.7
             reasons.append({"part": "dates", "en": "Dates: you are flexible.", "bn": "তারিখ: আপনি নমনীয়।"})
-        if prefs.budget_min_bdt is not None and prefs.budget_max_bdt is not None and tour.budget_min_bdt is not None and tour.budget_max_bdt is not None:
-            low, high = max(prefs.budget_min_bdt, tour.budget_min_bdt), min(prefs.budget_max_bdt, tour.budget_max_bdt)
-            if prefs.budget_min_bdt <= tour.budget_min_bdt and tour.budget_max_bdt <= prefs.budget_max_bdt:
+        daily = per_person_per_day(tour)
+        if prefs.budget_min_bdt is not None and prefs.budget_max_bdt is not None and daily is not None:
+            tour_low, tour_high = daily  # compared per person per day, the basis of the preference (B-04)
+            low, high = max(prefs.budget_min_bdt, tour_low), min(prefs.budget_max_bdt, tour_high)
+            if prefs.budget_min_bdt <= tour_low and tour_high <= prefs.budget_max_bdt:
                 fit = 1.0
             else:
-                smaller = max(min(prefs.budget_max_bdt - prefs.budget_min_bdt, tour.budget_max_bdt - tour.budget_min_bdt), 1)
+                smaller = max(min(prefs.budget_max_bdt - prefs.budget_min_bdt, tour_high - tour_low), 1)
                 fit = max(high - low, 0) / smaller
             parts["budget"] = min(fit, 1.0)
             words = "inside your range" if fit >= 1 else ("partly in your range" if fit > 0 else "outside your range")
-            reasons.append({"part": "budget", "en": f"Budget: ৳{tour.budget_min_bdt:,} to ৳{tour.budget_max_bdt:,} a day, {words}.", "bn": f"বাজেট: দিনে ৳{tour.budget_min_bdt:,}–৳{tour.budget_max_bdt:,}, {'আপনার সীমার মধ্যে' if fit >= 1 else ('আংশিক মেলে' if fit > 0 else 'সীমার বাইরে')}।"})
+            reasons.append({"part": "budget", "en": f"Budget: ৳{tour_low:,} to ৳{tour_high:,} per person a day, {words}.", "bn": f"বাজেট: জনপ্রতি দিনে ৳{tour_low:,}–৳{tour_high:,}, {'আপনার সীমার মধ্যে' if fit >= 1 else ('আংশিক মেলে' if fit > 0 else 'সীমার বাইরে')}।"})
         if (prefs.destinations or prefs.regions) and main is not None:
             if main.id in prefs.destinations:
                 parts["destinations"] = 1.0
@@ -221,8 +250,21 @@ def score(prefs: TravelPreferences | None, tour: Tour, main: Destination | None,
 
 
 def _main_destination(session: Session, tour_id: uuid.UUID) -> tuple[Destination | None, list[uuid.UUID]]:
-    rows = list(session.scalars(select(Destination).join(TourDestination, TourDestination.destination_id == Destination.id).where(TourDestination.tour_id == tour_id).order_by(TourDestination.position)))
-    return (rows[0] if rows else None), [d.id for d in rows]
+    return _destinations_of(session, [tour_id]).get(tour_id, (None, []))
+
+
+def _destinations_of(session: Session, tour_ids: list[uuid.UUID]) -> dict[uuid.UUID, tuple[Destination | None, list[uuid.UUID]]]:
+    """Every tour's main destination and destination ids in one query (no query per card, B-02)."""
+    out: dict[uuid.UUID, tuple[Destination | None, list[uuid.UUID]]] = {}
+    if not tour_ids:
+        return out
+    rows = session.execute(
+        select(TourDestination.tour_id, Destination).join(Destination, Destination.id == TourDestination.destination_id).where(TourDestination.tour_id.in_(tour_ids)).order_by(TourDestination.tour_id, TourDestination.position)
+    ).all()
+    for tour_id, destination in rows:
+        main, ids = out.get(tour_id, (None, []))
+        out[tour_id] = (main or destination, [*ids, destination.id])
+    return out
 
 
 def score_for(session: Session, user_id: uuid.UUID, tour: Tour) -> dict[str, Any]:
@@ -251,6 +293,7 @@ def find_tours(session: Session, viewer: Viewer, filters: dict[str, Any], *, lim
     blocked_pairs = select(UserBlock.blocked_id).where(UserBlock.blocker_id == me).union(select(UserBlock.blocker_id).where(UserBlock.blocked_id == me))
     statement = select(Tour).where(
         Tour.suspended_at.is_(None),
+        Tour.mode == "OPEN_TOUR",  # a private trip is never listed (AC-TM-11)
         Tour.policy != "INVITE_ONLY",  # never listed (AC-05)
         Tour.policy.in_(_eligible_policies(viewer, today)),  # AC-04
         or_(Tour.lifecycle == "RECRUITING", and_(Tour.lifecycle == "CONFIRMED", Tour.seats_taken < Tour.max_members)),
@@ -270,10 +313,19 @@ def find_tours(session: Session, viewer: Viewer, filters: dict[str, Any], *, lim
         statement = statement.where(Tour.end_date >= filters["date_from"])
     if filters.get("date_to"):
         statement = statement.where(Tour.start_date <= filters["date_to"])
+    # Budget filters compare per person per day, whatever basis each tour uses (B-04). A tour without a
+    # budget is kept: no budget is not the same as an expensive one.
     if filters.get("budget_max") is not None:
-        statement = statement.where(or_(Tour.budget_min_bdt.is_(None), Tour.budget_min_bdt <= filters["budget_max"]))
+        statement = statement.where(or_(Tour.budget_min_bdt.is_(None), _per_day_sql(Tour.budget_min_bdt) <= filters["budget_max"]))
     if filters.get("budget_min") is not None:
-        statement = statement.where(or_(Tour.budget_max_bdt.is_(None), Tour.budget_max_bdt >= filters["budget_min"]))
+        statement = statement.where(or_(Tour.budget_max_bdt.is_(None), _per_day_sql(Tour.budget_max_bdt) >= filters["budget_min"]))
+    if filters.get("region"):
+        statement = statement.where(
+            exists().where(
+                TourDestination.tour_id == Tour.id, TourDestination.destination_id == Destination.id,
+                or_(Destination.region_en.ilike(_like(str(filters["region"])), escape="\\"), Destination.name_en.ilike(_like(str(filters["region"])), escape="\\")),
+            )
+        )
     size = filters.get("size")
     if size == "SMALL":
         statement = statement.where(Tour.max_members <= 5)
@@ -298,34 +350,46 @@ def find_tours(session: Session, viewer: Viewer, filters: dict[str, Any], *, lim
     if filters.get("seats_left"):
         statement = statement.where(Tour.max_members - Tour.seats_taken >= int(filters["seats_left"]))
     if filters.get("departure_city"):
-        statement = statement.where(func.lower(Tour.departure_city) == str(filters["departure_city"]).lower())
+        statement = statement.where(func.lower(Tour.departure_city) == str(filters["departure_city"]).strip().lower())
     if filters.get("q"):
-        statement = statement.where(Tour.title.ilike(f"%{filters['q']}%"))
-    candidates = list(session.scalars(statement.limit(500)))
+        text = str(filters["q"]).strip()[:80]
+        pattern = _like(text)
+        # #236: a place name finds the tour in either language ("Sajek", "sajek valley", "সাজেক"), not only words the
+        # organiser happened to put in the title or description.
+        place = exists().where(
+            TourDestination.tour_id == Tour.id, TourDestination.destination_id == Destination.id,
+            or_(*(column.ilike(pattern, escape="\\") for column in (Destination.name_en, Destination.name_bn, Destination.region_en, Destination.region_bn))),
+        )
+        statement = statement.where(or_(Tour.title.ilike(pattern, escape="\\"), Tour.description.ilike(pattern, escape="\\"), place))
     prefs = session.get(TravelPreferences, me)
+    if prefs is not None and prefs.must_no_smoking:
+        statement = statement.where(Tour.rules.contains(["NO_SMOKING"]))  # 9.2: a hard preference, in SQL
     from app.tours import service
 
-    scored = []
-    for tour in candidates:
-        if prefs is not None and prefs.must_no_smoking and "NO_SMOKING" not in tour.rules:
-            continue  # 9.2: a hard preference
-        main, ids = _main_destination(session, tour.id)
-        match = score(prefs, tour, main, ids)
-        scored.append((tour, match))
     sort = filters.get("sort") or "BEST"
-    if sort == "SOONEST":
-        scored.sort(key=lambda pair: pair[0].start_date)
-    elif sort == "SEATS":
-        scored.sort(key=lambda pair: pair[0].max_members - pair[0].seats_taken, reverse=True)
-    elif sort == "NEWEST":
-        scored.sort(key=lambda pair: pair[0].published_at or pair[0].created_at, reverse=True)
+    if sort in ("SOONEST", "SEATS", "NEWEST"):
+        # Ordered and paged by the database, with a unique tie-breaker so pages never repeat or skip.
+        order = {
+            "SOONEST": (Tour.start_date, Tour.id),
+            "SEATS": ((Tour.max_members - Tour.seats_taken).desc(), Tour.start_date, Tour.id),
+            "NEWEST": (func.coalesce(Tour.published_at, Tour.created_at).desc(), Tour.id),
+        }[sort]
+        total = session.scalar(select(func.count()).select_from(statement.subquery())) or 0
+        page_tours = list(session.scalars(statement.order_by(*order).offset(offset).limit(limit)))
+        places = _destinations_of(session, [t.id for t in page_tours])
+        page = [(t, score(prefs, t, *places.get(t.id, (None, [])))) for t in page_tours]
     else:
-        scored.sort(key=lambda pair: (pair[1]["score"] if pair[1]["score"] is not None else -1, -pair[0].start_date.toordinal()), reverse=True)
-    page = scored[offset : offset + limit]
+        # Best match: the score is computed in Python, over a bounded, deterministic candidate set.
+        candidates = list(session.scalars(statement.order_by(Tour.start_date, Tour.id).limit(CANDIDATES)))
+        places = _destinations_of(session, [t.id for t in candidates])
+        scored = [(t, score(prefs, t, *places.get(t.id, (None, [])))) for t in candidates]
+        scored.sort(key=lambda pair: (-(pair[1]["score"] if pair[1]["score"] is not None else -1), pair[0].start_date, str(pair[0].id)))
+        total = len(scored)
+        page = scored[offset : offset + limit]
     return {
         "items": [service.card(session, tour) | {"match": match} for tour, match in page],
-        "total": len(scored),
-        "next_offset": offset + limit if offset + limit < len(scored) else None,
+        "total": total,
+        "next_offset": offset + limit if offset + limit < total else None,
         "preferences_completion": preferences_completion(session, me),
     }
 
@@ -341,6 +405,19 @@ def age_band(birth_year: int | None) -> str | None:
         return None
     age = dhaka_today().year - birth_year
     return next((label for low, high, label in AGE_BANDS if low <= age <= high), None)
+
+
+def _audiences(viewer: Viewer) -> list[str]:
+    """Which Find People audiences include this viewer: "only women" / "only men" see me (10.2.3)."""
+    return ["ALL"] + {"FEMALE": ["WOMEN"], "MALE": ["MEN"]}.get(viewer.gender or "", [])
+
+
+def shared_division(session: Session, person: Viewer, viewer: Viewer) -> str | None:
+    """The home division, never the district (10.2.2), and only while the person lets this viewer find them."""
+    settings = session.get(DiscoverySettings, person.user_id)
+    if settings is None or not settings.discoverable or settings.audience not in _audiences(viewer):
+        return None
+    return geo.division_of(person.home_district)
 
 
 def _window(prefs: TravelPreferences) -> str | None:
@@ -364,13 +441,7 @@ def find_people(session: Session, viewer: Viewer, filters: dict[str, Any], *, to
         .join(VerificationAttributes, VerificationAttributes.user_id == User.id)
         .where(DiscoverySettings.discoverable.is_(True), User.id != me, User.status == "active", User.id.not_in(blocked_pairs))  # AC-16, 10.2.4
     )
-    # audience: "only women" / "only men" see me (10.2.3)
-    visible_audiences = ["ALL"]
-    if viewer.gender == "FEMALE":
-        visible_audiences.append("WOMEN")
-    elif viewer.gender == "MALE":
-        visible_audiences.append("MEN")
-    statement = statement.where(DiscoverySettings.audience.in_(visible_audiences))
+    statement = statement.where(DiscoverySettings.audience.in_(_audiences(viewer)))
     rows = session.execute(statement.limit(400)).all()
     from app.admin.cases import is_verified_member
 

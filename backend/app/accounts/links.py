@@ -11,7 +11,7 @@ CLEARED = frozenset(
         "abuse_signals.user_id", "auth_session_activity.user_id", "discovery_settings.user_id", "emergency_contacts_default.user_id",
         "invitation_optouts.organiser_id", "invitation_optouts.invitee_id", "notification_digests.recipient_user_id",
         "notification_preferences.recipient_user_id", "notifications.recipient_user_id", "one_time_codes.user_id", "phone_numbers.user_id",
-        "travel_preferences.user_id", "trip_briefs.owner_user_id", "user_blocks.blocker_id", "user_platform_roles.user_id",
+        "travel_preferences.user_id", "trip_briefs.owner_user_id", "push_subscriptions.user_id", "user_blocks.blocker_id", "user_platform_roles.user_id",
         "verification_attributes.user_id", "verifications.user_id",
         # content: the row stays without its author
         "reviews.author_user_id", "review_media.uploader_id", "community_posts.author_user_id", "community_replies.author_user_id",
@@ -42,6 +42,11 @@ KEPT = frozenset(
         "itinerary_suggestions.author_id", "itinerary_suggestions.decided_by", "meeting_points.created_by", "sos_events.raised_by",
         "tour_changes.actor_id", "tour_invitations.invitee_id", "tour_invitations.inviter_id", "tour_join_requests.decided_by",
         "tour_join_requests.user_id", "tour_members.approved_by", "tour_members.user_id", "tours.creator_id",
+        # TourMate planning (0030): shared trip work stays; a member's own checklist items are deleted with the account
+        "trip_bookings.created_by", "trip_checklist_items.created_by", "trip_checklist_items.done_by", "trip_estimates.calculated_by",
+        "trip_invite_links.created_by", "trip_poll_votes.user_id", "trip_polls.created_by",
+        # chat photos and polls (0032): like messages, they stay in the group's chat without a name
+        "chat_attachments.uploader_id", "chat_polls.created_by", "chat_poll_votes.user_id",
         # the old, read-only tour budget (0026_ledgers); dropped in a later release
         "expense_history.actor_id", "expense_shares.user_id", "expenses.author_id", "expenses.paid_by", "settlements.from_user",
         "settlements.marked_by", "settlements.to_user",

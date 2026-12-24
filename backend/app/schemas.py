@@ -2,7 +2,14 @@ import uuid
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 from app import review_parameters as rp
 from app.config import get_settings
@@ -17,6 +24,7 @@ from app.models import (
     SourceType,
     TravellerType,
 )
+from app.planner.schemas import PackCosts
 
 
 class StrictRequestModel(BaseModel):
@@ -24,6 +32,15 @@ class StrictRequestModel(BaseModel):
 
 
 CategoryScore = Annotated[int, Field(ge=rp.RATING_MIN, le=rp.RATING_MAX)]
+# #151: spaces are trimmed before the length is counted, so a title of three spaces or a note of one is refused.
+ReviewTitle = Annotated[str, StringConstraints(strip_whitespace=True, min_length=rp.TITLE_MIN, max_length=rp.TITLE_MAX)]
+ReviewNote = Annotated[str, StringConstraints(strip_whitespace=True, min_length=rp.NOTE_MIN, max_length=rp.NOTE_MAX)]
+
+
+def check_consent_version(value: str) -> str:
+    if value not in rp.CONSENT_VERSIONS:
+        raise ValueError("consent_version must be a consent text the server has published")
+    return value
 
 
 def check_visit_month(value: date) -> date:
@@ -33,6 +50,9 @@ def check_visit_month(value: date) -> date:
     current_month = datetime.now(display_tz).date().replace(day=1)
     if value > current_month:
         raise ValueError(f"visit_month cannot be in the future in {display_tz.key}")
+    earliest = current_month.replace(year=current_month.year - rp.VISIT_MONTH_YEARS_BACK)
+    if value < earliest:
+        raise ValueError(f"visit_month cannot be more than {rp.VISIT_MONTH_YEARS_BACK} years ago")
     return value
 
 
@@ -46,9 +66,9 @@ class ReviewContent(StrictRequestModel):
     traveller_type: TravellerType
     comfort_tier: ComfortTier
     visit_month: date
-    title: str = Field(min_length=rp.TITLE_MIN, max_length=rp.TITLE_MAX)
+    title: ReviewTitle
     # The reviewer's free-text note: always required (Review.md 3.1, A2).
-    body: str = Field(min_length=rp.NOTE_MIN, max_length=rp.NOTE_MAX)
+    body: ReviewNote
     # Review.md A6 (2026-11-11): the overall rating is calculated from the seven category ratings. A client
     # may still send it; it is refused when it differs from the calculated value, and filled in when omitted.
     overall_rating: int | None = Field(default=None, ge=rp.RATING_MIN, le=rp.RATING_MAX)
@@ -71,6 +91,11 @@ class ReviewContent(StrictRequestModel):
     @classmethod
     def first_day_of_month(cls, value: date) -> date:
         return check_visit_month(value)
+
+    @field_validator("consent_version")
+    @classmethod
+    def known_consent(cls, value: str) -> str:
+        return check_consent_version(value)
 
 
 class GuestReviewCreate(ReviewContent):
@@ -124,6 +149,14 @@ class ConflictFlagRequest(StrictRequestModel):
     note: str | None = Field(default=None, max_length=500)
 
 
+class ReasonLabel(BaseModel):
+    """A reason code with the sentence staff chose, in Bangla and English (#160)."""
+
+    code: str
+    bn: str
+    en: str
+
+
 class ReceiptStatusRequest(StrictRequestModel):
     review_id: uuid.UUID
     receipt_secret: str = Field(min_length=1, max_length=100, repr=False)
@@ -135,6 +168,8 @@ class ReceiptStatus(BaseModel):
     version: int
     published_at: datetime | None
     decision_reason: str | None
+    # The same reason as a sentence in both languages, for the author to read (#160).
+    decision_reason_label: ReasonLabel | None = None
     appeal_deadline: datetime | None
     # State of the appeal against the rejection (received, in_review, upheld, overturned), else null.
     appeal_state: str | None = None
@@ -158,8 +193,8 @@ class ReviewEdit(StrictRequestModel):
     traveller_type: TravellerType | None = None
     comfort_tier: ComfortTier | None = None
     visit_month: date | None = None
-    title: str | None = Field(default=None, min_length=rp.TITLE_MIN, max_length=rp.TITLE_MAX)
-    body: str | None = Field(default=None, min_length=rp.NOTE_MIN, max_length=rp.NOTE_MAX)
+    title: ReviewTitle | None = None
+    body: ReviewNote | None = None
     overall_rating: int | None = Field(default=None, ge=rp.RATING_MIN, le=rp.RATING_MAX)
     category_ratings: dict[ReviewCategory, CategoryScore] | None = Field(default=None, max_length=7)
     consent_version: str | None = Field(default=None, min_length=1, max_length=40)
@@ -168,6 +203,11 @@ class ReviewEdit(StrictRequestModel):
     @classmethod
     def first_day_of_month(cls, value: date | None) -> date | None:
         return None if value is None else check_visit_month(value)
+
+    @field_validator("consent_version")
+    @classmethod
+    def known_consent(cls, value: str | None) -> str | None:
+        return None if value is None else check_consent_version(value)
 
     @model_validator(mode="after")
     def something_changes(self) -> "ReviewEdit":
@@ -282,6 +322,8 @@ class ReviewDetail(BaseModel):
     published_at: datetime | None
     withdrawn_at: datetime | None
     decision_reason: str | None
+    # The same reason as a sentence in both languages, for the author to read (#160).
+    decision_reason_label: ReasonLabel | None = None
     appeal_deadline: datetime | None
     appeal_state: str | None
     revisions: list[RevisionInfo]
@@ -633,6 +675,9 @@ class PackContent(BaseModel):
     advisories: list[PackAdvisory]
     contacts: list[Contact]
     reviews: PackReviewSnapshot
+    # Published planner prices (#181, FR10); null when the destination has no price list. Added without a
+    # schema_version change: older readers ignore it.
+    costs: PackCosts | None = None
 
 
 class PackAdvisoryStateAtGeneration(BaseModel):

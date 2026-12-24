@@ -64,7 +64,7 @@ def test_the_stored_tag_is_derived_from_the_scope_secret(postgres_session) -> No
         body="A long enough review body for the validation rules.",
         overall_rating=5,
         category_ratings={c: 5 for c in ReviewCategory},
-        consent_version="v1",
+        consent_version="2026-10-01",
     )
     result = submit_guest_review(postgres_session, payload)
     postgres_session.commit()

@@ -14,14 +14,19 @@ import {
   cacheSize,
   clearCommunityCache,
   isStale,
+  leavingTo,
+  type LinkClick,
   markAccepted,
   mergeById,
+  newAtTop,
   parseShareFragment,
   removeAuthor,
   removeById,
   replaceById,
+  SAVED_LIST_MS,
+  savedListKey,
 } from './logic';
-import { communityError, decisionLabel, fieldErrors, KNOWN_ERROR_CODES, REPORT_REASONS } from './text';
+import { communityError, confirmLabel, decisionLabel, fieldErrors, KNOWN_ERROR_CODES, PUNITIVE_DECISIONS, REPORT_REASONS } from './text';
 
 const t = (_bn: string, en: string) => en;
 const bn = (b: string) => b;
@@ -147,6 +152,73 @@ describe('in-memory cache', () => {
   });
 });
 
+describe('saved feed for Back (CF 7.6)', () => {
+  it('is kept five minutes and goes with every drop of its feed', () => {
+    clearCommunityCache();
+    const key = savedListKey('feed:sajek:');
+    cachePut('u1', key, { items: [], nextCursor: null, spot: { y: 900, anchor: { id: 'p30', top: 120 } } }, 1000);
+    expect(cacheGet('u1', key, SAVED_LIST_MS, 1000 + SAVED_LIST_MS)).toBeDefined();
+    expect(cacheGet('u1', key, SAVED_LIST_MS, 1001 + SAVED_LIST_MS)).toBeUndefined();
+    for (const prefix of ['feed:', 'feed:sajek']) {
+      cachePut('u1', key, { items: [], nextCursor: null, spot: { y: 900, anchor: { id: 'p30', top: 120 } } }, 1000);
+      cacheDrop(prefix); // after posting, reporting, blocking, withdrawing or accepting
+      expect(cacheGet('u1', key, SAVED_LIST_MS, 1000)).toBeUndefined();
+    }
+    cachePut('u1', key, { items: [], nextCursor: null, spot: { y: 900, anchor: { id: 'p30', top: 120 } } }, 1000);
+    cacheDrop('feed:bandarban');
+    expect(cacheGet('u1', key, SAVED_LIST_MS, 1000)).toBeDefined();
+    clearCommunityCache();
+  });
+});
+
+describe('new posts found on return (CF 6.4, 7.6)', () => {
+  const item = (id: string, replies = 0) => ({ id, replies });
+  it('offers only the posts above the first one on screen, and updates the rest in place', () => {
+    const shown = [item('p3'), item('p2'), item('p1')];
+    const found = newAtTop(shown, { items: [item('p5'), item('p4'), item('p3', 2), item('p2')], next_cursor: 'c' });
+    expect(found.fresh.map((x) => x.id)).toEqual(['p5', 'p4']);
+    expect(found.gap).toBe(false);
+    expect(found.shown).toEqual([item('p3', 2), item('p2'), item('p1')]); // same order, new reply count
+  });
+  it('finds nothing new when the first page starts with what is on screen', () => {
+    const found = newAtTop([item('p2'), item('p1')], { items: [item('p2'), item('p1')], next_cursor: null });
+    expect(found.fresh).toEqual([]);
+  });
+  it('marks a gap when more arrived than one page holds', () => {
+    const page = { items: [item('p40'), item('p39')], next_cursor: 'c' };
+    expect(newAtTop([item('p2'), item('p1')], page)).toMatchObject({ gap: true, fresh: page.items });
+    expect(newAtTop([item('p2'), item('p1')], { ...page, next_cursor: null }).gap).toBe(false); // the page reaches the end: no gap
+  });
+});
+
+describe('leaving the composer (CF 3.5)', () => {
+  const here = { origin: 'https://abhijatri.app', path: '/communities/sajek/new' };
+  const click = (href: string | null, over: Partial<LinkClick> = {}, link: Partial<NonNullable<LinkClick['link']>> = {}): LinkClick => ({
+    button: 0,
+    modified: false,
+    defaultPrevented: false,
+    link: href === null ? null : { href, target: '', download: false, ...link },
+    ...over,
+  });
+  it('holds a plain click on a link to another page of the app', () => {
+    expect(leavingTo(click('/trips'), here)).toBe('/trips');
+    expect(leavingTo(click('/communities/sajek'), here)).toBe('/communities/sajek');
+    expect(leavingTo(click('https://abhijatri.app/ledgers?x=1#top'), here)).toBe('/ledgers?x=1#top');
+    expect(leavingTo(click('/communities/sajek/new#photos'), here)).toBeNull(); // same page
+  });
+  it('lets the browser handle new tabs, downloads, other sites and other buttons', () => {
+    expect(leavingTo(click(null), here)).toBeNull();
+    expect(leavingTo(click('/trips', { modified: true }), here)).toBeNull();
+    expect(leavingTo(click('/trips', { button: 1 }), here)).toBeNull();
+    expect(leavingTo(click('/trips', { defaultPrevented: true }), here)).toBeNull();
+    expect(leavingTo(click('/trips', {}, { target: '_blank' }), here)).toBeNull();
+    expect(leavingTo(click('/trips', {}, { target: '_self' }), here)).toBe('/trips');
+    expect(leavingTo(click('/guide.pdf', {}, { download: true }), here)).toBeNull();
+    expect(leavingTo(click('https://example.com/'), here)).toBeNull();
+    expect(leavingTo(click('mailto:help@example.com'), here)).toBeNull();
+  });
+});
+
 describe('words', () => {
   it('has both languages for every community error code the backend defines', () => {
     const errors = readFileSync(fileURLToPath(new URL('../../../../backend/app/errors.py', import.meta.url)), 'utf-8');
@@ -161,6 +233,18 @@ describe('words', () => {
       expect(communityError((b) => b, error)).not.toBe('server words');
       expect(communityError(t, error)).not.toBe(communityError((b) => b, error));
     }
+  });
+
+  it('a decision that takes something away names it on its button; the rest stay Confirm (#209)', () => {
+    expect(confirmLabel(t, 'REJECT', 'POST')).toBe('Reject post');
+    expect(confirmLabel(t, 'REJECT', 'REPLY')).toBe('Reject reply');
+    expect(confirmLabel(t, 'DELETE', 'REPLY')).toBe('Delete reply');
+    expect(confirmLabel(t, 'MUTE')).toBe('Mute member');
+    expect(confirmLabel(t, 'REJECT_JOIN')).toBe('Reject request');
+    expect(confirmLabel(t, 'PUBLISH', 'POST')).toBe('Confirm');
+    expect(confirmLabel((b) => b, 'REJECT', 'POST')).toBe('পোস্টটি প্রকাশ করবেন না');
+    for (const decision of PUNITIVE_DECISIONS) expect(confirmLabel(t, decision, 'POST'), decision).not.toBe('Confirm');
+    for (const decision of ['PUBLISH', 'RESTORE', 'APPROVE_JOIN', 'UNMUTE']) expect(PUNITIVE_DECISIONS.has(decision), decision).toBe(false);
   });
 
   it('maps both verification codes to the same notice and falls back to the server message', () => {
@@ -183,7 +267,8 @@ describe('words', () => {
   });
 
   it('lists the report reasons in the order of the backend, and the three that hide at once', () => {
-    const source = readFileSync(fileURLToPath(new URL('../../../../backend/app/report_reasons.py', import.meta.url)), 'utf-8');
+    // Windows checkouts have CRLF line endings; the slice below looks for ")\n".
+    const source = readFileSync(fileURLToPath(new URL('../../../../backend/app/report_reasons.py', import.meta.url)), 'utf-8').replace(/\r\n/g, '\n');
     const order = [...source.slice(source.indexOf('REASONS:'), source.indexOf(')\n')).matchAll(/"([a-z_]+)"/g)].map((m) => m[1]);
     expect(REPORT_REASONS.map((r) => r.code)).toEqual(order);
     expect(REPORT_REASONS.filter((r) => r.hidesAtOnce).map((r) => r.code).sort()).toEqual(['harassment', 'privacy', 'safety_misinformation']);

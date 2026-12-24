@@ -19,7 +19,7 @@ from app.abuse import CounterSessions
 from app.db import get_session
 from app.destination_api import _public
 from app.limits import limiter
-from app.planner import places, service, suggestions
+from app.planner import compare, places, service, suggestions
 from app.planner import schemas as S
 
 router = APIRouter(prefix="/api/v1/planner", tags=["planner"])
@@ -53,6 +53,14 @@ def create_estimate(request: Request, response: Response, body: S.EstimateReques
     """Calculate an itemised, source-dated estimate. Nothing is stored."""
     response.headers["Cache-Control"] = "no-store"
     return service.calculate(session, body)
+
+
+@router.post("/estimates/compare", response_model=S.CompareResult)
+@limiter.limit("10/minute")
+def compare_estimates(request: Request, response: Response, body: S.EstimateRequest, session: DbSession) -> S.CompareResult:
+    """The same trip at the other tiers and with each other option, with the difference in taka (#253). Nothing is stored."""
+    response.headers["Cache-Control"] = "no-store"
+    return compare.compare(session, body)
 
 
 @router.post("/suggestions", response_model=S.SuggestionList)

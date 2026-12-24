@@ -151,8 +151,11 @@ export async function reauth(password: string, code?: string): Promise<void> {
 
 // ---- queue and claims ----
 
-export const getQueue = (taskType?: string) =>
-  send<{ items: QueueItem[]; generated_at: string }>('/api/v1/admin/queue', { query: { task_type: taskType, limit: 100 } });
+/** One page of open tasks; `next_cursor` reaches the next page and `total_open` counts them all (#152). */
+export const getQueue = (taskType?: string, after?: string) =>
+  send<{ items: QueueItem[]; next_cursor?: string | null; total_open?: number; generated_at: string }>('/api/v1/admin/queue', {
+    query: { task_type: taskType, limit: 100, after },
+  });
 
 export const claimTask = (id: string) => write<Task>(`/api/v1/admin/tasks/${id}/claim`, {});
 export const heartbeatTask = (id: string, leaseToken: string) => write<Task>(`/api/v1/admin/tasks/${id}/heartbeat`, { body: { lease_token: leaseToken } });

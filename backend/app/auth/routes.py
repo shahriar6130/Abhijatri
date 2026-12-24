@@ -7,9 +7,9 @@ never contains one.
 
 import logging
 from datetime import UTC, datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request, Response, status
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
@@ -282,11 +282,18 @@ def login(
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
-def logout(request: Request, response: Response, principal: OptionalPrincipal, gotrue: GoTrue) -> Response:
+def logout(
+    request: Request,
+    response: Response,
+    principal: OptionalPrincipal,
+    gotrue: GoTrue,
+    scope: Literal["local", "global"] = Query(default="local"),
+) -> Response:
+    """Signs out this device only. ``?scope=global`` is the separate "sign out on all devices" action (#170)."""
     if principal is not None:
         csrf.require_valid(request, principal.csrf_binding)
         try:
-            gotrue.sign_out(principal.access_token)
+            gotrue.sign_out(principal.access_token, scope=scope)
         except (GoTrueError, GoTrueUnavailable):
             logger.info("provider sign-out failed; cookies are cleared anyway")
     empty = Response(status_code=status.HTTP_204_NO_CONTENT, headers={"Cache-Control": "no-store"})

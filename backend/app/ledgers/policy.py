@@ -49,6 +49,9 @@ FORMER_WINDOW = timedelta(days=90)  # CS-A6
 FALLBACK_AFTER = timedelta(days=7)  # 7.2.1: author has not answered
 CORRECTION_LIFETIME = timedelta(days=30)
 INVITATION_DAYS = 7
+# Receipt upload (Phase 5) is not built. Until it is, a receipt_object is refused and none is reported (#185); when it
+# ships, accept only an upload this caller made for this ledger through app/media.py, after quarantine.
+RECEIPTS_ENABLED = False
 DATE_SLACK = timedelta(days=7)  # CS-B2: incurred within the ledger dates +- 7 days
 
 

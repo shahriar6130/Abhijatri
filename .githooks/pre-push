@@ -1,0 +1,23 @@
+#!/bin/sh
+# Check each pushed snapshot, including pushes from a branch other than the checkout.
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/abhijatri-push.XXXXXXXX")
+trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+
+while read -r local_ref local_oid remote_ref remote_oid; do
+    # A deleted ref has an all-zero local object ID.
+    case "$local_oid" in *[!0]*) ;; *) continue ;; esac
+    mkdir "$tmp/tree"
+    git -C "$root" archive "$local_oid" > "$tmp/snapshot.tar"
+    tar -xf "$tmp/snapshot.tar" -C "$tmp/tree"
+    git -C "$tmp/tree" init -q
+    git -C "$tmp/tree" add -f --all
+    echo "Checking committed documents for $local_ref..."
+    (cd "$tmp/tree" && python3 .github/scripts/check_committed_secrets.py) || {
+        echo "Push blocked. Review any new document for credentials, add its path to ALLOWED_DOCUMENTS, and commit the change." >&2
+        exit 1
+    }
+    rm -rf "$tmp/tree" "$tmp/snapshot.tar"
+done

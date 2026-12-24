@@ -368,6 +368,12 @@ def create_join_request(slug: Slug, body: S.JoinRequestCreate, write: Write) -> 
     return write.run(idem.Endpoint.COMMUNITY_JOIN_REQUEST, {"slug": slug}, body, lambda actor: join_requests.create(write.session, actor, write.meter, slug, body))
 
 
+@router.post("/communities/{slug}/share-link/preview")
+def preview_share_link(slug: Slug, body: S.SharePreviewIn, write: Write) -> Any:
+    """Reads only. It is a POST so the token stays in the body and out of every log and browser history (CM 6)."""
+    return write.plain(lambda actor: join_requests.preview(write.session, actor, write.meter, slug, body))
+
+
 @router.get("/communities/{slug}/join-requests")
 @limiter.limit(READ_LIMIT)
 def list_join_requests(

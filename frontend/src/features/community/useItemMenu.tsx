@@ -6,6 +6,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useSession } from '../../context/SessionContext';
 import type { MenuAction } from './components';
 import { BlockDialog, ConfirmDialog, InviteDialog, ReportDialog } from './dialogs';
+import { cacheDrop } from './logic';
 
 export interface ItemEvents {
   /** The item left the list for this reader (withdrawn, or hidden at once by a report). */
@@ -51,6 +52,7 @@ export function useItemMenu(slug: string | null, events: ItemEvents) {
                 onClose={close}
                 onConfirm={async () => {
                   const updated = post ? await withdrawPost(item.id, item.version, key) : await withdrawReply(item.id, item.version, key);
+                  cacheDrop('feed:'); // a saved feed (back navigation) must not show it again
                   events.onChanged(updated);
                   events.onRemoved(item.id);
                   events.onNotice(t('প্রত্যাহার করা হয়েছে।', 'Withdrawn.'));

@@ -48,6 +48,7 @@ from app.models import (
     NotificationPreference,
     OneTimeCode,
     PhoneNumber,
+    PushSubscription,
     RequestIdempotency,
     Review,
     ReviewMedia,
@@ -69,6 +70,7 @@ from app.services import remove_author, withdraw_review
 from app.storage import BUCKET, MEDIA_BUCKET, QUARANTINE_BUCKET, SEALED_BUCKET
 from app.tours import policy as tour_policy
 from app.tours import service as tour_service
+from app.tours import system_text
 from app.tours.models import (
     AbuseSignal,
     ChatMessage,
@@ -80,6 +82,7 @@ from app.tours.models import (
     TourJoinRequest,
     TourMember,
     TravelPreferences,
+    TripChecklistItem,
     UserBlock,
 )
 from app.verification.service import OPEN_STATES
@@ -87,8 +90,6 @@ from app.verification.service import OPEN_STATES
 REMOVED_TEXT = "[removed]"
 IN_TOUR = ("ACTIVE", "INACTIVE")
 OPEN_REVIEW = (ReviewStatus.PENDING, ReviewStatus.UNDER_REVIEW, ReviewStatus.CHANGES_REQUESTED)
-# The tour's own messages name people. Their wording is fixed, so the name can be taken out of them.
-TOUR_SENTENCES = ("{} joined the tour.", "{} left the tour.", "SOS raised by {}. Check the Safety tab.")
 
 
 # ---------------------------------------------------------------- may they
@@ -226,6 +227,7 @@ def _tours(session: Session, user_id: uuid.UUID, first_name: str, moment: dateti
     session.flush()
     members = session.scalars(select(TourMember).where(TourMember.user_id == user_id)).all()
     session.execute(delete(SafetyProfile).where(SafetyProfile.member_id.in_([m.id for m in members])))
+    session.execute(delete(TripChecklistItem).where(TripChecklistItem.member_id.in_([m.id for m in members])))  # their own list
     for member in members:
         member.companions_sealed = None
     for request in session.scalars(select(TourJoinRequest).where(TourJoinRequest.user_id == user_id).with_for_update()):
@@ -237,11 +239,11 @@ def _tours(session: Session, user_id: uuid.UUID, first_name: str, moment: dateti
         .where((TourInvitation.invitee_id == user_id) | (TourInvitation.inviter_id == user_id), TourInvitation.state == "PENDING")
         .values(state="CLOSED", answered_at=moment)
     )
-    for sentence in TOUR_SENTENCES:
+    for code in system_text.NAMED:  # the tour's own messages name people; their wording is fixed
         session.execute(
             update(ChatMessage)
-            .where(ChatMessage.tour_id.in_([m.tour_id for m in members]), ChatMessage.sender_id.is_(None), ChatMessage.body == sentence.format(first_name))
-            .values(body=sentence.format(DELETED_MEMBER))
+            .where(ChatMessage.tour_id.in_([m.tour_id for m in members]), ChatMessage.sender_id.is_(None), ChatMessage.body == system_text.sentence(code, name=first_name))
+            .values(body=system_text.sentence(code, name=DELETED_MEMBER))
         )
 
 
@@ -384,7 +386,7 @@ def _private_rows(session: Session, user_id: uuid.UUID) -> None:
         OneTimeCode.user_id, PhoneNumber.user_id, EmergencyContactDefault.user_id, TravelPreferences.user_id, DiscoverySettings.user_id,
         AbuseSignal.user_id, InvitationOptOut.organiser_id, InvitationOptOut.invitee_id, UserBlock.blocker_id, TripBrief.owner_user_id,
         Notification.recipient_user_id, NotificationDigest.recipient_user_id, NotificationPreference.recipient_user_id,
-        UserPlatformRole.user_id, AuthSessionActivity.user_id, IdempotencyKey.actor_user_id,
+        UserPlatformRole.user_id, AuthSessionActivity.user_id, IdempotencyKey.actor_user_id, PushSubscription.user_id,
     ):
         session.execute(delete(column.class_).where(column == user_id))
     session.execute(delete(RequestIdempotency).where(RequestIdempotency.scope_digest == idempotency.member_scope(user_id)))

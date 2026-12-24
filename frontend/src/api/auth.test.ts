@@ -62,6 +62,15 @@ describe('account calls', () => {
     expect(write[1].method).toBe('POST');
   });
 
+  it('signs out this device by default and every device only when asked (#170)', async () => {
+    fetchMock = vi.fn(async (url: string) => (url.endsWith('/csrf') ? json({ csrf_token: 'abc.def' }) : new Response(null, { status: 204 })));
+    vi.stubGlobal('fetch', fetchMock);
+    await logout();
+    await logout(true);
+    const writes = calls().filter((c) => c[0].includes('/logout')).map((c) => c[0].replace(/^.*\/api\/v1\/auth/, ''));
+    expect(writes).toEqual(['/logout', '/logout?scope=global']);
+  });
+
   it('refetches the token and retries once when the server rejects it', async () => {
     let csrfCount = 0;
     let logoutCount = 0;

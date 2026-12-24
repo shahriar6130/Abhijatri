@@ -13,7 +13,7 @@ blob copied into another row or column fails to open.
 Master keys come from ``FIELD_ENCRYPTION_KEYS`` (JSON ``{"k1": "<base64 32 bytes>"}``), with
 ``FIELD_ENCRYPTION_KEY_CURRENT`` naming the key for new values; older keys stay to open old values.
 Outside production a key is derived from ``RECEIPT_PEPPER`` so development works without setup.
-In production, a missing key makes every caller fail closed with ``SERVICE_UNAVAILABLE``.
+In production, a missing key makes every caller fail closed with ``FIELD_ENCRYPTION_NOT_CONFIGURED`` (503).
 """
 
 import base64
@@ -58,13 +58,13 @@ def configured() -> bool:
 
 def require_configured() -> None:
     if not configured():
-        raise ApiError("SERVICE_UNAVAILABLE")
+        raise ApiError("FIELD_ENCRYPTION_NOT_CONFIGURED")
 
 
 def seal(value: str | bytes, *, aad: str) -> bytes:
     key_id, ring = _keyring()
     if not ring:
-        raise ApiError("SERVICE_UNAVAILABLE")
+        raise ApiError("FIELD_ENCRYPTION_NOT_CONFIGURED")
     plaintext = value.encode("utf-8") if isinstance(value, str) else value
     data_key = AESGCM.generate_key(bit_length=256)
     wrap_nonce = os.urandom(12)

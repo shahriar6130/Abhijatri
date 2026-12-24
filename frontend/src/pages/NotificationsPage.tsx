@@ -10,6 +10,7 @@ import {
 } from '../api/account';
 import { Notice, accountErrorMessage, inputClass, linkClass, primaryButtonClass } from '../components/auth/AccountUi';
 import { EmptyState, ErrorState, LoadingState, SlowNetworkHint, AccountNeedsConnection } from '../components/common/StatusViews';
+import { DecisionDetails } from '../components/common/DecisionDetails';
 import { STAFF_BASE_URL } from '../components/layout/NotificationBell';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
@@ -229,15 +230,16 @@ export const NotificationsPage: React.FC = () => {
             const category = CATEGORY_LABEL[categoryOf(item)];
             const priority = item.priority ? PRIORITY_TEXT[item.priority] : undefined;
             return (
-              <li key={item.id} className={`tonal-card p-4 flex flex-col gap-2 ${item.read ? 'opacity-80' : ''}`}>
+              <li key={item.id} className="tonal-card p-4 flex flex-col gap-2">
                 <div className="flex flex-wrap items-center gap-2 text-[11px] text-on-surface-variant dark:text-on-dark-muted">
-                  {!item.read && <span className="w-2 h-2 rounded-full bg-forest-primary dark:bg-neon-lime" aria-label={t('অপঠিত', 'unread')} />}
+                  {!item.read && <span role="img" className="w-2 h-2 rounded-full bg-forest-primary dark:bg-neon-lime" aria-label={t('অপঠিত', 'unread')} />}
                   {category && <span className="px-2 py-0.5 rounded-full bg-surface-sage dark:bg-dark-surface-2 font-bold">{t(...category)}</span>}
                   {priority && <span className="px-2 py-0.5 rounded-full bg-error-container text-red-900 dark:bg-red-950/40 dark:text-red-200 font-bold">{t(...priority)}</span>}
                   <span className="ml-auto">{formatTimestamp(item.created_at, language)}</span>
                 </div>
                 <p className="text-sm font-bold text-on-surface dark:text-on-dark">{item.title[lang]}</p>
                 <p className="text-sm text-on-surface-variant dark:text-on-dark-muted">{item.body[lang]}</p>
+                {item.about && <div className="text-sm text-on-surface dark:text-on-dark"><DecisionDetails about={item.about} said={item.body[lang]} /></div>}
                 <div className="flex flex-wrap gap-4 text-xs">
                   {target && 'internal' in target && (
                     <Link to={target.internal} onClick={() => opened(item)} className={linkClass}>

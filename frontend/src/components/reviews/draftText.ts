@@ -38,6 +38,13 @@ export function sendFailureText(error: DraftError, t: Translate, language: 'bn' 
     case 'MEMBER_REVIEW_EXISTS':
       return `${error.message} ${t('ভ্রমণের মাস বদলে আবার পাঠান; খসড়াটি রাখা আছে।', 'Change the month of visit and send again; the draft is kept.')}`;
     default:
+      // An answer without the API's error body (a crash, a proxy page): no server wording to add (#161).
+      if (/^HTTP_5\d\d$/.test(error.code)) {
+        return t('সার্ভারে একটি সমস্যা হয়েছে। আপনার খসড়া এই ডিভাইসে রাখা আছে; একটু পরে আবার পাঠান।', 'The server had a problem. Your draft is kept on this device; send it again in a moment.');
+      }
+      if (error.code.startsWith('HTTP_')) {
+        return t('সার্ভার এই রিভিউটি গ্রহণ করতে পারেনি। খসড়াটি রাখা আছে; একটু পরে আবার পাঠান।', 'The server could not accept this review. The draft is kept; send it again in a moment.');
+      }
       return `${error.message} ${t('খসড়াটি রাখা আছে।', 'The draft is kept.')}`;
   }
 }

@@ -1,0 +1,33 @@
+{
+ "users": 50,
+ "seconds": 60,
+ "ramp_seconds": 10.0,
+ "endpoints": {
+  "destinations": {
+   "requests": 1708,
+   "p50": 0.199,
+   "p95": 0.466,
+   "max": 1.157
+  },
+  "options": {
+   "requests": 1708,
+   "p50": 0.176,
+   "p95": 0.43,
+   "max": 1.386
+  },
+  "estimate": {
+   "requests": 1708,
+   "p50": 0.176,
+   "p95": 0.411,
+   "max": 0.884
+  },
+  "compare": {
+   "requests": 512,
+   "p50": 0.179,
+   "p95": 0.382,
+   "max": 1.208
+  }
+ },
+ "errors": {},
+ "passed": true
+}

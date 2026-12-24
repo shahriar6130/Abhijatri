@@ -120,7 +120,20 @@ registerRoute(
   }),
 );
 
-// 5. Map tiles the reader has viewed. Leaflet requests them with crossorigin="anonymous" and the tile
+// 5. Code loaded later: the online-only pages and the map library left out of the precache
+// (scripts/shell.mjs, #156). Built file names carry a content hash, so a stored copy never goes stale.
+registerRoute(
+  ({ url, request, sameOrigin }) => sameOrigin && request.method === 'GET' && url.pathname.startsWith('/assets/'),
+  new CacheFirst({
+    cacheName: `abj-assets-${VERSION}`,
+    plugins: [
+      new CacheableResponsePlugin({ statuses: [200] }),
+      new ExpirationPlugin({ maxEntries: 60, maxAgeSeconds: 90 * 24 * 60 * 60, purgeOnQuotaError: true }),
+    ],
+  }),
+);
+
+// 6. Map tiles the reader has viewed. Leaflet requests them with crossorigin="anonymous" and the tile
 // server answers with CORS, so only real 200 answers are stored, never opaque ones. Cache first: a tile
 // is fetched once and then served from the device for 30 days, online and offline.
 registerRoute(

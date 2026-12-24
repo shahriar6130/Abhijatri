@@ -75,7 +75,7 @@ def test_a_decision_writes_state_action_audit_and_notice_together(world: World) 
     assert (action.decision, action.previous_state, action.new_state, action.actor_authority, action.reason_code) == ("REJECT", "PENDING", "REJECTED", "COMMUNITY_ROLE", code)
     audit = world.db.scalar(select(AuditEvent).where(AuditEvent.action == "community.decision"))
     assert audit is not None and str(action.id) in str(vars(audit))
-    assert world.events("community.content_decided") == [{"user_id": str(world.person("nila").uid), "post_id": post["id"], "outcome": "REJECTED"}]
+    assert world.events("community.content_decided") == [{"user_id": str(world.person("nila").uid), "post_id": post["id"], "outcome": "REJECTED", "reason_bn": "স্প্যাম", "reason_en": "Spam"}], "the reason in words, never the title (#208)"
     mine = ok(world.person("nila").get(f"/communities/{slug}/my-posts"))["items"][0]["decision"]
     assert mine["decision"] == "REJECT" and mine["reason_code"] == code and mine["appeal_until"]
     refused(world.person("owner").get(f"/community-posts/{post['id']}"), 404, "NOT_FOUND")

@@ -15,6 +15,15 @@ export const GENDER_LABEL: Record<string, Bilingual> = {
   THIRD: ['তৃতীয় লিঙ্গ', 'Third gender'],
 };
 
+/** Who the emergency contact is (#203). The English word is what is saved; anything else was typed under "Other". */
+export const RELATIONSHIP_LABEL: Record<string, Bilingual> = {
+  Mother: ['মা', 'Mother'],
+  Father: ['বাবা', 'Father'],
+  Sibling: ['ভাই বা বোন', 'Sibling'],
+  Spouse: ['স্বামী বা স্ত্রী', 'Spouse'],
+  Friend: ['বন্ধু', 'Friend'],
+};
+
 export const OCCUPATION_LABEL: Record<string, Bilingual> = {
   STUDENT: ['শিক্ষার্থী', 'Student'],
   EMPLOYED: ['চাকরিজীবী', 'Employed'],

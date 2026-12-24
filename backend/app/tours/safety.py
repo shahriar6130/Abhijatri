@@ -13,11 +13,12 @@ import uuid
 from datetime import datetime, timedelta
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
 from app import fieldcrypt
 from app.admin import audit, tasks
+from app.config import get_settings
 from app.errors import ApiError
 from app.models import DestinationContact, EmergencyContactDefault, User
 from app.tours import policy, service
@@ -47,7 +48,9 @@ def _member(session: Session, viewer: Viewer, tour: Tour) -> TourMember:
     member = policy.membership(session, tour.id, viewer.user_id)
     if member is None or member.state != "ACTIVE":
         raise ApiError("NOT_FOUND")
-    if not policy.feature_on("tours_safety") or tour.confirmed_at is None:
+    from app.tours.service import modules_open
+
+    if not policy.module_on("tours_safety") or not modules_open(tour):
         raise ApiError("CHAT_LOCKED")
     return member
 
@@ -92,7 +95,7 @@ def copy_default_contact(session: Session, member: TourMember) -> None:
 
 def put_mine(session: Session, viewer: Viewer, tour: Tour, body: dict[str, Any]) -> dict[str, Any]:
     member = _member(session, viewer, tour)
-    if tour.lifecycle not in ("CONFIRMED", "ONGOING"):
+    if not policy.modules_open(tour) or tour.lifecycle not in policy.LIVE_LIFECYCLES:
         raise ApiError("TRANSITION_NOT_ALLOWED")
     profile = session.get(SafetyProfile, member.id) or SafetyProfile(member_id=member.id, tour_id=tour.id)
     if "contact" in body:
@@ -186,6 +189,8 @@ def add_meeting_point(session: Session, viewer: Viewer, tour: Tour, body: dict[s
             meet_at = datetime.fromisoformat(str(body["meet_at"]))
         except ValueError as error:
             raise _bad("meet_at", "INVALID_FORMAT") from error
+        if meet_at.tzinfo is None:
+            meet_at = meet_at.replace(tzinfo=get_settings().display_tz)  # wall time in Asia/Dhaka, never UTC
     url = str(body.get("map_url") or "").strip()[:300] or None
     if url and not url.startswith("https://"):
         raise _bad("map_url", "HTTPS_ONLY")
@@ -210,7 +215,7 @@ def request_checkin(session: Session, viewer: Viewer, tour: Tour, message: str) 
     member = _member(session, viewer, tour)
     if not policy.can(member.role, "safety.checkin"):
         raise ApiError("FORBIDDEN")
-    if tour.lifecycle not in ("CONFIRMED", "ONGOING"):
+    if not policy.modules_open(tour) or tour.lifecycle not in policy.LIVE_LIFECYCLES:
         raise ApiError("TRANSITION_NOT_ALLOWED")
     text = (message or "").strip()[:200] or "Everyone OK?"
     checkin = CheckIn(tour_id=tour.id, requested_by=viewer.user_id, message=text)
@@ -235,7 +240,7 @@ def answer_checkin(session: Session, viewer: Viewer, tour: Tour, checkin_id: uui
 
 def raise_sos(session: Session, viewer: Viewer, tour: Tour, message: str | None) -> dict[str, Any]:
     _member(session, viewer, tour)
-    if tour.lifecycle not in ("CONFIRMED", "ONGOING"):
+    if not policy.modules_open(tour) or tour.lifecycle not in policy.LIVE_LIFECYCLES:
         raise ApiError("TRANSITION_NOT_ALLOWED")
     event = SosEvent(tour_id=tour.id, raised_by=viewer.user_id, message=(message or "")[:300] or None)
     session.add(event)
@@ -247,7 +252,7 @@ def raise_sos(session: Session, viewer: Viewer, tour: Tour, message: str | None)
     session.flush()
     tasks.ensure_task(session, "tour_safety", report.id, priority=10)
     user = session.get(User, viewer.user_id)
-    service.system_message(session, tour, f"SOS raised by {policy.first_name(user.display_name if user else None)}. Check the Safety tab.")
+    service.system_message(session, tour, "SOS_RAISED", name=policy.first_name(user.display_name if user else None))
     service._emit(session, "tour.sos", tour, {"member_ids": service.member_ids(session, tour.id)})  # noqa: SLF001
     events_staff(session, tour)
     audit.record(session, actor=None, action="tour.sos_raised", target_type="tour", target_id=tour.id, metadata={"by": str(viewer.user_id)})
@@ -276,8 +281,21 @@ def staff_view(session: Session, tour: Tour) -> list[dict[str, Any]]:
 def purge_due(session: Session, moment: datetime) -> int:
     """30 days after the end (or the cancellation): contacts, medical notes and companions are destroyed."""
     count = 0
+    # Only tours already due, oldest first (AC-17): rows not yet due can never fill the batch and starve it.
+    cutoff = moment - PURGE_AFTER
     rows = session.scalars(
-        select(Tour).where(Tour.safety_purged_at.is_(None), Tour.lifecycle.in_(("COMPLETED", "CANCELLED", "ARCHIVED"))).limit(100).with_for_update(skip_locked=True)
+        select(Tour)
+        .where(
+            Tour.safety_purged_at.is_(None),
+            Tour.lifecycle.in_(("COMPLETED", "CANCELLED", "ARCHIVED")),
+            or_(
+                and_(Tour.lifecycle != "CANCELLED", Tour.end_date < policy.dhaka_today(cutoff)),
+                and_(Tour.lifecycle == "CANCELLED", Tour.cancelled_at <= cutoff),
+            ),
+        )
+        .order_by(Tour.end_date)
+        .limit(100)
+        .with_for_update(skip_locked=True)
     )
     for tour in rows:
         ended = policy.end_instant(tour.end_date) if tour.lifecycle != "CANCELLED" else (tour.cancelled_at or moment)

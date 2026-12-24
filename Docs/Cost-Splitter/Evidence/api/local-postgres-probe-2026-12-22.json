@@ -1,0 +1,1134 @@
+[
+ {
+  "id": "ALG-1000/3",
+  "what": "1000 equal by 3",
+  "status": 201,
+  "body": {
+   "expense": {
+    "description": "Probe expense",
+    "amount_paisa": 100000,
+    "has_receipt": false,
+    "split": {
+     "method": "EQUAL",
+     "extra_paisa_to": [
+      "7c4a85fa-278e-4632-8e1e-3f33e2dde48e"
+     ],
+     "rotation": 0,
+     "shares": [
+      {
+       "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+       "name": "Staff",
+       "share_paisa": 33334,
+       "input": null
+      },
+      {
+       "participant_id": "59f273cc-8ba4-432d-ac8b-f6458f8d7692",
+       "name": "Staff",
+       "share_paisa": 33333,
+       "input": null
+      },
+      {
+       "participant_id": "502278cc-cd09-45a2-8e6d-565ff0c0d53f",
+       "name": "Staff",
+       "share_paisa": 33333,
+       "input": null
+      }
+     ]
+    },
+    "payers": [
+     {
+      "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+      "name": "Staff",
+      "amount_paisa": 100000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "ALG-1001/3",
+  "what": "1001 equal 3",
+  "status": 201,
+  "body": {
+   "expense": {
+    "description": "Probe expense",
+    "amount_paisa": 100100,
+    "has_receipt": false,
+    "split": {
+     "method": "EQUAL",
+     "extra_paisa_to": [
+      "59f273cc-8ba4-432d-ac8b-f6458f8d7692",
+      "502278cc-cd09-45a2-8e6d-565ff0c0d53f"
+     ],
+     "rotation": 1,
+     "shares": [
+      {
+       "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+       "name": "Staff",
+       "share_paisa": 33366,
+       "input": null
+      },
+      {
+       "participant_id": "59f273cc-8ba4-432d-ac8b-f6458f8d7692",
+       "name": "Staff",
+       "share_paisa": 33367,
+       "input": null
+      },
+      {
+       "participant_id": "502278cc-cd09-45a2-8e6d-565ff0c0d53f",
+       "name": "Staff",
+       "share_paisa": 33367,
+       "input": null
+      }
+     ]
+    },
+    "payers": [
+     {
+      "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+      "name": "Staff",
+      "amount_paisa": 100100
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "ALG-PCT-9999",
+  "what": "33.33x3",
+  "status": 422,
+  "body": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "207aafb1-7084-4004-9f72-076f676524ce",
+    "field_errors": [
+     {
+      "field": "split.entries",
+      "code": "MUST_ADD_UP"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "ALG-SH-ZERO",
+  "what": "all shares zero",
+  "status": 422,
+  "body": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "cd0dfbf4-50bc-477c-b295-ce867117fb20",
+    "field_errors": [
+     {
+      "field": "split.entries",
+      "code": "MUST_ADD_UP"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "ALG-SH-ONEZERO",
+  "what": "one weight zero",
+  "status": 201,
+  "body": {
+   "expense": {
+    "description": "Probe expense",
+    "amount_paisa": 10000,
+    "has_receipt": false,
+    "split": {
+     "method": "SHARES",
+     "extra_paisa_to": [],
+     "rotation": 2,
+     "shares": [
+      {
+       "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+       "name": "Staff",
+       "share_paisa": 10000,
+       "input": "1"
+      },
+      {
+       "participant_id": "59f273cc-8ba4-432d-ac8b-f6458f8d7692",
+       "name": "Staff",
+       "share_paisa": 0,
+       "input": "0"
+      }
+     ]
+    },
+    "payers": [
+     {
+      "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+      "name": "Staff",
+      "amount_paisa": 10000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "ALG-EX-ZERO",
+  "what": "exact with a zero row",
+  "status": 201,
+  "body": {
+   "expense": {
+    "description": "Probe expense",
+    "amount_paisa": 10000,
+    "has_receipt": false,
+    "split": {
+     "method": "EXACT",
+     "extra_paisa_to": [],
+     "rotation": 3,
+     "shares": [
+      {
+       "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+       "name": "Staff",
+       "share_paisa": 10000,
+       "input": "100.00"
+      },
+      {
+       "participant_id": "59f273cc-8ba4-432d-ac8b-f6458f8d7692",
+       "name": "Staff",
+       "share_paisa": 0,
+       "input": "0.00"
+      }
+     ]
+    },
+    "payers": [
+     {
+      "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+      "name": "Staff",
+      "amount_paisa": 10000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "ALG-1PAISA",
+  "what": "0.01 by 3",
+  "status": 201,
+  "body": {
+   "expense": {
+    "description": "Probe expense",
+    "amount_paisa": 1,
+    "has_receipt": false,
+    "split": {
+     "method": "EQUAL",
+     "extra_paisa_to": [
+      "59f273cc-8ba4-432d-ac8b-f6458f8d7692"
+     ],
+     "rotation": 4,
+     "shares": [
+      {
+       "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+       "name": "Staff",
+       "share_paisa": 0,
+       "input": null
+      },
+      {
+       "participant_id": "59f273cc-8ba4-432d-ac8b-f6458f8d7692",
+       "name": "Staff",
+       "share_paisa": 1,
+       "input": null
+      },
+      {
+       "participant_id": "502278cc-cd09-45a2-8e6d-565ff0c0d53f",
+       "name": "Staff",
+       "share_paisa": 0,
+       "input": null
+      }
+     ]
+    },
+    "payers": [
+     {
+      "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+      "name": "Staff",
+      "amount_paisa": 1
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "VAL-MAX+1",
+  "what": "over max",
+  "status": 422,
+  "body": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "e0782027-5c52-45f3-b2d9-c9834bd3e796",
+    "field_errors": [
+     {
+      "field": "amount",
+      "code": "OUT_OF_RANGE"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "VAL-DOT5",
+  "what": ".5",
+  "status": 422,
+  "body": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "a99a3fc4-1993-4b68-96d8-2d6e8b8e4173",
+    "field_errors": [
+     {
+      "field": "amount",
+      "code": "INVALID_VALUE"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "VAL-EXP",
+  "what": "1e3",
+  "status": 422,
+  "body": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "811dde72-ce4a-4e91-b272-fb64ac825b56",
+    "field_errors": [
+     {
+      "field": "amount",
+      "code": "INVALID_VALUE"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "VAL-SPACE",
+  "what": "spaces",
+  "status": 201,
+  "body": {
+   "expense": {
+    "description": "Probe expense",
+    "amount_paisa": 5000,
+    "has_receipt": false,
+    "split": {
+     "method": "EQUAL",
+     "extra_paisa_to": [
+      "502278cc-cd09-45a2-8e6d-565ff0c0d53f",
+      "7c4a85fa-278e-4632-8e1e-3f33e2dde48e"
+     ],
+     "rotation": 5,
+     "shares": [
+      {
+       "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+       "name": "Staff",
+       "share_paisa": 1667,
+       "input": null
+      },
+      {
+       "participant_id": "59f273cc-8ba4-432d-ac8b-f6458f8d7692",
+       "name": "Staff",
+       "share_paisa": 1666,
+       "input": null
+      },
+      {
+       "participant_id": "502278cc-cd09-45a2-8e6d-565ff0c0d53f",
+       "name": "Staff",
+       "share_paisa": 1667,
+       "input": null
+      }
+     ]
+    },
+    "payers": [
+     {
+      "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+      "name": "Staff",
+      "amount_paisa": 5000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "VAL-BN",
+  "what": "bangla with comma",
+  "status": 201,
+  "body": {
+   "expense": {
+    "description": "Probe expense",
+    "amount_paisa": 100050,
+    "has_receipt": false,
+    "split": {
+     "method": "EQUAL",
+     "extra_paisa_to": [],
+     "rotation": 6,
+     "shares": [
+      {
+       "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+       "name": "Staff",
+       "share_paisa": 33350,
+       "input": null
+      },
+      {
+       "participant_id": "59f273cc-8ba4-432d-ac8b-f6458f8d7692",
+       "name": "Staff",
+       "share_paisa": 33350,
+       "input": null
+      },
+      {
+       "participant_id": "502278cc-cd09-45a2-8e6d-565ff0c0d53f",
+       "name": "Staff",
+       "share_paisa": 33350,
+       "input": null
+      }
+     ]
+    },
+    "payers": [
+     {
+      "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+      "name": "Staff",
+      "amount_paisa": 100050
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "SEC-CSV-1",
+  "what": "formula description",
+  "status": 201,
+  "body": {
+   "expense": {
+    "description": "=HYPERLINK(\"http://x\")",
+    "amount_paisa": 100000,
+    "has_receipt": false,
+    "split": {
+     "method": "EQUAL",
+     "extra_paisa_to": [
+      "59f273cc-8ba4-432d-ac8b-f6458f8d7692"
+     ],
+     "rotation": 7,
+     "shares": [
+      {
+       "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+       "name": "Staff",
+       "share_paisa": 33333,
+       "input": null
+      },
+      {
+       "participant_id": "59f273cc-8ba4-432d-ac8b-f6458f8d7692",
+       "name": "Staff",
+       "share_paisa": 33334,
+       "input": null
+      },
+      {
+       "participant_id": "502278cc-cd09-45a2-8e6d-565ff0c0d53f",
+       "name": "Staff",
+       "share_paisa": 33333,
+       "input": null
+      }
+     ]
+    },
+    "payers": [
+     {
+      "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+      "name": "Staff",
+      "amount_paisa": 100000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "SEC-XSS",
+  "what": "html description",
+  "status": 201,
+  "body": {
+   "expense": {
+    "description": "<img src=x onerror=alert(1)>",
+    "amount_paisa": 100000,
+    "has_receipt": false,
+    "split": {
+     "method": "EQUAL",
+     "extra_paisa_to": [
+      "502278cc-cd09-45a2-8e6d-565ff0c0d53f"
+     ],
+     "rotation": 8,
+     "shares": [
+      {
+       "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+       "name": "Staff",
+       "share_paisa": 33333,
+       "input": null
+      },
+      {
+       "participant_id": "59f273cc-8ba4-432d-ac8b-f6458f8d7692",
+       "name": "Staff",
+       "share_paisa": 33333,
+       "input": null
+      },
+      {
+       "participant_id": "502278cc-cd09-45a2-8e6d-565ff0c0d53f",
+       "name": "Staff",
+       "share_paisa": 33334,
+       "input": null
+      }
+     ]
+    },
+    "payers": [
+     {
+      "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+      "name": "Staff",
+      "amount_paisa": 100000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "SEC-RCPT",
+  "what": "arbitrary receipt key",
+  "status": 201,
+  "body": {
+   "expense": {
+    "description": "Probe expense",
+    "amount_paisa": 100000,
+    "has_receipt": true,
+    "split": {
+     "method": "EQUAL",
+     "extra_paisa_to": [
+      "7c4a85fa-278e-4632-8e1e-3f33e2dde48e"
+     ],
+     "rotation": 9,
+     "shares": [
+      {
+       "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+       "name": "Staff",
+       "share_paisa": 33334,
+       "input": null
+      },
+      {
+       "participant_id": "59f273cc-8ba4-432d-ac8b-f6458f8d7692",
+       "name": "Staff",
+       "share_paisa": 33333,
+       "input": null
+      },
+      {
+       "participant_id": "502278cc-cd09-45a2-8e6d-565ff0c0d53f",
+       "name": "Staff",
+       "share_paisa": 33333,
+       "input": null
+      }
+     ]
+    },
+    "payers": [
+     {
+      "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+      "name": "Staff",
+      "amount_paisa": 100000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "VAL-DATE-OLD",
+  "what": "date 2001",
+  "status": 201,
+  "body": {
+   "expense": {
+    "description": "Probe expense",
+    "amount_paisa": 100000,
+    "has_receipt": false,
+    "split": {
+     "method": "EQUAL",
+     "extra_paisa_to": [
+      "59f273cc-8ba4-432d-ac8b-f6458f8d7692"
+     ],
+     "rotation": 10,
+     "shares": [
+      {
+       "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+       "name": "Staff",
+       "share_paisa": 33333,
+       "input": null
+      },
+      {
+       "participant_id": "59f273cc-8ba4-432d-ac8b-f6458f8d7692",
+       "name": "Staff",
+       "share_paisa": 33334,
+       "input": null
+      },
+      {
+       "participant_id": "502278cc-cd09-45a2-8e6d-565ff0c0d53f",
+       "name": "Staff",
+       "share_paisa": 33333,
+       "input": null
+      }
+     ]
+    },
+    "payers": [
+     {
+      "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+      "name": "Staff",
+      "amount_paisa": 100000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "VAL-DATE-FUT",
+  "what": "date 2099",
+  "status": 422,
+  "body": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "42881794-a4c2-4379-a31a-104467f42c50",
+    "field_errors": [
+     {
+      "field": "incurred_on",
+      "code": "OUT_OF_RANGE"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "VAL-CAT",
+  "what": "unknown category",
+  "status": 422,
+  "body": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "1f75cdef-7e3d-4975-b7c1-0d034ad64bef",
+    "field_errors": [
+     {
+      "field": "category",
+      "code": "INVALID_VALUE"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "PAY-MULTI",
+  "what": "two payers",
+  "status": 201,
+  "body": {
+   "expense": {
+    "description": "Probe expense",
+    "amount_paisa": 100000,
+    "has_receipt": false,
+    "split": {
+     "method": "EQUAL",
+     "extra_paisa_to": [
+      "502278cc-cd09-45a2-8e6d-565ff0c0d53f"
+     ],
+     "rotation": 11,
+     "shares": [
+      {
+       "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+       "name": "Staff",
+       "share_paisa": 33333,
+       "input": null
+      },
+      {
+       "participant_id": "59f273cc-8ba4-432d-ac8b-f6458f8d7692",
+       "name": "Staff",
+       "share_paisa": 33333,
+       "input": null
+      },
+      {
+       "participant_id": "502278cc-cd09-45a2-8e6d-565ff0c0d53f",
+       "name": "Staff",
+       "share_paisa": 33334,
+       "input": null
+      }
+     ]
+    },
+    "payers": [
+     {
+      "participant_id": "59f273cc-8ba4-432d-ac8b-f6458f8d7692",
+      "name": "Staff",
+      "amount_paisa": 60000
+     },
+     {
+      "participant_id": "502278cc-cd09-45a2-8e6d-565ff0c0d53f",
+      "name": "Staff",
+      "amount_paisa": 40000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "PAY-SHORT",
+  "what": "payers short",
+  "status": 422,
+  "body": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "ff35b774-b84c-475a-bd16-b050c2e77fd2",
+    "field_errors": [
+     {
+      "field": "payers",
+      "code": "MUST_ADD_UP"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "PAY-OTHER",
+  "what": "participant says mitu paid",
+  "status": 201,
+  "body": {
+   "expense": {
+    "description": "Probe expense",
+    "amount_paisa": 100000,
+    "has_receipt": false,
+    "split": {
+     "method": "EQUAL",
+     "extra_paisa_to": [
+      "7c4a85fa-278e-4632-8e1e-3f33e2dde48e"
+     ],
+     "rotation": 12,
+     "shares": [
+      {
+       "participant_id": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+       "name": "Staff",
+       "share_paisa": 33334,
+       "input": null
+      },
+      {
+       "participant_id": "59f273cc-8ba4-432d-ac8b-f6458f8d7692",
+       "name": "Staff",
+       "share_paisa": 33333,
+       "input": null
+      },
+      {
+       "participant_id": "502278cc-cd09-45a2-8e6d-565ff0c0d53f",
+       "name": "Staff",
+       "share_paisa": 33333,
+       "input": null
+      }
+     ]
+    },
+    "payers": [
+     {
+      "participant_id": "502278cc-cd09-45a2-8e6d-565ff0c0d53f",
+      "name": "Staff",
+      "amount_paisa": 100000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "SEC-CSV-OUT",
+  "what": "csv",
+  "status": 200,
+  "csv": "﻿type,date,description,category,amount_bdt,split,Staff,Staff,Staff\r\nexpense,2001-01-01,Probe expense,Food,1000.00,EQUAL,666.67,-333.34,-333.33\r\nexpense,2026-12-22,Probe expense,Food,1000.00,EQUAL,666.66,-333.33,-333.33\r\nexpense,2026-12-22,Probe expense,Food,1001.00,EQUAL,667.34,-333.67,-333.67\r\nexpense,2026-12-22,Probe expense,Food,100.00,SHARES,0.00,0.00,0.00\r\nexpense,2026-12-22,Probe expense,Food,100.00,EXACT,0.00,0.00,0.00\r\nexpense,2026-12-22,Probe expense,Food,0.01,EQUAL,0.01,-0.01,0.00\r\nexpense,2026-12-22,Probe expense,Food,50.00,EQUAL,33.33,-16.66,-16.67\r\nexpense,2026-12-22,Probe expense,Food,1000.50,EQUAL,667.00,-333.50,-333.50\r\nexpense,2026-12-22,\"'=HYPERLINK(\"\"http://x\"\")\",Food,1000.00,EQUAL,666.67,-333.34,-333.33\r\nexpense,2026-12-22,<img src=x onerror=alert(1)>,Food,1000.00,EQUAL,666.67,-333.33,-333.34\r\nexpense,2026-12-22,Probe expense,Food,1000.00,EQUAL,666.66,-333.33,-333.33\r\nexpense,2026-12-22,Probe expense,Food,1000.00,EQUAL,-333.33,266.67,66.66\r\nexpense,2026-12-22,Probe expense,Food,1000.00,EQUAL,-333.34,-333.33,666.67\r\nbalance,,,,,,4034.34,-2417.17,-1617.17\r\n",
+  "body": null
+ },
+ {
+  "id": "SEC-OTHER-CREATE",
+  "what": "mitu private expense",
+  "status": 201,
+  "body": {
+   "expense": {
+    "description": "secret",
+    "amount_paisa": 5000,
+    "has_receipt": false,
+    "split": {
+     "method": "EQUAL",
+     "extra_paisa_to": [],
+     "rotation": 0,
+     "shares": [
+      {
+       "participant_id": "67d181c1-cf04-41b0-9c38-0046885ae57e",
+       "name": "Staff",
+       "share_paisa": 5000,
+       "input": null
+      }
+     ]
+    },
+    "payers": [
+     {
+      "participant_id": "67d181c1-cf04-41b0-9c38-0046885ae57e",
+      "name": "Staff",
+      "amount_paisa": 5000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "SEC-XLEDGER-GET",
+  "what": "owner reads mitu private expense via own ledger",
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "খুঁজে পাওয়া যায়নি।",
+    "request_id": "0548ed29-cbe8-4e93-8f13-f3088fbda306",
+    "field_errors": []
+   }
+  }
+ },
+ {
+  "id": "SEC-OTHER-LEDGER",
+  "what": "owner reads mitu private ledger",
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "খুঁজে পাওয়া যায়নি।",
+    "request_id": "5dc247a8-b4c7-4a92-8594-957d48bf847e",
+    "field_errors": []
+   }
+  }
+ },
+ {
+  "id": "SEC-OTHER-CSV",
+  "what": "owner csv of mitu ledger",
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "NOT_FOUND",
+    "message": "খুঁজে পাওয়া যায়নি।",
+    "request_id": "e64a6357-3365-43b3-858f-dc1eae455a7e",
+    "field_errors": []
+   }
+  }
+ },
+ {
+  "id": "SET-SELF",
+  "what": "pay self",
+  "status": 422,
+  "body": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "6989b6e9-2143-4881-8db7-bef9163ca6ea",
+    "field_errors": [
+     {
+      "field": "counterparty_id",
+      "code": "SELF"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "SET-3RD",
+  "what": "nila records mitu->owner",
+  "status": 403,
+  "body": {
+   "error": {
+    "code": "FORBIDDEN",
+    "message": "এই কাজের অনুমতি আপনার নেই।",
+    "request_id": "e5ce61d3-6151-468c-bd24-43bf8217341d",
+    "field_errors": []
+   }
+  }
+ },
+ {
+  "id": "SET-ZERO",
+  "what": "zero",
+  "status": 422,
+  "body": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "95b2d099-3a77-456d-849e-5c599840b5af",
+    "field_errors": [
+     {
+      "field": "amount",
+      "code": "OUT_OF_RANGE"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "SET-NOTE-PHONE",
+  "what": "phone in note",
+  "status": 422,
+  "body": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "ecedac86-bc41-4b27-bc63-800874bfba38",
+    "field_errors": [
+     {
+      "field": "note",
+      "code": "LOOKS_LIKE_ACCOUNT_NUMBER"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "SET-OK",
+  "what": "nila pays owner 100",
+  "status": 201,
+  "body": {
+   "participants": []
+  }
+ },
+ {
+  "id": "SET-DUP",
+  "what": "second identical, new client id",
+  "status": 201,
+  "body": {
+   "participants": []
+  }
+ },
+ {
+  "id": "SET-PAYER-CONFIRM",
+  "what": "payer confirms own",
+  "status": 403,
+  "body": {
+   "error": {
+    "code": "FORBIDDEN",
+    "message": "এই কাজের অনুমতি আপনার নেই।",
+    "request_id": "4b23ab17-e940-4042-933d-ac4486243164",
+    "field_errors": []
+   }
+  }
+ },
+ {
+  "id": "SET-3RD-CONFIRM",
+  "what": "third party confirms",
+  "status": 403,
+  "body": {
+   "error": {
+    "code": "FORBIDDEN",
+    "message": "এই কাজের অনুমতি আপনার নেই।",
+    "request_id": "f0e09090-f3d9-4bf2-9242-c648c77683d7",
+    "field_errors": []
+   }
+  }
+ },
+ {
+  "id": "GRP-REMOVE-DEBT",
+  "what": "remove mitu who owes",
+  "status": 200,
+  "body": {
+   "participants": [
+    [
+     "Staff",
+     "MEMBER",
+     403434
+    ],
+    [
+     "Staff",
+     "MEMBER",
+     -241717
+    ],
+    [
+     "Staff",
+     "MEMBER",
+     -161717
+    ]
+   ]
+  }
+ },
+ {
+  "id": "GRP-REMOVE-BY-PART",
+  "what": "participant removes another",
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "INVALID_TRANSITION",
+    "message": "বর্তমান অবস্থায় এই কাজটি করা যাবে না।",
+    "request_id": "f6a85136-6853-416c-96fb-c75146353975",
+    "field_errors": []
+   }
+  }
+ },
+ {
+  "id": "GRP-DUP-NAME",
+  "what": "placeholder same name as member",
+  "status": 201,
+  "body": {
+   "participants": [
+    [
+     "Staff",
+     "MEMBER",
+     403434
+    ],
+    [
+     "Staff",
+     "MEMBER",
+     -241717
+    ],
+    [
+     "Staff",
+     "MEMBER",
+     -161717
+    ],
+    [
+     "Nila",
+     "PLACEHOLDER",
+     0
+    ]
+   ]
+  }
+ },
+ {
+  "id": "GRP-PH",
+  "what": "placeholder",
+  "status": 201,
+  "body": {
+   "participants": [
+    [
+     "Staff",
+     "MEMBER",
+     403434
+    ],
+    [
+     "Staff",
+     "MEMBER",
+     -241717
+    ],
+    [
+     "Staff",
+     "MEMBER",
+     -161717
+    ],
+    [
+     "Nila",
+     "PLACEHOLDER",
+     0
+    ],
+    [
+     "Rafi",
+     "PLACEHOLDER",
+     0
+    ]
+   ]
+  }
+ },
+ {
+  "id": "GRP-PH-DUP",
+  "what": "placeholder dup",
+  "status": 201,
+  "body": {
+   "participants": [
+    [
+     "Staff",
+     "MEMBER",
+     403434
+    ],
+    [
+     "Staff",
+     "MEMBER",
+     -241717
+    ],
+    [
+     "Staff",
+     "MEMBER",
+     -161717
+    ],
+    [
+     "Nila",
+     "PLACEHOLDER",
+     0
+    ],
+    [
+     "Rafi",
+     "PLACEHOLDER",
+     0
+    ],
+    [
+     "Rafi",
+     "PLACEHOLDER",
+     0
+    ]
+   ]
+  }
+ },
+ {
+  "id": "BAL-SUMMARY",
+  "what": "summary",
+  "status": 200,
+  "body": "(omitted: large)"
+ },
+ {
+  "id": "GRP-LIST",
+  "what": "list",
+  "status": 200,
+  "body": "(omitted: large)"
+ },
+ {
+  "id": "GRP-TITLE-SHORT",
+  "what": "title 1 char",
+  "status": 422,
+  "body": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "c6011009-3230-4403-9170-968c6b41c63b",
+    "field_errors": [
+     {
+      "field": "title",
+      "code": "TOO_SHORT"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "GRP-TITLE-PART",
+  "what": "participant renames",
+  "status": 403,
+  "body": {
+   "error": {
+    "code": "FORBIDDEN",
+    "message": "এই কাজের অনুমতি আপনার নেই।",
+    "request_id": "9e99006f-4cb4-4038-b6fb-48dea41fc4a2",
+    "field_errors": []
+   }
+  }
+ },
+ {
+  "id": "GRP-CLOSE",
+  "what": "close with debts",
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "INVALID_TRANSITION",
+    "message": "বর্তমান অবস্থায় এই কাজটি করা যাবে না।",
+    "request_id": "7617e4ca-1ad4-472a-8af5-a641ac939e37",
+    "field_errors": [
+     {
+      "field": "confirm_unsettled",
+      "code": "REQUIRED"
+     }
+    ],
+    "details": {
+     "remaining": [
+      {
+       "from": "59f273cc-8ba4-432d-ac8b-f6458f8d7692",
+       "to": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+       "amount_paisa": 241717
+      },
+      {
+       "from": "502278cc-cd09-45a2-8e6d-565ff0c0d53f",
+       "to": "7c4a85fa-278e-4632-8e1e-3f33e2dde48e",
+       "amount_paisa": 161717
+      }
+     ]
+    }
+   }
+  }
+ }
+]

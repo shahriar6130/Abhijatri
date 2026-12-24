@@ -131,7 +131,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ ledgerId, tour = null })
           <nav aria-label={t('খাতার অংশ', 'Ledger sections')} className="flex gap-1 overflow-x-auto">
             {links.map(([to, label, end]) => (
               <NavLink key={to} to={to ? `${base}/${to}` : base} end={Boolean(end)}
-                className={({ isActive }) => `rounded-full px-4 min-h-11 inline-flex items-center whitespace-nowrap text-sm ${isActive ? 'bg-primary text-white font-semibold' : 'border border-surface-muted/40'}`}>
+                className={({ isActive }) => `rounded-full px-4 min-h-11 inline-flex items-center whitespace-nowrap text-sm ${isActive ? 'bg-primary text-primary-foreground font-semibold' : 'border border-surface-muted/40'}`}>
                 {label}
               </NavLink>
             ))}

@@ -34,7 +34,7 @@ from app.models import (
     NotificationTemplate,
     OutboxEvent,
 )
-from app.notify import alerts, delivery, registry
+from app.notify import alerts, delivery, push, registry
 from app.notify.messages import Message, messages_for
 from app.notify.providers import Provider, get_provider
 
@@ -112,6 +112,7 @@ def process_event(sessions: SessionFactory, event_id: uuid.UUID) -> int:
                 created += 1
                 if mode == "immediate":
                     session.add(NotificationDelivery(notification_id=notification_id, status="queued", next_attempt_at=now))
+                push.queue(session, notification_id, message.recipient, message.kind, now)  # TM-F27: wake a closed app
             event.status, event.processed_at, event.lease_until = "processed", now, None
             event.last_error = event.last_error_code = None
             session.commit()
@@ -170,8 +171,9 @@ def sync_defaults(sessions: SessionFactory) -> int:
 def run_once(sessions: SessionFactory, provider: Provider | None) -> dict[str, int]:
     events = claim_events(sessions)
     created = sum(process_event(sessions, event_id) for event_id in events)
+    pushed = push.send_due(sessions)  # before email: an SOS push must not wait behind a slow mail provider
     emailed = delivery.send_due(sessions, provider)
-    return {"events": len(events), "notifications": created, "emails": emailed}
+    return {"events": len(events), "notifications": created, "emails": emailed, "pushes": pushed}
 
 
 class NotificationWorker:

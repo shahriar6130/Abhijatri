@@ -1,0 +1,17 @@
+DEF-02 evidence: production destination advisories (captured 2026-12-22T09:52:48Z, read-only GET)
+
+Production https://abhijatri-backend.up.railway.app/api/v1/destinations/{id} -> advisories (state, verified_on, title):
+  Bandarban     STALE    verified 2026-10-19  valid to 2027-01-19  Conditional access to Ruma and Thanchi
+  Cox's Bazar   STALE    verified 2026-10-19  valid to 2027-04-19  Sea bathing safety
+  Sajek Valley  STALE    verified 2026-10-19  valid to 2027-01-19  Escorted convoys from Baghaihat
+  Sundarbans    STALE    verified 2026-10-19  valid to 2027-05-31  Permits and the annual closure
+  Sylhet        STALE    verified 2026-10-19  valid to 2027-04-19  Strong currents in the Piyain River
+
+Local build of main (2a11bcf) seeded with backend/scripts/seed_destinations.py:
+  Bandarban     STALE    verified 2026-10-19  valid to 2027-01-19  Conditional access to Ruma and Thanchi
+  Cox's Bazar   CURRENT  verified 2026-12-07  valid to 2027-02-07  Parasailing is stopped
+  Cox's Bazar   STALE    verified 2026-10-19  valid to 2027-04-19  Sea bathing safety
+  Sajek Valley  CURRENT  verified 2026-12-07  valid to 2027-01-07  Sajek is closed to tourists
+  Sajek Valley  STALE    verified 2026-10-19  valid to 2027-01-19  Escorted convoys from Baghaihat
+  Sundarbans    STALE    verified 2026-10-19  valid to 2027-05-31  Permits and the annual closure
+  Sylhet        STALE    verified 2026-10-19  valid to 2027-04-19  Strong currents in the Piyain River

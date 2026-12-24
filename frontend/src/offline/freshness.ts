@@ -8,15 +8,22 @@ import type { StoredPack } from './db';
  */
 
 export type FreshnessAction =
-  | { kind: 'download'; destinationId: string; why: 'content' | 'extend' }
+  /** `format`: the stored pack is one this app cannot read (H03, packFormat.ts), so it is fetched again whatever the versions. */
+  | { kind: 'download'; destinationId: string; why: 'content' | 'extend' | 'format' }
   | { kind: 'unchanged'; destinationId: string }
   | { kind: 'remove'; destinationId: string; why: 'withdrawn' | 'not_found' };
 
-export function planFreshness(stored: StoredPack[], items: PackFreshnessItem[]): FreshnessAction[] {
+export function planFreshness(stored: StoredPack[], items: PackFreshnessItem[], outdated: readonly string[] = []): FreshnessAction[] {
   const byId = new Map(stored.map((s) => [s.destination_id, s]));
+  const old = new Set(outdated);
   const actions: FreshnessAction[] = [];
   for (const item of items) {
     const pack = byId.get(item.destination_id);
+    if (!pack && old.has(item.destination_id)) {
+      if (item.status === 'AVAILABLE') actions.push({ kind: 'download', destinationId: item.destination_id, why: 'format' });
+      else actions.push({ kind: 'remove', destinationId: item.destination_id, why: item.status === 'WITHDRAWN' ? 'withdrawn' : 'not_found' });
+      continue;
+    }
     if (!pack) continue; // the server answered about something this device does not hold
     if (item.status === 'WITHDRAWN') actions.push({ kind: 'remove', destinationId: item.destination_id, why: 'withdrawn' });
     else if (item.status === 'NOT_FOUND') actions.push({ kind: 'remove', destinationId: item.destination_id, why: 'not_found' });

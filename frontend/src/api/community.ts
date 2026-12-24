@@ -6,7 +6,7 @@
  * sent in a JSON body, never in a URL.
  */
 
-import { call } from './auth';
+import { call, rememberCsrfToken } from './auth';
 
 const API = '/api/v1';
 const id = encodeURIComponent;
@@ -44,7 +44,9 @@ export interface CommunityDetail extends CommunitySummary {
 export interface Author { user_id: string | null; display_name: string; verified_member: boolean; reviewed_this_place: boolean; is_you: boolean }
 export interface Freshness { age_days: number; stale: boolean; stale_after_days: number }
 export interface PostMedia { id: string; width: number | null; height: number | null; alt_text: string }
-export interface DecisionView { decision: string; reason_code: string; decided_at: string; appeal_until: string | null }
+/** Why something was decided, in words for the author (#208). */
+export interface DecisionReason { code: string; bn: string; en: string }
+export interface DecisionView { decision: string; reason_code: string; reason?: DecisionReason | null; note?: string | null; decided_at: string; appeal_until: string | null }
 export interface Post {
   id: string; community_id: string; community: CommunityLabel; kind: PostKind; report_subject: ReportSubject | null; observed_on: string | null;
   freshness: Freshness | null; title: string | null; body: string | null; language: ContentLanguage; status: ContentStatus;
@@ -97,7 +99,7 @@ export const listCommunities = (p: { kind?: CommunityKind | null; mine?: boolean
 export const getCommunity = (slug: string, signal?: AbortSignal) => get<CommunityDetail>(`/communities/${id(slug)}`, signal);
 export const listPosts = (slug: string, p: { kind?: PostKind | null; after?: string | null; limit?: number }, signal?: AbortSignal) =>
   get<Page<Post>>(`/communities/${id(slug)}/posts${query(p)}`, signal);
-export const listMyPosts = (slug: string, after: string | null, signal?: AbortSignal) => get<Page<Post>>(`/communities/${id(slug)}/my-posts${query({ after })}`, signal);
+export const listMyPosts = (slug: string, after: string | null, signal?: AbortSignal, limit?: number) => get<Page<Post>>(`/communities/${id(slug)}/my-posts${query({ after, limit })}`, signal);
 export const getPost = (postId: string, signal?: AbortSignal) => get<Post>(`/community-posts/${id(postId)}`, signal);
 export const listReplies = (postId: string, after: string | null, signal?: AbortSignal) => get<Page<Reply>>(`/community-posts/${id(postId)}/replies${query({ after, limit: 50 })}`, signal);
 export const getPhoto = (postId: string, mediaId: string, signal?: AbortSignal) => get<{ url: string; expires_at: string }>(`/community-posts/${id(postId)}/media/${id(mediaId)}`, signal);
@@ -149,6 +151,13 @@ export const revokeInvitation = (invitationId: string, key?: string) => write<In
 export const invite = (slug: string, userId: string, key?: string) => write<Invitation>(`/communities/${id(slug)}/invitations`, { invitee_user_id: userId }, key);
 
 /** The token goes in the body only (CF 3.8): never in a path, a query or a log. */
+/** What a working share link opens (#210). The token goes in the body, never in an address. */
+export interface SharePreview {
+  name_bn: string | null; name_en: string | null; description_bn: string | null; description_en: string | null;
+  destination: { name_bn: string; name_en: string } | null; member_count: number;
+  owner: { display_name: string; verified_member: boolean }; my_status: 'MEMBER' | 'PENDING' | null;
+}
+export const previewShareLink = (slug: string, shareToken: string) => write<SharePreview>(`/communities/${id(slug)}/share-link/preview`, { share_token: shareToken }, undefined);
 export const requestToJoin = (slug: string, shareToken: string, message: string | null, key?: string) =>
   write<{ id: string; status: JoinStatus }>(`/communities/${id(slug)}/join-requests`, { share_token: shareToken, message: message || null }, key);
 export const withdrawJoinRequest = (requestId: string, key?: string) => write<{ id: string; status: JoinStatus }>(`/community-join-requests/${id(requestId)}/withdraw`, {}, key);
@@ -175,5 +184,10 @@ export const rotateShareLink = (slug: string) => write<{ share_token: string; ro
 
 export interface DeletionBlocker { code: 'STAFF_ROLE' | 'TOUR_CREATOR' | 'ONGOING_TOUR'; tours: { public_id: string; title: string }[] }
 export const getDeletionStatus = (signal?: AbortSignal) => get<{ can_delete: boolean; blockers: DeletionBlocker[] }>('/me/deletion', signal);
-export const confirmPassword = (password: string) => call<{ status?: string }>('/api/v1/auth/reauth', { body: { password }, session: true });
+/** Re-enters the password. The server rotates the CSRF token here, so the answer's token replaces the cached one (#136). */
+export async function confirmPassword(password: string): Promise<{ status?: string }> {
+  const answer = await call<{ status?: string; csrf_token?: string }>('/api/v1/auth/reauth', { body: { password }, session: true });
+  rememberCsrfToken(answer?.csrf_token);
+  return answer;
+}
 export const deleteMyAccount = () => write<{ status: 'deleted' }>('/me/deletion', { confirmation: 'DELETE' }, undefined);

@@ -117,8 +117,9 @@ class GoTrueClient:
             self._call("POST", "/token", params={"grant_type": "refresh_token"}, json={"refresh_token": refresh_token})
         )
 
-    def sign_out(self, access_token: str) -> None:
-        self._call("POST", "/logout", params={"scope": "global"}, bearer=access_token)
+    def sign_out(self, access_token: str, scope: str = "global") -> None:
+        """``local`` ends this session only; ``global`` ends every session of the user (#170)."""
+        self._call("POST", "/logout", params={"scope": scope}, bearer=access_token)
 
     def request_recovery(self, email: str) -> None:
         self._call("POST", "/recover", json={"email": email})

@@ -149,6 +149,12 @@ def phone_verify(case_id: uuid.UUID, body: CodeBody, principal: Writer, session:
     return _commit(session, lambda: service.own_view(session, service.verify_phone_code(session, principal, case_id, body.code)))
 
 
+@router.delete("/verifications/{case_id}/phone")
+def phone_clear(case_id: uuid.UUID, principal: Writer, session: DbSession) -> dict[str, Any]:
+    """Change number (#200): clears the verified number of an editable case; verify a new one next."""
+    return _commit(session, lambda: service.own_view(session, service.clear_phone(session, principal, case_id)))
+
+
 @router.post("/verifications/{case_id}/student-email/send-code")
 def student_email_send(case_id: uuid.UUID, body: EmailBody, principal: Writer, session: DbSession) -> dict[str, Any]:
     return _commit(session, lambda: service.send_student_email_code(session, principal, case_id, body.email))

@@ -100,6 +100,11 @@ def price(catalogue: C.Catalogue, request: S.EstimateRequest, as_of: date) -> S.
         requested = C.requested_items(catalogue, choices, request.meals_per_day)
     except C.InvalidChoice as error:
         raise ApiError("VALIDATION_FAILED", field_errors=[{"field": error.field, "code": "INVALID_CHOICE"}]) from error
+    for group in ("intercity_transport", "accommodation", "local_transport"):
+        key = choices.of_group(group)
+        if key and not C.fits_trip(catalogue.by_key[key].row, request.days, request.nights):
+            # #249: a package of another length would be charged as if it covered this trip.
+            raise ApiError("VALIDATION_FAILED", field_errors=[{"field": f"choices.{group}", "code": "PACKAGE_LENGTH"}])
     tier = R.Tier(request.tier)
     try:
         result = E.estimate(engine_trip(request), requested, catalogue.records_for(tier), as_of=as_of, season=catalogue.season())
@@ -150,16 +155,20 @@ def present(result: E.Estimate, catalogue: C.Catalogue, request: S.EstimateReque
     assumptions = [
         S.Notice(code="tier", text=S.Bilingual(bn=f"মান: {T.TIER[tier]['bn']}", en=f"Comfort tier: {T.TIER[tier]['en']}")),
         S.Notice(code="eligible_travellers", text=_bi(T.TRAVELLER_TYPES_NOTE)),
-        S.Notice(
-            code="meals_per_day",
-            text=S.Bilingual(bn=f"দিনে {result.trip.meals_per_day} বেলা খাবার", en=f"{result.trip.meals_per_day} meals a day"),
-        ),
-        S.Notice(
-            code="vehicle_days",
-            text=S.Bilingual(bn=f"গাড়ি {result.trip.vehicle_days} দিন", en=f"Vehicle for {result.trip.vehicle_days} days"),
-        ),
-        S.Notice(code="rounding", text=_bi(T.ROUNDING_NOTE)),
     ]
+    # #257: an assumption is listed only when a priced line used it (no vehicle or meal line, no note).
+    units_used = {line.unit for line in lines}
+    if "per_meal" in units_used:
+        meals = result.trip.meals_per_day
+        assumptions.append(
+            S.Notice(code="meals_per_day", text=S.Bilingual(bn=f"দিনে {meals} বেলা খাবার", en=f"{meals} {'meal' if meals == 1 else 'meals'} a day"))
+        )
+    if "per_vehicle" in units_used:
+        vdays = result.trip.vehicle_days
+        assumptions.append(
+            S.Notice(code="vehicle_days", text=S.Bilingual(bn=f"গাড়ি {vdays} দিন", en=f"Vehicle for {vdays} {'day' if vdays == 1 else 'days'}"))
+        )
+    assumptions.append(S.Notice(code="rounding", text=_bi(T.ROUNDING_NOTE)))
     for band in result.bands_used:
         assumptions.append(S.Notice(code=f"band:{band.value}", text=_bi(T.BAND[band])))
     if is_demo:
@@ -257,6 +266,8 @@ def options(session: Session, destination_id: uuid.UUID, *, as_of: date | None =
                 category=category,
                 category_label=_bi(T.CATEGORY[category]),
                 tiers=tiers,
+                fixed_days=row.fixed_days,
+                fixed_nights=row.fixed_nights,
             )
         )
     for row in catalogue.unpriced_required:  # shown so travellers know the estimate will be incomplete (D7)
@@ -303,6 +314,24 @@ def options(session: Session, destination_id: uuid.UUID, *, as_of: date | None =
     )
 
 
+def pack_costs(session: Session, destination_id: uuid.UUID, *, as_of: date) -> S.PackCosts | None:
+    """The cost section of an offline pack (#181): the public options on ``as_of``, or ``None`` with no price list."""
+    try:
+        published = options(session, destination_id, as_of=as_of)
+    except ApiError as error:
+        if error.code == "PLANNER_NO_CATALOGUE":
+            return None
+        raise
+    return S.PackCosts(
+        catalogue_version=published.catalogue_version,
+        rules_version=published.rules_version,
+        is_demo=published.is_demo,
+        tiers=published.tiers,
+        groups=published.groups,
+        season_dates=published.season_dates,
+    )
+
+
 WEEKDAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
 
@@ -345,11 +374,7 @@ def rules_summary() -> S.RulesResponse:
 def destinations(session: Session, *, as_of: date | None = None) -> S.PlannerDestinationList:
     as_of = as_of or today()
     out = []
-    for destination_id in C.published_destination_ids(session):
-        try:
-            catalogue = C.load(session, destination_id)
-        except C.CatalogueNotFound:
-            continue
+    for catalogue in C.load_all(session):
         d = catalogue.destination
         region = S.Bilingual(bn=d.region_bn or "", en=d.region_en or "") if d.region_bn or d.region_en else None
         records = [r for i in catalogue.items for r in i.records]

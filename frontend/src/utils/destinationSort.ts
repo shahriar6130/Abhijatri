@@ -65,3 +65,10 @@ export function googleMapsPlaceUrl(
   if (point && point.latitude !== null && point.longitude !== null) return googleMapsUrl(point.latitude, point.longitude);
   return null;
 }
+
+/** The destinations already offered, plus any new ones; an entry seen online keeps its full details. */
+export function mergeDestinations(kept: DestinationSummary[], next: DestinationSummary[]): DestinationSummary[] {
+  const ids = new Set(kept.map((item) => item.id));
+  const added = next.filter((item) => !ids.has(item.id));
+  return added.length ? [...kept, ...added] : kept;
+}

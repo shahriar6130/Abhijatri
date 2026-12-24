@@ -7,6 +7,10 @@ needs the database lives here.
 ``catalogue_version`` is a SHA-256 over every item, record and season date that can affect a destination's
 estimates. It is the ETag of the public options, and saved trip briefs store it so a client can tell
 whether a brief was calculated from the current catalogue.
+
+Demo prices (``is_demo``) are placeholders for testing. A server running in production never prices with
+them, whatever the database holds (#175): a demo set loaded by a script whose own ``APP_ENV`` was not
+production would otherwise be served to every visitor as real prices.
 """
 
 from __future__ import annotations
@@ -23,6 +27,7 @@ from typing import Any
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.models import Destination, DestinationStatus
 from app.planner import engine as E
 from app.planner import rules as R
@@ -75,6 +80,16 @@ class Catalogue:
         for row in self.season_dates:
             out[row.day].append(R.SeasonBand(row.band))
         return dict(out)
+
+
+def fits_trip(row: PlannerItem, days: int, nights: int | None) -> bool:
+    """#249: a fixed-length item (a 3-day, 2-night package) fits only a trip of exactly that length.
+
+    ``nights`` is the traveller's value or ``None`` for the default, one fewer than the days (Cost-Planner.md 3).
+    """
+    if row.fixed_days is None:
+        return True
+    return row.fixed_days == days and row.fixed_nights == (days - 1 if nights is None else nights)
 
 
 def to_engine_record(row: PlannerPriceRecord, item_key: str) -> E.PriceRecord:
@@ -130,10 +145,24 @@ def _version(
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
-def season_rows(session: Session, destination_id: uuid.UUID, start: date | None = None, end: date | None = None) -> list[PlannerSeasonDate]:
+def demo_allowed() -> bool:
+    """Demo prices and demo season dates are used only outside production (#175)."""
+    return not get_settings().is_production
+
+
+def season_rows(
+    session: Session,
+    destination_id: uuid.UUID,
+    start: date | None = None,
+    end: date | None = None,
+    *,
+    include_demo: bool | None = None,
+) -> list[PlannerSeasonDate]:
     query = select(PlannerSeasonDate).where(
         or_(PlannerSeasonDate.destination_id == destination_id, PlannerSeasonDate.destination_id.is_(None))
     )
+    if not (demo_allowed() if include_demo is None else include_demo):
+        query = query.where(PlannerSeasonDate.is_demo.is_(False))
     if start is not None:
         query = query.where(PlannerSeasonDate.day >= start)
     if end is not None:
@@ -141,8 +170,15 @@ def season_rows(session: Session, destination_id: uuid.UUID, start: date | None 
     return list(session.scalars(query.order_by(PlannerSeasonDate.day, PlannerSeasonDate.band)))
 
 
-def load(session: Session, destination_id: uuid.UUID) -> Catalogue:
-    """The published catalogue of one published destination, or ``CatalogueNotFound``."""
+def load(session: Session, destination_id: uuid.UUID, *, include_demo: bool | None = None) -> Catalogue:
+    """The published catalogue of one published destination, or ``CatalogueNotFound``.
+
+    ``include_demo`` defaults to "outside production only" (``demo_allowed``). Without demo records an
+    item that only ever had demo prices is unpriced: an optional one is left out, a required one is
+    listed under ``unpriced_required`` like any other required item with no price.
+    """
+    if include_demo is None:
+        include_demo = demo_allowed()
     destination = _published_destination(session, destination_id)
     items = list(
         session.scalars(
@@ -153,17 +189,67 @@ def load(session: Session, destination_id: uuid.UUID) -> Catalogue:
     )
     records: dict[uuid.UUID, list[PlannerPriceRecord]] = defaultdict(list)
     if items:
-        for rec in session.scalars(
-            select(PlannerPriceRecord)
-            .where(PlannerPriceRecord.item_id.in_([i.id for i in items]), PlannerPriceRecord.status == "published")
-            .order_by(PlannerPriceRecord.id)
-        ):
+        query = select(PlannerPriceRecord).where(
+            PlannerPriceRecord.item_id.in_([i.id for i in items]), PlannerPriceRecord.status == "published"
+        )
+        if not include_demo:
+            query = query.where(PlannerPriceRecord.is_demo.is_(False))
+        for rec in session.scalars(query.order_by(PlannerPriceRecord.id)):
             records[rec.item_id].append(rec)
-    priced = tuple(CatalogueItem(i, tuple(records[i.id])) for i in items if records[i.id])
-    if not priced:
+    if not any(records[i.id] for i in items):
         raise CatalogueNotFound
+    return _assemble(destination, items, records, tuple(season_rows(session, destination_id, include_demo=include_demo)))
+
+
+def load_all(session: Session, *, include_demo: bool | None = None) -> list[Catalogue]:
+    """Every published catalogue in four queries, for the destination list (#265: one ``load`` per destination
+    held a database connection for about 21 queries). The same rules as ``load``."""
+    if include_demo is None:
+        include_demo = demo_allowed()
+    ids = published_destination_ids(session)
+    if not ids:
+        return []
+    destinations = {d.id: d for d in session.scalars(select(Destination).where(Destination.id.in_(ids)))}
+    items_by_destination: dict[uuid.UUID, list[PlannerItem]] = defaultdict(list)
+    for item in session.scalars(
+        select(PlannerItem)
+        .where(PlannerItem.destination_id.in_(ids), PlannerItem.is_active.is_(True))
+        .order_by(PlannerItem.sort_order, PlannerItem.item_key)
+    ):
+        items_by_destination[item.destination_id].append(item)
+    records: dict[uuid.UUID, list[PlannerPriceRecord]] = defaultdict(list)
+    item_ids = [i.id for items in items_by_destination.values() for i in items]
+    if item_ids:
+        query = select(PlannerPriceRecord).where(PlannerPriceRecord.item_id.in_(item_ids), PlannerPriceRecord.status == "published")
+        if not include_demo:
+            query = query.where(PlannerPriceRecord.is_demo.is_(False))
+        for rec in session.scalars(query.order_by(PlannerPriceRecord.id)):
+            records[rec.item_id].append(rec)
+    season_query = select(PlannerSeasonDate).where(
+        or_(PlannerSeasonDate.destination_id.in_(ids), PlannerSeasonDate.destination_id.is_(None))
+    )
+    if not include_demo:
+        season_query = season_query.where(PlannerSeasonDate.is_demo.is_(False))
+    seasons = list(session.scalars(season_query.order_by(PlannerSeasonDate.day, PlannerSeasonDate.band)))
+    out = []
+    for destination_id in ids:
+        destination = destinations.get(destination_id)
+        items = items_by_destination.get(destination_id, [])
+        if destination is None or destination.status != DestinationStatus.PUBLISHED or not any(records[i.id] for i in items):
+            continue
+        season = tuple(r for r in seasons if r.destination_id in (None, destination_id))
+        out.append(_assemble(destination, items, records, season))
+    return out
+
+
+def _assemble(
+    destination: Destination,
+    items: list[PlannerItem],
+    records: dict[uuid.UUID, list[PlannerPriceRecord]],
+    season: tuple[PlannerSeasonDate, ...],
+) -> Catalogue:
+    priced = tuple(CatalogueItem(i, tuple(records[i.id])) for i in items if records[i.id])
     unpriced = tuple(i for i in items if not records[i.id] and i.selection == "required")
-    season = tuple(season_rows(session, destination_id))
     return Catalogue(
         destination=destination,
         items=priced,

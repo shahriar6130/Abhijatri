@@ -583,6 +583,7 @@ control are revoked and rotated; deleting the file alone is insufficient.
 - [ ] Encrypted backup restoration and deletion-ledger reapplication tested. (Reapplication script built and tested locally, 20 Dec 2026; a real restore rehearsal is still open.)
 - [ ] Incident-response exercise completed and corrective actions closed.
 - [ ] Conditional media and CDN gates pass if those components are included.
+- [ ] Content seeded and checked after every deploy that changes content (H11, #176): `scripts/seed_destinations.py` and `scripts/seed_planner.py` run against production (never with demo data), then `scripts/check_live_advisories.py` and `scripts/check_live_planner.py` pass. The `Live content check` workflow repeats both checks daily.
 
 ### 10.3 Manual review
 

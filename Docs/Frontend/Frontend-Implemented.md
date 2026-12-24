@@ -388,6 +388,7 @@ Evidence (6 Nov 2026): `tsc -b` clean, 123 tests pass, build clean (145 KB JS gz
 | Saved-destination list read straight from the cache                                                    | `offline/savedDestinations.ts`, `offline/cacheNames.ts`, `hooks/useDestinationCatalog.ts`                      |
 | Image policy (offline / low-data / full)                                                               | `hooks/useNetworkState.ts` (`useImagePolicy`), `ui/interactive-selector.tsx`, `reviews/ReviewMediaGallery.tsx` |
 | Route code splitting                                                                                   | `App.tsx` (`lazy`), `Suspense` in `AppLayout.tsx` and `PublicLayout.tsx`                                       |
+| Guide page first paint (#233): first photo eager with high priority; map and reviews load near the screen | `DestinationBanner.tsx` (`priority`), `DestinationMap.tsx`, `common/WhenNear.tsx`, `DestinationDetailPage.tsx` |
 
 **What is cached (Platform Foundation 18.1, Security.md 7.4).** Precache: the built JavaScript, CSS, `index.html`,
 manifest and icons (40 files, 605 KiB, under the 1 MiB shell budget). Runtime, network first with a 4-second timeout:
@@ -1471,6 +1472,38 @@ Files: `frontend/src/components/destination/RatingExplainer.tsx` (new), `compone
 
 Evidence (20 Dec 2026): `npm test` 42 files, 394 tests pass (3 new); `tsc -b` clean. Headless Chrome on the dev server reading the live API (public reads only): Cox's Bazar shows the explainer with "Here: 1 counted review of the 5 needed" and "Here: 1 review averaging 3.0", the feed intro, and the card labels (four member reviews, one guest review "not in the Community Rating"); Bangla shows Bangla numerals; no horizontal overflow at 390 px; no console errors. The author view (status and eligibility lines) is covered by the unit test, not by a browser run.
 
+## 5z.30 Offline reliability: packs from an older app version (H03) (20 December 2026)
+
+Gantt H03 (owner Abdullah, with Muhtasim and Irfan): "Harden cache versioning, invalidation and storage recovery".
+Acceptance: "Old packs refresh safely; refusal/eviction handled"; note: "Test on real Android". Scope chosen by Abdullah:
+the old-format pack fix, plus a written phone checklist. Not built, by that choice: a time limit on a database open
+that another tab blocks, re-saving pack photos after a cache-version change, and the persistence warning at save time.
+
+- **Before:** a stored pack was read as it was. When the pack format (`schema_version`) changes, a pack saved by the
+  older app stays on phones, and the new readers would get a shape they do not expect.
+- **Now:** one check (`offline/packFormat.ts`, `isReadablePack`) decides whether this app can read a pack: its format
+  version and every field the readers use. Downloads pass it before storing (as before, now the same check), and
+  every read passes it: `readPack` and `listPacks` return only readable packs, so destination pages, the review feed
+  and offline lists fall back to the network or saved pages instead of showing the old copy.
+- **Needs an update:** the rest are listed by `listStoredPacks` (`splitPacks`) and shown on `/offline-packs` and in the
+  destination's save box as "Needs an update", with the old saved date and size, Update when online, and Delete (with
+  the same confirmation). The reconnect check asks the server about them too: still published → downloaded again
+  whatever the versions (`planFreshness`, `why: 'format'`); withdrawn or not found → removed with a notice naming it;
+  a failed check or download → kept. Nothing is deleted on a failed check (guideline 2, rule 10).
+- **Phone tests:** `Docs/Frontend/Offline-Frontend-Guideline.md` 9.8 (H1 to H6, with a console snippet that turns a stored
+  pack into an old-format one); not yet run.
+
+Files: `frontend/src/offline/packFormat.ts` (new), `offline/packs.ts`, `offline/packStore.ts`, `offline/freshness.ts`,
+`offline/packManager.ts`, `pages/OfflinePacksPage.tsx` (`OutdatedRow`, shared `DeletePackButton`),
+`components/offline/PackDownloadButton.tsx`; tests `offline/packFormat.test.ts` (new), `offline/freshness.test.ts`.
+
+Evidence (20 Dec 2026): `npm test` 45 files, 442 tests pass (8 new); `tsc -b` clean; build passes. Chrome on the dev
+server with the API mocked and an old-format pack written into IndexedDB: online, `/offline-packs` showed "হালনাগাদ
+দরকার" with the name, saved date and size in Bangla digits, Update and Delete; offline, the Update button went and the
+text said it updates when back online; Delete asked for confirmation; on reconnect the pack was downloaded again
+(stored format 1, new content) and the row showed "প্রস্তুত". The destination page with an old-format pack was not
+opened in the browser; `readPack` returning nothing for it is covered by a test.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | #    | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Owner                                                                                         | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
@@ -1507,18 +1540,17 @@ the protected migration workflow (PF 22); staging and production must still migr
 
 ## 8. Not implemented
 
+Checked against the code on 22 December 2026 (#179): the Turnstile widget, offline drafts, the installable app with its
+service worker and destination packs, the member review path with sign-in, registration and verification, review
+filters, appeals, reports and the staff build are implemented and were taken off this list. Sending `category_ratings`, photo upload through media intents and the public Vercel deployment were taken off
+later the same day: the review form sends both and the app is live on Vercel.
+
 | Item                                                                                                                                                                                 | Task                                                            |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
-| Cloudflare Turnstile widget. Production requires `turnstile_token`; local development has it disabled.                                                                               | R09 follow-up. Needs the site key and the CSP entry in PF 16.3. |
 | Guest scope secret with IndexedDB as the reader. `localStorage` stays the reader for M1; IndexedDB holds a write-through copy (section 5m, Decisions 2026-11-08).                    | Post-M1                                                         |
-| Offline drafts, installable PWA, service worker, destination packs                                                                                                                   | R12, R13, R15                                                   |
-| Member review path; working sign-in, registration and verification screens                                                                                                           | R05, R07, R09 (after R04)                                       |
-| Review filters, edit-pending, appeals, reports                                                                                                                                       | R09, R07, R11                                                   |
-| Staff (admin) build                                                                                                                                                                  | Gate A item "public and staff skeletons building in CI"         |
+| Review edit-pending in the member app (filters, appeals and reports are built)                                                                                                       | R09, R07, R11                                                   |
 | Self-hosted fonts (CSP `style-src 'self'`, 40 KiB Bangla font budget)                                                                                                                | F03 or R12                                                      |
 | Frontend lint in CI (unit tests now run through `npm test`)                                                                                                                          | PF 27 item 2                                                    |
-| Sending `category_ratings`; uploading photos through media intents                                                                                                                   | R07 and the media pipeline (Review.md A1, A2)                   |
-| Public deployment. `frontend/vercel.json` is ready; deploying and adding the Vercel origin to the API's `CORS_ALLOWED_ORIGINS` is with Shahriar Islam (`Architecture.md` section 5). | Interim Vercel deploy                                           |
 
 ## R07/R09 review author controls, list and filters (30 October 2026)
 
@@ -1563,7 +1595,7 @@ clean; the public build has no staff or ops code. A real-Chrome run on the local
 
 ## Three-role Chrome run: fixes (8 November 2026)
 
-Full record: [Testing-and-Implementation-Irfan.md](Testing-and-Implementation-Irfan.md).
+Full record: [Testing-and-Implementation-Irfan.md](../Testing/Testing-and-Implementation-Irfan.md).
 
 - Verification page: review-status screen while a case is pending (auto-refresh), data summary with Edit links on the
   review step.
@@ -1618,4 +1650,48 @@ appeal against a community decision shows the decided post.
   the staff queue showed nothing for community tasks; an appeal did not show the post it was about; a hidden post said
   "under review" after a moderator had decided.
 
+**Leaving the composer and coming back to the feed (20 December 2026)**
+
+- **Leaving unsent text (CF 3.5):** with unsent text in the composer, any in-app link (the sidebar, the navbar, the back
+  link) asks "Discard this post?" first; "Keep writing" keeps the text and "Discard" goes where the link pointed. The click
+  is held by `useLeaveGuard.ts` (a capture listener on the document; the decision is `leavingTo` in `logic.ts`, tested).
+  New-tab clicks, downloads and other sites are left to the browser; the browser's Back button is not caught.
+- **Back to the same place (CF 7.6):** the feed keeps its loaded pages and the post that was on screen in the in-memory
+  cache when it is left (`useCursorList` with `keepFor`, `readScrollSpot`, `scrollBackTo`). Back within 5 minutes shows
+  them without a request, at the same height; any other way in loads afresh. Posting, replying, accepting, withdrawing,
+  reporting and blocking clear the saved feed.
+- Evidence: `npm test` 44 files, 431 tests pass (3 new); `tsc -b` clean; build passes. Chrome on the dev server with the API mocked (a
+  member, 40 posts in two pages): after "Show more" and opening post 30, Back put post 30 at the same height at 1280 px
+  (191 px from the top before and after) and 390 px (239 and 239) with no new request; a link back into the feed fetched
+  again from the top. In the composer, a sidebar link with unsent text was held and the question took focus; "Keep writing"
+  kept the text, "Discard" opened the link's page, and a clean form left without asking.
+
+**New posts on return (20 December 2026)**
+
+- After more than 2 minutes away, the feed checks its first page quietly instead of reloading: loaded "Show more" pages
+  and the reading position stay, posts on screen update in place, and newer posts wait behind a "{n} new posts" button
+  (CF 6.4, 7.6; `newAtTop` in `logic.ts`, `CommunityFeed` in `CommunityPages.tsx`). More than a page of new posts shows
+  "20+ new posts" and reloads the list.
+- Evidence: `npm test` 44 files, 434 tests pass (3 new); `tsc -b` clean; build passes. Chrome on the dev server with the API
+  mocked (40 posts in two pages, then 3 newer ones): the post being read stayed at the same height when the button
+  appeared; the button sat under the navbar; tapping it gave 43 posts with the 3 new ones first, focus on the list and the
+  Bangla announcement; nothing new showed no button; 33 new posts showed "20+" and reloaded; a reply count changed in place.
+
 **Still open:** the items CF section 0 lists as not built; tests with a screen reader and on real phones.
+
+## Screens that explain themselves (23 December 2026; #198, #200, #203, #208, #210, #222)
+
+- **Verify phone (#200):** `PhoneField` (`components/common`, rules in `utils/phone.ts`) has a country list and says a wrong
+  operator prefix while typing. Only Bangladesh can be picked for now. "Send code" waits for a full number, then counts down
+  to the next code (also after a reload, a changed number or a refusal by the server). "Change number" asks once, then calls
+  `DELETE /verifications/{id}/phone`.
+- **Emergency contact (#198, #203):** relationship is a list with "Other", numbers abroad are accepted, Save waits until all
+  three answers are complete, and the page says who sees the contact and when. Review says "Skipped" only after a skip.
+- **Moderators' decisions (#208):** `DecisionDetails` shows the post's title, the reason and the moderator's note in the bell,
+  the inbox, the post page, "My posts here" and the appeal form (which also names the community and the decision date).
+- **Share link (#210):** `/communities/join` shows the community, its owner and its size before anything is sent. A dead link
+  is said at once; a member gets a link to the community, and someone who already asked is told so.
+- **Requests to join a tour (#222):** `RequestCard` is used on the dashboard, `/tours/requests` and the Tourmates tab, where
+  requests now have their own "Requests (n)" section above the members.
+- Evidence: `npm test` 80 files, 719 tests pass; `tsc -b` clean; build passes. Chrome against a local API and database, in
+  Bangla and English, at desktop width and about 380 px, light and dark.

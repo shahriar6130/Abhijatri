@@ -58,6 +58,19 @@ export function formatDateTime(isoTimestamp: string, language: Language): string
   }).format(date);
 }
 
+/** How long ago, in words ("2 hours ago"); older than a week reads as its date. */
+export function formatRelative(isoTimestamp: string, language: Language, now: Date = new Date()): string {
+  const date = new Date(isoTimestamp);
+  if (Number.isNaN(date.getTime())) return '';
+  const minutes = Math.max(0, Math.floor((now.getTime() - date.getTime()) / 60_000));
+  if (minutes < 1) return language === 'bn' ? 'এইমাত্র' : 'just now';
+  const words = new Intl.RelativeTimeFormat(locale(language), { numeric: 'always' });
+  if (minutes < 60) return words.format(-minutes, 'minute');
+  if (minutes < 24 * 60) return words.format(-Math.floor(minutes / 60), 'hour');
+  const days = Math.floor(minutes / (24 * 60));
+  return days <= 7 ? words.format(-days, 'day') : formatTimestamp(isoTimestamp, language);
+}
+
 /** Today in the display time zone as `YYYY-MM-DD` (the guest footprint counts one visit per day). */
 export function currentDisplayDate(now: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', {

@@ -13,7 +13,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Header, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from app import abuse, media, rating_integrity, reasons, report_reasons, review_lists
@@ -27,6 +27,7 @@ from app.errors import ApiError
 from app.models import (
     Appeal,
     AuditEvent,
+    Destination,
     EnforcementCase,
     ModerationDecision,
     ModerationTask,
@@ -194,18 +195,36 @@ def queue(
     session: DbSession,
     task_type: Annotated[str | None, Query(pattern="^(review_moderation|report|verification|appeal|enforcement|community_content|community_report)$")] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    after: Annotated[str | None, Query(max_length=200)] = None,
 ) -> dict[str, Any]:
+    """Open tasks in queue order, one page at a time (#152). ``next_cursor`` reaches the tasks after this page
+    and ``total_open`` counts every open task under the same filter, so nothing waits unseen past the first page."""
+    open_tasks = [ModerationTask.status == "open"]
+    if task_type:
+        open_tasks.append(ModerationTask.task_type == task_type)
     statement = (
         select(ModerationTask)
-        .where(ModerationTask.status == "open")
+        .where(*open_tasks)
         .order_by(ModerationTask.priority.desc(), ModerationTask.created_at.asc(), ModerationTask.id.asc())
-        .limit(limit)
+        .limit(limit + 1)
     )
-    if task_type:
-        statement = statement.where(ModerationTask.task_type == task_type)
+    if after:
+        priority, created_at, task_id = _decode_queue_cursor(after)
+        # Keyset on (priority desc, created_at asc, id asc): the rows strictly after the cursor's row.
+        statement = statement.where(
+            or_(
+                ModerationTask.priority < priority,
+                and_(ModerationTask.priority == priority, ModerationTask.created_at > created_at),
+                and_(ModerationTask.priority == priority, ModerationTask.created_at == created_at, ModerationTask.id > task_id),
+            )
+        )
+    rows = list(session.scalars(statement))
+    has_more = len(rows) > limit
+    rows = rows[:limit]
+    total_open = session.scalar(select(func.count()).select_from(ModerationTask).where(*open_tasks)) or 0
     now = datetime.now(UTC)
     items: list[dict[str, Any]] = []
-    for task in session.scalars(statement):
+    for task in rows:
         item = tasks.serialize(task, include_lease_token=task.claimed_by == principal.user.id)
         item["claimable"] = (
             (task.required_role == "moderator" or principal.role == "superadmin")
@@ -218,7 +237,33 @@ def queue(
             item["claimable"] = bool(item["claimable"]) and not subject["original_decider_is_you"]
         item["subject"] = subject
         items.append(item)
-    return {"items": items, "generated_at": now.isoformat()}
+    next_cursor = _encode_queue_cursor(rows[-1]) if has_more and rows else None
+    return {"items": items, "next_cursor": next_cursor, "total_open": total_open, "generated_at": now.isoformat()}
+
+
+def _encode_queue_cursor(task: ModerationTask) -> str:
+    raw = f"{task.priority}|{task.created_at.isoformat()}|{task.id}"
+    return base64.urlsafe_b64encode(raw.encode()).decode().rstrip("=")
+
+
+def _decode_queue_cursor(cursor: str) -> tuple[int, datetime, uuid.UUID]:
+    try:
+        raw = base64.urlsafe_b64decode(cursor + "=" * (-len(cursor) % 4)).decode()
+        priority, timestamp, task_id = raw.split("|")
+        moment = datetime.fromisoformat(timestamp)
+        if moment.tzinfo is None:
+            moment = moment.replace(tzinfo=UTC)
+        return int(priority), moment, uuid.UUID(task_id)
+    except (ValueError, UnicodeDecodeError) as error:
+        raise ApiError("INVALID_CURSOR") from error
+
+
+def _destination_summary(session: Session, destination_id: uuid.UUID | None) -> dict[str, str] | None:
+    """The place a review is about, so staff can tell similar tasks apart in the queue (#165)."""
+    destination = session.get(Destination, destination_id) if destination_id else None
+    if destination is None:
+        return None
+    return {"id": str(destination.id), "name_bn": destination.name_bn, "name_en": destination.name_en}
 
 
 def _subject_summary(session: Session, task: ModerationTask) -> dict[str, Any] | None:
@@ -240,6 +285,7 @@ def _subject_summary(session: Session, task: ModerationTask) -> dict[str, Any] |
             "title": revision.title,
             "body": revision.body,
             "author": "guest" if review.is_guest else "member",
+            "destination": _destination_summary(session, review.destination_id),
             "guest_display_name": review.guest_display_name,
             "guest_tag": review.guest_tag,
             # The seven ratings the overall rating is calculated from (Review.md A6); older reviews may have fewer.
@@ -277,6 +323,8 @@ def _subject_summary(session: Session, task: ModerationTask) -> dict[str, Any] |
             "review_status": reported.status.value if reported else None,
             "review_version": reported.version if reported else None,
             "review_title": reported_revision.title if reported_revision else None,
+            "review_author": ("guest" if reported.is_guest else "member") if reported else None,
+            "destination": _destination_summary(session, reported.destination_id) if reported else None,
             "review_body": reported_revision.body if reported_revision else None,
             "created_at": report.created_at.isoformat(),
         }

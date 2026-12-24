@@ -271,3 +271,18 @@ export function errorText(error: unknown, lang: Lang): string {
       return t(`ত্রুটি: ${error.code}`, `Error: ${error.code}`);
   }
 }
+
+/**
+ * How long a task has waited, short enough for a queue row (#165): "12 min", "3 h", "2 days".
+ * Bangla uses Bangla digits.
+ */
+export function waitingFor(createdAt: string, now: number, lang: Lang): string {
+  const minutes = Math.max(0, Math.floor((now - Date.parse(createdAt)) / 60_000));
+  const digits = (n: number) => (lang === 'bn' ? String(n).replace(/[0-9]/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]) : String(n));
+  if (Number.isNaN(minutes)) return '';
+  if (minutes < 60) return lang === 'bn' ? `${digits(minutes)} মিনিট` : `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 48) return lang === 'bn' ? `${digits(hours)} ঘণ্টা` : `${hours} h`;
+  const days = Math.floor(hours / 24);
+  return lang === 'bn' ? `${digits(days)} দিন` : `${days} days`;
+}

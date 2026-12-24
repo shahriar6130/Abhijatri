@@ -51,7 +51,8 @@ These four rules follow from the rest of Abhijatri and are what a generic forum 
 
 - A private community is invisible to non-members. Its pages and APIs return `404 NOT_FOUND` to anyone who is not an
   active member, so its existence is not leaked (Security.md 4.1). Only its name and short description are shown on an
-  invitation.
+  invitation. A Verified Member who holds the working share link sees, before asking to join, its name, description,
+  destination, member count and the owner's display name with their badge, and nothing else (#210).
 - A Verified Member may own at most 3 private communities. A private community has at most 200 active members. Both
   limits are configuration values.
 - An owner can transfer ownership to another active member, or archive the community. Platform staff can archive any
@@ -166,7 +167,8 @@ sends `expected_version` (API.md 1). Every response is `Cache-Control: no-store`
 | `POST /communities/{slug}/share-link` (rotates the link; the old one stops working)                                 | Owner                        |
 
 The share link carries a random token in the JSON body of the join request, never in a logged query string. It lets a
-Verified Member _request_ to join; it never admits them by itself.
+Verified Member _request_ to join; it never admits them by itself. `POST /communities/{slug}/share-link/preview`, also
+with the token in the body, says what the link opens (section 2).
 
 **Staff routes (staff session)**
 

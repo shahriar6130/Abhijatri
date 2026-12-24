@@ -25,7 +25,10 @@ is retired (never deleted). Loading a research file also switches off items of t
 no longer lists and that only ever had demo prices; staff items and items with researched prices are kept.
 A research holiday replaces the demo one on the same day.
 Every record passes the same contract as staff edits (Cost-Planner.md 4).
-Demo files (``"is_demo": true``) are refused when the app runs in production.
+Demo files (``"is_demo": true``) are refused when the app runs in production, and ``scripts/seed_planner.py``
+refuses them for any database that is not on this machine (#175: a local run with ``APP_ENV=development`` and the
+production ``DATABASE_URL`` once loaded them into production). A production server never prices with demo
+records even if some are present (``catalogue.demo_allowed``).
 """
 
 from __future__ import annotations
@@ -95,12 +98,18 @@ class SeedItem(_Model):
     description_bn: str | None = None
     description_en: str | None = None
     sort_order: int = Field(default=0, ge=0)
+    fixed_days: int | None = Field(default=None, ge=1, le=R.MAX_DAYS, description="#249: fits only trips of this length")
+    fixed_nights: int | None = Field(default=None, ge=0, le=R.MAX_DAYS)
     records: list[SeedRecord] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _group_iff_choice(self) -> SeedItem:
         if (self.selection == "choice") != (self.choice_group is not None):
             raise ValueError(f"{self.item_key}: choice_group is required exactly when selection is 'choice'")
+        if (self.fixed_days is None) != (self.fixed_nights is None):
+            raise ValueError(f"{self.item_key}: fixed_days and fixed_nights go together")
+        if self.fixed_days is not None and self.fixed_nights is not None and self.fixed_nights > self.fixed_days:
+            raise ValueError(f"{self.item_key}: fixed_nights cannot exceed fixed_days")
         return self
 
 

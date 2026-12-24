@@ -2,11 +2,12 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Scale } from 'lucide-react';
 import { getMyAppeals, submitAppeal, withdrawAppeal } from '../api/account';
 import { Notice, accountErrorMessage, linkClass, primaryButtonClass } from '../components/auth/AccountUi';
+import { DecisionDetails } from '../components/common/DecisionDetails';
 import { LoadingState, AccountNeedsConnection } from '../components/common/StatusViews';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
 import type { AppealView, AppealableDecision } from '../types';
-import { formatNumber, formatTimestamp } from '../utils/format';
+import { formatNumber, formatTimestamp, pick } from '../utils/format';
 import { SignInLink } from '../components/common/SignInLink';
 
 /**
@@ -106,8 +107,14 @@ export const AppealsPage: React.FC = () => {
         {openDecisions.map((decision) => (
           <div key={decision.target_id} className="tonal-card p-4 flex flex-col gap-2">
             <p className="text-sm font-bold">{t(...decisionText(decision))}</p>
+            {decision.decision && (
+              <blockquote className="border-s-4 border-forest-primary/50 ps-3 text-sm flex flex-col gap-0.5">
+                <DecisionDetails about={{ subject: decision.subject, decision: decision.decision, reason: decision.reason ?? null, note: decision.note ?? null }} />
+                {decision.subject?.community && <span><span className="font-semibold">{t('কমিউনিটি', 'Community')}:</span> {pick(language, decision.subject.community.name_bn, decision.subject.community.name_en)}</span>}
+              </blockquote>
+            )}
             <p className="text-xs text-on-surface-variant dark:text-on-dark-muted">
-              {t('শেষ সময়', 'Deadline')}: {formatTimestamp(decision.deadline_at, language)}
+              {t('সিদ্ধান্ত', 'Decided')}: {formatTimestamp(decision.decided_at, language)} · {t('শেষ সময়', 'Deadline')}: {formatTimestamp(decision.deadline_at, language)}
             </p>
             <label htmlFor={`reason-${decision.target_id}`} className="text-xs font-bold">{t('কেন সিদ্ধান্তটি ভুল (কমপক্ষে ১০ অক্ষর)', 'Why the decision is wrong (at least 10 characters)')}</label>
             <textarea

@@ -1,0 +1,32 @@
+DEF-01 evidence: production cost planner catalogue (captured 2026-12-22T09:52:47Z, read-only GET)
+
+$ curl https://abhijatri-backend.up.railway.app/api/v1/planner/destinations/a3933bfe-c594-5826-ac28-f889ab588737/options  (summary)
+is_demo = True | catalogue_version = 6639cb06148e9eab5447919162a8b4f5844457bc3a2e85ad97df553d319521a3
+  meals            standard  per_meal     expected    350  community_report   verified 2026-11-25
+  arrival-transfer standard  per_trip     expected    500  community_report   verified 2026-11-25
+  himchari-entry   standard  per_entry    expected     50  official           verified 2026-11-25
+  bus-dhaka        standard  per_person   expected   1500  verified_operator  verified 2026-11-25
+  flight-dhaka     standard  per_person   expected   6500  verified_operator  verified 2026-11-25
+  hotel-room       standard  per_room     expected   4000  community_report   verified 2026-11-25
+  cng-day          standard  per_vehicle  expected   1800  community_report   verified 2026-11-25
+  parasailing      standard  per_person   expected   2000  verified_operator  verified 2026-11-25
+
+Same request on a local build of main (2a11bcf) seeded with backend/scripts/seed_planner.py (researched files):
+is_demo = False | catalogue_version = a2709166efaebd5ed3a319a21b48223d8024982a6bdf002500e4b09fb7ca2a2a
+  meals            standard  per_meal     expected    600  community_report   verified 2026-11-26
+  arrival-transfer standard  per_group    expected    400  community_report   verified 2026-11-26
+  bus-dhaka        standard  per_person   expected   3200  community_report   verified 2026-11-21
+  train-dhaka      standard  per_person   expected   2890  official           verified 2026-11-26
+  flight-dhaka     standard  per_person   expected  11300  community_report   verified 2026-11-26
+  hotel-room       standard  per_room     expected   4800  verified_operator  verified 2026-12-07
+  cng-day          standard  per_vehicle  expected   1500  community_report   verified 2026-11-26
+  himchari-entry   standard  per_entry    expected     40  community_report   verified 2026-11-26
+
+'parasailing' appears only in backend/scripts/planner_seed/demo.json:
+backend/scripts/planner_seed/bandarban.json:0
+backend/scripts/planner_seed/calendar.json:0
+backend/scripts/planner_seed/coxs-bazar.json:0
+backend/scripts/planner_seed/demo.json:1
+backend/scripts/planner_seed/sajek-valley.json:0
+backend/scripts/planner_seed/sundarbans.json:0
+backend/scripts/planner_seed/sylhet.json:0

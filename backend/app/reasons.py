@@ -163,6 +163,20 @@ def is_valid(group: str, code: str) -> bool:
     return code in codes(group) if strict else True
 
 
+def review_decision_label(code: str | None) -> dict[str, str] | None:
+    """The sentence staff chose for a review decision, in both languages, for the author (#160).
+
+    Looks in the review decision groups; a code no longer listed (an old decision) falls back to the code itself.
+    """
+    if not code:
+        return None
+    for group in DECISION_GROUP.values():
+        found = next((r for r in GROUPS[group][1] if r.code == code), None)
+        if found is not None:
+            return {"code": found.code, "bn": found.bn, "en": found.en}
+    return {"code": code, "bn": code, "en": code}
+
+
 def catalogue() -> dict[str, object]:
     return {
         group: {"strict": strict, "reasons": [{"code": r.code, "bn": r.bn, "en": r.en} for r in reasons]}

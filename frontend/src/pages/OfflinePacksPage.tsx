@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, CheckCircle2, DownloadCloud, HardDrive, Loader2, RefreshCw, Trash2, X } from 'lucide-react';
+import { AlertTriangle, Calculator, CheckCircle2, DownloadCloud, HardDrive, Loader2, RefreshCw, Trash2, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useOfflinePacks } from '../hooks/useOfflinePacks';
 import { useOnlineStatus } from '../hooks/useNetworkState';
@@ -11,7 +11,10 @@ import type { DestinationSummary } from '../types';
 import { isPackExpired } from '../offline/packAdapter';
 import { readStorageStatus, type StorageStatus } from '../offline/storageStatus';
 import type { StoredPack } from '../offline/db';
+import type { OutdatedPack } from '../offline/packStore';
 import { ErrorState, LoadingState } from '../components/common/StatusViews';
+import { useEstimateOwner } from '../components/planner/KeptEstimates';
+import { readEstimates } from '../offline/estimateStore';
 import { FAILURE_TEXT, formatSize } from '../components/offline/packText';
 import { formatNumber, formatTimestamp, pick, pickLang } from '../utils/format';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -27,13 +30,17 @@ import {
 } from '@/components/ui/dialog';
 
 /** Persistence and space used (PF 18.2; Offline-Frontend-Guideline 4.4). Never claims durability that was refused. */
-const StorageCard: React.FC<{ packCount: number }> = ({ packCount }) => {
-  const { language, t } = useLanguage();
+/** #232: read with the packs, so the card is in the page's first frame instead of popping in afterwards. */
+function useStorageStatus(packCount: number | null): StorageStatus | null {
   const [status, setStatus] = useState<StorageStatus | null>(null);
   useEffect(() => {
-    void readStorageStatus().then(setStatus);
+    void readStorageStatus().then(setStatus); // a later read keeps the card on screen until the new answer
   }, [packCount]);
-  if (!status) return null;
+  return status;
+}
+
+const StorageCard: React.FC<{ status: StorageStatus }> = ({ status }) => {
+  const { language, t } = useLanguage();
   return (
     <section aria-labelledby="storage-heading" className="tonal-card p-5 flex flex-col gap-2">
       <h2 id="storage-heading" className="inline-flex items-center gap-2 text-sm font-bold font-title text-foreground">
@@ -59,7 +66,44 @@ const StorageCard: React.FC<{ packCount: number }> = ({ packCount }) => {
   );
 };
 
-const PackRow: React.FC<{ stored: StoredPack }> = ({ stored }) => {
+/** Delete with a confirmation (Offline-Frontend-Guideline 5.7): removes only this pack. */
+const DeletePackButton: React.FC<{ destinationId: string; name: string; busy: boolean }> = ({ destinationId, name, busy }) => {
+  const { t } = useLanguage();
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button type="button" size="sm" variant="ghost" disabled={busy} className="text-destructive hover:text-destructive">
+          <Trash2 aria-hidden="true" />
+          {t('মুছুন', 'Delete')}
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t(`${name}-এর অফলাইন প্যাক মুছবেন?`, `Delete the offline pack for ${name}?`)}</DialogTitle>
+          <DialogDescription>
+            {t(
+              'শুধু এই প্যাকটি এই ডিভাইস থেকে মুছে যাবে। ইন্টারনেট ছাড়া গাইডটি আর খোলা যাবে না, যদি না আবার সংরক্ষণ করেন।',
+              'Only this pack is removed from this device. Without internet the guide will not open unless you save it again.',
+            )}
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button type="button" variant="outline">{t('বাতিল', 'Cancel')}</Button>
+          </DialogClose>
+          <DialogClose asChild>
+            <Button type="button" variant="destructive" onClick={() => void removePack(destinationId)}>
+              <Trash2 aria-hidden="true" />
+              {t('মুছুন', 'Delete')}
+            </Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+const PackRow: React.FC<{ stored: StoredPack; estimated: boolean }> = ({ stored, estimated }) => {
   const { language, t } = useLanguage();
   const online = useOnlineStatus();
   const { jobs } = useOfflinePacks();
@@ -103,42 +147,66 @@ const PackRow: React.FC<{ stored: StoredPack }> = ({ stored }) => {
         <Link to={`/destinations/${stored.destination_id}`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
           {t('খুলুন', 'Open')}
         </Link>
+        {estimated && (
+          <Link to={`/planner?saved=${encodeURIComponent(stored.destination_id)}`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+            <Calculator aria-hidden="true" />
+            {t('রাখা খরচের হিসাব', 'Kept cost estimate')}<span className="sr-only"> {name}</span>
+          </Link>
+        )}
         {online && (
           <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => void download(stored.destination_id)}>
             <RefreshCw aria-hidden="true" />
             {t('হালনাগাদ', 'Update')}
           </Button>
         )}
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button type="button" size="sm" variant="ghost" disabled={busy} className="text-destructive hover:text-destructive">
-              <Trash2 aria-hidden="true" />
-              {t('মুছুন', 'Delete')}
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>{t(`${name}-এর অফলাইন প্যাক মুছবেন?`, `Delete the offline pack for ${name}?`)}</DialogTitle>
-              <DialogDescription>
-                {t(
-                  'শুধু এই প্যাকটি এই ডিভাইস থেকে মুছে যাবে। ইন্টারনেট ছাড়া গাইডটি আর খোলা যাবে না, যদি না আবার সংরক্ষণ করেন।',
-                  'Only this pack is removed from this device. Without internet the guide will not open unless you save it again.',
-                )}
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <DialogClose asChild>
-                <Button type="button" variant="outline">{t('বাতিল', 'Cancel')}</Button>
-              </DialogClose>
-              <DialogClose asChild>
-                <Button type="button" variant="destructive" onClick={() => void removePack(stored.destination_id)}>
-                  <Trash2 aria-hidden="true" />
-                  {t('মুছুন', 'Delete')}
-                </Button>
-              </DialogClose>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <DeletePackButton destinationId={stored.destination_id} name={name} busy={busy} />
+      </div>
+    </li>
+  );
+};
+
+/**
+ * A stored pack this app version cannot read (H03; packFormat.ts): saved by an older version, or damaged. It is never
+ * opened; Update downloads it again (the reconnect check also does). Delete removes it.
+ */
+const OutdatedRow: React.FC<{ old: OutdatedPack }> = ({ old }) => {
+  const { language, t } = useLanguage();
+  const online = useOnlineStatus();
+  const { jobs } = useOfflinePacks();
+  const job = jobs[old.destination_id];
+  const busy = job?.status === 'downloading';
+  const name = old.name_bn && old.name_en ? pick(language, old.name_bn, old.name_en) : (old.name_en ?? old.name_bn ?? t('একটি সংরক্ষিত গন্তব্য', 'A saved destination'));
+  return (
+    <li className="tonal-card p-5 flex flex-col gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-lg font-bold font-title text-foreground [overflow-wrap:anywhere]">{name}</p>
+          {old.downloaded_at && (
+            <p className="text-xs text-muted-foreground">
+              {t('সংরক্ষণ', 'Saved')}: {formatTimestamp(old.downloaded_at, language)}
+              {old.size_bytes !== null && ` · ${formatSize(old.size_bytes, language)}`}
+            </p>
+          )}
+        </div>
+        <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
+          {busy ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : <AlertTriangle size={14} aria-hidden="true" />}
+          {busy ? t('হালনাগাদ হচ্ছে…', 'Updating…') : t('হালনাগাদ দরকার', 'Needs an update')}
+        </p>
+      </div>
+      <p className="text-sm text-foreground">
+        {online
+          ? t('অ্যাপের পুরনো সংস্করণে সংরক্ষিত, তাই এই সংস্করণে খোলা যায় না। হালনাগাদ করলে আবার পড়া যাবে।', "Saved by an older version of the app, so this version can't open it. Update it to read it again.")
+          : t('অ্যাপের পুরনো সংস্করণে সংরক্ষিত, তাই এই সংস্করণে খোলা যায় না। ইন্টারনেট পেলে নিজে থেকেই হালনাগাদ হবে।', "Saved by an older version of the app, so this version can't open it. It updates itself when you are back online.")}
+      </p>
+      {job?.status === 'failed' && <p role="alert" className="text-xs text-destructive">{t(...FAILURE_TEXT[job.reason])}</p>}
+      <div className="flex flex-wrap gap-2">
+        {online && (
+          <Button type="button" size="sm" disabled={busy} onClick={() => void download(old.destination_id)}>
+            <RefreshCw aria-hidden="true" />
+            {t('হালনাগাদ', 'Update')}
+          </Button>
+        )}
+        <DeletePackButton destinationId={old.destination_id} name={name} busy={busy} />
       </div>
     </li>
   );
@@ -186,7 +254,8 @@ const SaveRow: React.FC<{ destination: DestinationSummary }> = ({ destination })
           <Button type="button" size="sm" onClick={() => void download(destination.id)}>
             {failed ? <RefreshCw aria-hidden="true" /> : <DownloadCloud aria-hidden="true" />}
             {failed ? t('আবার চেষ্টা করুন', 'Try again') : t('সংরক্ষণ করুন', 'Save')}
-            {size !== null && ` (${formatSize(size, language)})`}
+            {/* #232: the size's room is kept (invisible) until it arrives, so the button doesn't widen and wrap. */}
+            {size !== null ? ` (${formatSize(size, language)})` : <span className="invisible" aria-hidden="true">{` (${formatSize(999 * 1024, language)})`}</span>}
           </Button>
         )}
       </div>
@@ -271,7 +340,14 @@ const SaveDestinations: React.FC<{ saved: Set<string> }> = ({ saved }) => {
 export const OfflinePacksPage: React.FC = () => {
   const { t } = useLanguage();
   const online = useOnlineStatus();
-  const { packs, storage } = useOfflinePacks();
+  const { packs, outdated, storage } = useOfflinePacks();
+  const storageStatus = useStorageStatus(packs?.length ?? null);
+  // #232: the page body waits for both, so nothing below the packs is pushed down when the storage card arrives.
+  const ready = packs !== null && storageStatus !== null;
+  // Destinations with a cost estimate kept on this phone link to it, so the pack and the estimate travel together (#181).
+  const owner = useEstimateOwner();
+  const [estimated, setEstimated] = useState<Set<string>>(new Set());
+  useEffect(() => { if (owner) void readEstimates(owner).then((rows) => setEstimated(new Set(rows.map((row) => row.destination_id)))); }, [owner]);
 
   return (
     <div className="flex flex-col gap-6 pb-12">
@@ -288,13 +364,13 @@ export const OfflinePacksPage: React.FC = () => {
         </p>
       </div>
 
-      {packs === null && <LoadingState />}
+      {!ready && <LoadingState />}
 
-      {packs !== null && storage !== 'ok' && (
+      {ready && storage !== 'ok' && (
         <p role="alert" className="tonal-card p-5 text-sm text-foreground">{t(...FAILURE_TEXT[storage])}</p>
       )}
 
-      {packs !== null && storage === 'ok' && packs.length === 0 && (
+      {ready && storage === 'ok' && packs.length === 0 && outdated.length === 0 && (
         <div role="status" className="tonal-card p-10 flex flex-col items-center gap-3 text-center">
           <DownloadCloud size={28} className="text-primary" aria-hidden="true" />
           <p className="text-base font-bold font-title text-foreground">{t('এখনো কোনো প্যাক সংরক্ষিত নেই', 'No packs saved yet')}</p>
@@ -306,19 +382,26 @@ export const OfflinePacksPage: React.FC = () => {
         </div>
       )}
 
-      {packs !== null && packs.length > 0 && (
+      {ready && outdated.length > 0 && (
+        <ul className="flex flex-col gap-3">
+          {outdated.map((old) => <OutdatedRow key={old.destination_id} old={old} />)}
+        </ul>
+      )}
+
+      {ready && packs.length > 0 && (
         <ul className="flex flex-col gap-3">
           {[...packs]
             .sort((a, b) => a.pack.destination.name_en.localeCompare(b.pack.destination.name_en))
             .map((stored) => (
-              <PackRow key={stored.destination_id} stored={stored} />
+              <PackRow key={stored.destination_id} stored={stored} estimated={estimated.has(stored.destination_id)} />
             ))}
         </ul>
       )}
 
-      {packs !== null && storage === 'ok' && online && <SaveDestinations saved={new Set(packs.map((p) => p.destination_id))} />}
+      {/* #232: storage sits under the saved packs and above the list that loads later, which can no longer push it. */}
+      {ready && <StorageCard status={storageStatus} />}
 
-      {packs !== null && <StorageCard packCount={packs.length} />}
+      {ready && storage === 'ok' && online && <SaveDestinations saved={new Set([...packs.map((p) => p.destination_id), ...outdated.map((p) => p.destination_id)])} />}
     </div>
   );
 };

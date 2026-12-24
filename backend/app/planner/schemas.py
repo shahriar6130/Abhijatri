@@ -197,6 +197,28 @@ class EstimateResult(BaseModel):
     disclaimer: Bilingual
 
 
+CompareChange = Literal["tier", "intercity_transport", "accommodation", "local_transport"]
+
+
+class Alternative(BaseModel):
+    """The same trip with one change: another tier, or another option in one choice group (#253)."""
+
+    change: CompareChange
+    key: str = Field(description="The tier, or the item key of the other option")
+    name: Bilingual
+    display_total: DisplayRange
+    difference: int = Field(description="Expected display total minus the current one, in BDT; negative saves money")
+    incomplete: bool = Field(description="Some costs of this alternative have no price (D7)")
+
+
+class CompareResult(BaseModel):
+    rules_version: str
+    catalogue_version: str
+    base_display_total: DisplayRange
+    base_incomplete: bool
+    alternatives: list[Alternative]
+
+
 class RulesResponse(BaseModel):
     rules_version: str
     limits: dict[str, list[int] | int]
@@ -244,6 +266,8 @@ class OptionItem(BaseModel):
     category: R.Category
     category_label: Bilingual
     tiers: list[OptionTier]
+    fixed_days: int | None = Field(default=None, description="#249: only for trips of exactly this many days")
+    fixed_nights: int | None = None
 
 
 class OptionGroup(BaseModel):
@@ -270,6 +294,23 @@ class OptionsResponse(BaseModel):
     defaults: dict[str, int | None]
     season_dates: list[SeasonDay]
     as_of: date
+
+
+class PackCosts(BaseModel):
+    """The destination's published planner prices inside an offline pack (#181, Proposal FR10 and US3).
+
+    The same items, tiers and display ranges as ``GET /planner/destinations/{id}/options``, evaluated on the
+    pack's ``generated_on`` date (``freshness`` included), without the request-only fields (``destination``,
+    ``defaults``, ``as_of``). A device shows them offline next to the traveller's last estimate. It is
+    ``null`` in a pack when the destination has no price list.
+    """
+
+    catalogue_version: str
+    rules_version: str
+    is_demo: bool
+    tiers: list[R.Tier]
+    groups: list[OptionGroup]
+    season_dates: list[SeasonDay]
 
 
 # ---- destination suggestions ---------------------------------------------------------------------------------

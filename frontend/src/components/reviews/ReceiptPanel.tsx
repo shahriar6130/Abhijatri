@@ -32,6 +32,11 @@ export const ReceiptPanel: React.FC<{ review: SubmittedReview; onDone: () => voi
   const keepDays = formatNumber(RECEIPT_KEEP_DAYS, language);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
+  // A member finds the review in My reviews, so there is no receipt to keep: the copy on this device goes now (#162).
+  useEffect(() => {
+    if (review.member && review.clientDraftId) void deleteDraft(review.clientDraftId);
+  }, [review.member, review.clientDraftId]);
+
   // Move focus to the result so keyboard and screen-reader users land on the receipt.
   useEffect(() => {
     headingRef.current?.focus();
@@ -85,7 +90,14 @@ export const ReceiptPanel: React.FC<{ review: SubmittedReview; onDone: () => voi
           )}
         </p>
       )}
-      <p className="text-sm font-body text-on-surface dark:text-on-dark">
+      {review.member && (
+        <p className="text-sm font-body text-on-surface dark:text-on-dark">
+          {t('রিভিউটি আপনার অ্যাকাউন্টে যুক্ত হয়েছে। এর অবস্থা দেখতে বা সম্পাদনা করতে ', 'The review is saved to your account. To follow its status or edit it, open ')}
+          <Link to="/account/reviews" className="font-semibold text-primary underline underline-offset-2">{t('আমার রিভিউ', 'My reviews')}</Link>
+          {t(' খুলুন।', '.')}
+        </p>
+      )}
+      {!review.member && <p className="text-sm font-body text-on-surface dark:text-on-dark">
         {review.clientDraftId
           ? t(
               `নিচের রিসিপ্টটি এখনই সংরক্ষণ করুন। নিচে নিশ্চিত না করা পর্যন্ত এটি এই ডিভাইসে রাখা থাকবে, সর্বোচ্চ ${keepDays} দিন; তারপর মুছে যাবে। হারালে পুনরুদ্ধার করা যাবে না।`,
@@ -95,7 +107,7 @@ export const ReceiptPanel: React.FC<{ review: SubmittedReview; onDone: () => voi
               'নিচের রিসিপ্টটি এখনই সংরক্ষণ করুন। এটি আর দেখানো হবে না এবং হারালে পুনরুদ্ধার করা যাবে না।',
               'Save the receipt below now. It will not be shown again and cannot be recovered if lost.',
             )}
-      </p>
+      </p>}
       {review.editedAfterFirstSend && (
         <p role="status" className="flex items-start gap-2 p-3 rounded-xl border border-amber-300 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 text-sm text-amber-900 dark:text-amber-100">
           <Info size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
@@ -135,6 +147,7 @@ export const ReceiptPanel: React.FC<{ review: SubmittedReview; onDone: () => voi
         </div>
       )}
 
+      {!review.member && <>
       <dl className="p-4 rounded-xl bg-white dark:bg-dark-surface-2 border border-primary/30 font-mono text-xs text-on-surface dark:text-on-dark flex flex-col gap-2 break-all">
         <div>
           <dt className="font-sans font-bold text-on-surface-variant dark:text-on-dark-muted">{t('রিভিউ আইডি', 'Review ID')}</dt>
@@ -164,10 +177,11 @@ export const ReceiptPanel: React.FC<{ review: SubmittedReview; onDone: () => voi
         <input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} className="mt-0.5 h-5 w-5 accent-forest-primary dark:accent-neon-lime" />
         <span>{t('আমি রিসিপ্টটি নিরাপদে সংরক্ষণ করেছি।', 'I have saved the receipt somewhere safe.')}</span>
       </label>
+      </>}
       <button
         type="button"
         onClick={() => void finish()}
-        disabled={!saved || finishing}
+        disabled={(!saved && !review.member) || finishing}
         className="self-start min-h-[44px] px-5 rounded-full bg-forest-primary text-white dark:bg-neon-lime dark:text-dark-bg-base text-xs font-bold font-title disabled:opacity-50"
       >
         {t('সম্পন্ন', 'Done')}

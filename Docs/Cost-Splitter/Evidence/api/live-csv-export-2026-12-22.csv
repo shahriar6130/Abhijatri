@@ -1,0 +1,14 @@
+type,date,description,category,amount_bdt,split,Shahriar,Rafi,Tania,Rafi
+expense,2026-12-22,T1 equal 1000 by 3,Food,1000.00,EQUAL,666.66,-333.33,-333.33,0.00
+expense,2026-12-22,T2 1001 equal by 4,Food,1001.00,EQUAL,750.75,-250.25,-250.25,-250.25
+expense,2026-12-22,"T4 S 600 + Tania 400 pay 1000, equal by 4",Food,1000.00,EQUAL,350.00,-250.00,150.00,-250.00
+expense,2026-12-22,T5 exact 100/200/700,Food,1200.00,EXACT,1100.00,-400.00,-700.00,0.00
+expense,2026-12-22,T6 percent 50/30/20 of 999.99,Food,999.99,PERCENT,500.00,-300.00,-200.00,0.00
+expense,2026-12-22,T7 shares 2:1:1 of 1001,Food,1001.00,SHARES,500.50,-250.25,-250.25,0.00
+expense,2026-12-22,T8 123.45 equal by 3,Food,123.45,EQUAL,82.30,-41.15,-41.15,0.00
+expense,2026-12-22,V invalid ১২৩.৪৫,Food,123.45,EQUAL,92.58,-30.86,-30.86,-30.86
+expense,2026-12-22,T11 receipt key not validated,Other,10.00,EQUAL,7.50,-2.50,-2.50,-2.50
+settlement,2026-12-22,Rafi -> Shahriar,BKASH,500.00,,-500.00,500.00,0.00,0.00
+settlement,2026-12-22,Tania -> Shahriar,CASH,1955.84,,-1955.84,0.00,1955.84,0.00
+settlement,2026-12-22,Rafi -> Shahriar,,100.00,,-100.00,0.00,0.00,100.00
+balance,,,,,,1494.45,-1358.34,297.50,-433.61

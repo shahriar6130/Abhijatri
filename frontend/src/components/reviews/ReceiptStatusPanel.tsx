@@ -209,7 +209,7 @@ export const ReceiptStatusPanel: React.FC = () => {
           )}
           {status.decision_reason && (
             <p className="text-xs text-on-surface-variant dark:text-on-dark-muted">
-              {t('কারণ', 'Reason')}: <span>{status.decision_reason}</span>
+              {t('কারণ', 'Reason')}: <span>{status.decision_reason_label ? t(status.decision_reason_label.bn, status.decision_reason_label.en) : status.decision_reason}</span>
             </p>
           )}
           {status.appeal_deadline && (

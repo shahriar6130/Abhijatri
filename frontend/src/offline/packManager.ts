@@ -3,7 +3,7 @@ import { ApiError } from '../api/client';
 import type { StoredPack } from './db';
 import { batches, planFreshness } from './freshness';
 import { downloadPack, type DownloadFailure } from './packs';
-import { deletePack, listPacks, markChecked } from './packStore';
+import { deletePack, listStoredPacks, markChecked, type OutdatedPack } from './packStore';
 import { forgetImages, offlineImageUrls, saveImagesForOffline } from './offlineImages';
 import { reportServerUnreachable } from './serverReachability';
 
@@ -24,8 +24,10 @@ export interface PackNotice {
 }
 
 export interface PacksState {
-  /** null until the first read finishes. */
+  /** null until the first read finishes. Only packs this app can read (packFormat.ts). */
   packs: StoredPack[] | null;
+  /** Stored packs this app cannot read (older format or damaged): kept, never shown, downloaded again (H03). */
+  outdated: OutdatedPack[];
   /** Whether this device can store packs at all. */
   storage: 'ok' | 'quota' | 'unavailable';
   jobs: Record<string, PackJob>;
@@ -33,7 +35,7 @@ export interface PacksState {
   checking: boolean;
 }
 
-let state: PacksState = { packs: null, storage: 'ok', jobs: {}, notices: [], checking: false };
+let state: PacksState = { packs: null, outdated: [], storage: 'ok', jobs: {}, notices: [], checking: false };
 const listeners = new Set<() => void>();
 const controllers = new Map<string, AbortController>();
 
@@ -51,9 +53,9 @@ export const packsStore = {
 };
 
 export async function refreshPacks(): Promise<void> {
-  const result = await listPacks();
-  if (result.ok) set({ packs: result.value, storage: 'ok' });
-  else set({ packs: [], storage: result.reason });
+  const result = await listStoredPacks();
+  if (result.ok) set({ packs: result.value.readable, outdated: result.value.outdated, storage: 'ok' });
+  else set({ packs: [], outdated: [], storage: result.reason });
 }
 
 function setJob(id: string, job: PackJob | null) {
@@ -65,7 +67,9 @@ function setJob(id: string, job: PackJob | null) {
 
 function packName(id: string): { name_bn: string; name_en: string } {
   const pack = state.packs?.find((p) => p.destination_id === id)?.pack.destination;
-  return { name_bn: pack?.name_bn ?? '', name_en: pack?.name_en ?? '' };
+  if (pack) return { name_bn: pack.name_bn, name_en: pack.name_en };
+  const old = state.outdated.find((p) => p.destination_id === id);
+  return { name_bn: old?.name_bn ?? '', name_en: old?.name_en ?? '' };
 }
 
 function addNotice(id: string, why: PackNotice['why']) {
@@ -121,11 +125,14 @@ export function dismissNotice(destinationId: string): void {
  */
 export async function checkFreshness(): Promise<void> {
   if (state.checking) return;
-  const stored = await listPacks();
-  if (!stored.ok || stored.value.length === 0) return;
+  const stored = await listStoredPacks();
+  if (!stored.ok) return;
+  const { readable, outdated } = stored.value;
+  if (readable.length === 0 && outdated.length === 0) return;
+  const outdatedIds = outdated.map((p) => p.destination_id);
   set({ checking: true });
   try {
-    for (const group of batches(stored.value.map((s) => s.destination_id))) {
+    for (const group of batches([...readable.map((s) => s.destination_id), ...outdatedIds])) {
       let answer;
       try {
         answer = await getPackFreshness(group);
@@ -133,7 +140,7 @@ export async function checkFreshness(): Promise<void> {
         reportServerUnreachable();
         return; // network failure, 429 or 503: keep every pack and try on the next reconnect or recovery
       }
-      for (const action of planFreshness(stored.value, answer.items)) {
+      for (const action of planFreshness(readable, answer.items, outdatedIds)) {
         if (action.kind === 'unchanged') {
           await markChecked(action.destinationId, false);
         } else if (action.kind === 'remove') {

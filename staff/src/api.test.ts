@@ -81,6 +81,16 @@ describe('staff API client', () => {
     await expect(login('a@b.co', 'x')).rejects.toMatchObject({ status: 422, code: 'VALIDATION_FAILED', fieldErrors: [{ field: 'password', code: 'WEAK' }] });
   });
 
+  it('asks for the next queue page with the cursor (#152)', async () => {
+    fetchMock = vi.fn(async () => json({ items: [], next_cursor: null, total_open: 108, generated_at: '' }));
+    vi.stubGlobal('fetch', fetchMock);
+    await getQueue(undefined, 'cursor-1');
+    const [url] = calls()[0];
+    expect(url.searchParams.get('after')).toBe('cursor-1');
+    expect(url.searchParams.get('limit')).toBe('100');
+    expect(url.searchParams.has('task_type')).toBe(false);
+  });
+
   it('reports an unreachable API as NETWORK_ERROR', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
     await expect(getQueue()).rejects.toBeInstanceOf(StaffError);

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, Calendar, ExternalLink, Map as MapIcon, MapPin, Phone } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
@@ -16,14 +16,27 @@ import { DestinationMap, type MapPoint } from '../components/destination/Destina
 import { MAP_REPORT_URL, openStreetMapUrl } from '../lib/mapTiles';
 import { DestinationBanner } from '../components/destination/DestinationBanner';
 import { PhotoCredits } from '../components/destination/CardBits';
-import { ReviewFeedSection } from '../components/reviews/ReviewFeedSection';
+import { WhenNear } from '../components/common/WhenNear';
+import { PlanCostCard } from '../components/planner/PlanCostCard';
 import { PackBanner } from '../components/offline/PackBanner';
 import { buttonVariants } from '@/components/ui/button';
 import { googleMapsPlaceUrl, googleMapsUrl } from '../utils/destinationSort';
 import { backToDestinations, isPlainClick } from '../utils/pageMorph';
 import { formatCalendarDate, formatNumber, pick, pickLang } from '../utils/format';
-import { PlanCostCard } from '../components/planner/PlanCostCard';
 import { RatingExplainer } from '../components/destination/RatingExplainer';
+import { usePageTitle } from '../utils/pageTitle';
+
+// #233: below the fold; its code loads when it nears the screen, after the guide's name, summary and photo
+// (WhenNear). The service worker precaches it, so it still opens offline.
+const ReviewFeedSection = lazy(() => import('../components/reviews/ReviewFeedSection').then((m) => ({ default: m.ReviewFeedSection })));
+
+/** One-touch links at the top of a guide: safety first (#150). */
+const SECTION_LINKS: [id: string, bn: string, en: string][] = [
+  ['warnings', 'সতর্কতা', 'Warnings'],
+  ['emergency', 'জরুরি নম্বর', 'Emergency'],
+  ['reviews', 'রিভিউ', 'Reviews'],
+  ['map', 'মানচিত্র', 'Map'],
+];
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -54,6 +67,8 @@ export const DestinationDetailPage: React.FC = () => {
     [id],
   );
   const destination = loaded?.profile ?? null;
+  // The tab and a screen reader name the guide (#167).
+  usePageTitle(destination ? pick(language, destination.name_bn, destination.name_en) : t('গন্তব্য', 'Destination'), t);
   // The heading card can show before the details arrive: the shared list already has this destination.
   const listed = peekDestinationList()?.find((d) => d.id === id) ?? null;
   const banner = destination ?? listed;
@@ -131,9 +146,83 @@ export const DestinationDetailPage: React.FC = () => {
       )}
 
       {!loading && destination && (
-        <div className="flex flex-col gap-6 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 duration-500">
+        <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_auto_auto_1fr_auto] lg:items-start motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 duration-500">
+          {/* On a phone the page reads top to bottom, so warnings and emergency numbers come right after these links,
+              before ratings, reviews and costs (#150). On a wide screen they head the right column. */}
+          <nav aria-label={t('এই গাইডে', 'On this guide')} className="flex flex-wrap gap-2 lg:col-span-2 lg:row-start-1">
+            {SECTION_LINKS.map(([id, bn, en]) => (
+              <a key={id} href={`#${id}`} className={buttonVariants({ variant: id === 'warnings' || id === 'emergency' ? 'default' : 'outline', size: 'sm' })}>
+                {t(bn, en)}
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex flex-col gap-6 lg:col-start-2 lg:row-start-3">
+            {/* Advisories and restrictions in one card: safety before attractions. */}
+            <section id="warnings" aria-labelledby="advisories-heading" className={`${CARD} p-5 flex flex-col gap-3 scroll-mt-20`}>
+              <h2 id="advisories-heading" className="flex items-center gap-2 text-sm font-bold font-title text-amber-800 dark:text-amber-300">
+                <AlertTriangle size={16} aria-hidden="true" />
+                {t('সতর্কতা ও বিধিনিষেধ', 'Advisories & Restrictions')}
+              </h2>
+              {destination.advisories.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t('এই মুহূর্তে কোনো কার্যকর সতর্কতা নেই।', 'No advisories are in effect right now.')}</p>
+              ) : (
+                destination.advisories.map((advisory) => <AdvisoryCard key={advisory.id} advisory={advisory} />)
+              )}
+              <p className="text-[11px] text-muted-foreground">
+                {t(
+                  `অবস্থা ${formatCalendarDate(destination.as_of, language)} তারিখ (ঢাকা সময়) অনুযায়ী। ${formatNumber(destination.stale_after_days, language)} দিনের বেশি আগে যাচাই করা সতর্কতা "পুরনো যাচাই" হিসেবে চিহ্নিত।`,
+                  `States as of ${formatCalendarDate(destination.as_of, language)} (Dhaka date). Advisories verified more than ${destination.stale_after_days} days ago are flagged as not recently verified.`,
+                )}
+              </p>
+              {(destination.restrictions_bn || destination.restrictions_en) && (
+                <div className="flex flex-col gap-1.5 border-t border-border pt-3">
+                  <h3 className="text-sm font-bold font-title text-foreground">{t('বিধিনিষেধ', 'Restrictions')}</h3>
+                  <p lang={pickLang(language, destination.restrictions_bn, destination.restrictions_en)} className="text-sm font-body leading-relaxed text-muted-foreground">
+                    {pick(language, destination.restrictions_bn, destination.restrictions_en)}
+                  </p>
+                </div>
+              )}
+            </section>
+
+            <section id="emergency" aria-labelledby="contacts-heading" className={`${CARD} p-5 flex flex-col gap-3 scroll-mt-20`}>
+              <h2 id="contacts-heading" className="flex items-center gap-2 text-sm font-bold font-title text-foreground">
+                <Phone size={16} className="text-primary" aria-hidden="true" />
+                {t('জরুরি যোগাযোগ', 'Emergency contacts')}
+              </h2>
+              {destination.contacts.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t('কোনো যাচাইকৃত নম্বর নেই।', 'No verified numbers yet.')}</p>
+              ) : (
+                <ul className="flex flex-col gap-4">
+                  {destination.contacts.map((contact) => (
+                    <li key={contact.id} className="flex flex-col gap-1">
+                      <span lang={pickLang(language, contact.name_bn, contact.name_en)} className="text-sm font-semibold text-foreground">{pick(language, contact.name_bn, contact.name_en)}</span>
+                      <a href={`tel:${contact.phone.replace(/[\s-]/g, '')}`} className={buttonVariants({ size: 'sm', className: 'self-start font-en' })}>
+                        <Phone size={14} aria-hidden="true" />
+                        {contact.phone}
+                      </a>
+                      {contact.latitude !== null && contact.longitude !== null && (
+                        <a
+                          href={googleMapsUrl(contact.latitude, contact.longitude)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="self-start inline-flex items-center gap-1 min-h-[44px] text-xs font-semibold underline underline-offset-2 text-primary"
+                        >
+                          <MapPin size={13} aria-hidden="true" />
+                          {t('গুগল ম্যাপে দেখুন', 'Open in Google Maps')}
+                          <ExternalLink size={11} aria-hidden="true" />
+                        </a>
+                      )}
+                      <ProvenanceNote provenance={contact.provenance} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+
           {/* Main card: both ratings, the seven categories as rings (legend top right), when to go, verified on. */}
-          <section aria-labelledby="ratings-heading" className={`${CARD} p-5 sm:p-6 flex flex-col gap-5`}>
+          <section aria-labelledby="ratings-heading" className={`${CARD} p-5 sm:p-6 flex flex-col gap-5 lg:col-span-2 lg:row-start-2`}>
             <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
               <h2 id="ratings-heading" className="text-base font-bold font-title text-foreground">
                 {t('বিষয়ভিত্তিক রেটিং', 'Ratings by category')}
@@ -165,128 +254,66 @@ export const DestinationDetailPage: React.FC = () => {
             )}
           </section>
 
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-            {/* Left column: Places to see, then reviews, beside the map, advisories and contacts (owner, 1 Dec 2026). */}
-            <div className="flex flex-col gap-6 min-w-0">
-              <PlacesCard items={destination.guide_items} className={`${CARD} p-5 sm:p-6 min-w-0`} />
-              <div className={`${CARD} p-5 sm:p-6`}>
-                <ReviewFeedSection destinationId={destination.id} />
-              </div>
+          {/* Left column: Places to see, then reviews, beside the map, advisories and contacts (owner, 1 Dec 2026). */}
+          <div className="flex flex-col gap-6 min-w-0 lg:col-start-1 lg:row-start-3 lg:row-span-2">
+            <PlacesCard items={destination.guide_items} className={`${CARD} p-5 sm:p-6 min-w-0`} />
+            <div id="reviews" className={`${CARD} p-5 sm:p-6 scroll-mt-20`}>
+              <WhenNear className="min-h-40"><ReviewFeedSection destinationId={destination.id} /></WhenNear>
             </div>
-
-            <aside className="flex flex-col gap-6">
-              <PlanCostCard destinationId={destination.id} className={`${CARD} p-5 flex flex-col gap-3`} />
-              <section aria-labelledby="map-heading" className={`${CARD} p-5 flex flex-col gap-3`}>
-                <h2 id="map-heading" className="flex items-center gap-2 text-sm font-bold font-title text-foreground">
-                  <MapIcon size={16} className="text-primary" aria-hidden="true" />
-                  {t('মানচিত্র', 'Map')}
-                </h2>
-                {/* OpenStreetMap through Leaflet; viewed areas keep working offline (DestinationMap, sw.ts). */}
-                <DestinationMap
-                  points={mapPoints}
-                  label={t(`${pick(language, destination.name_bn, destination.name_en)}-এর মানচিত্র`, `Map of ${destination.name_en}`)}
-                />
-                {destination.latitude !== null && destination.longitude !== null && (
-                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
-                    <a
-                      href={openStreetMapUrl(destination.latitude, destination.longitude)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 min-h-[44px] font-semibold underline underline-offset-2 text-primary"
-                    >
-                      {t('বড় মানচিত্রে খুলুন', 'Open larger map')}
-                      <ExternalLink size={11} aria-hidden="true" />
-                    </a>
-                    <a
-                      href={MAP_REPORT_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 min-h-[44px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
-                    >
-                      {t('মানচিত্রে ভুল জানান', 'Report a map issue')}
-                      <ExternalLink size={11} aria-hidden="true" />
-                    </a>
-                  </div>
-                )}
-                {mapsLink && (
-                  <a
-                    href={mapsLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={buttonVariants({ variant: 'outline', size: 'sm', className: 'w-full' })}
-                  >
-                    <MapPin size={14} aria-hidden="true" />
-                    {t('গুগল ম্যাপে খুলুন', 'Open in Google Maps')}
-                    <ExternalLink size={12} aria-hidden="true" />
-                  </a>
-                )}
-              </section>
-
-              {/* Advisories and restrictions in one card: safety before attractions. */}
-              <section aria-labelledby="advisories-heading" className={`${CARD} p-5 flex flex-col gap-3`}>
-                <h2 id="advisories-heading" className="flex items-center gap-2 text-sm font-bold font-title text-amber-800 dark:text-amber-300">
-                  <AlertTriangle size={16} aria-hidden="true" />
-                  {t('সতর্কতা ও বিধিনিষেধ', 'Advisories & Restrictions')}
-                </h2>
-                {destination.advisories.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">{t('এই মুহূর্তে কোনো কার্যকর সতর্কতা নেই।', 'No advisories are in effect right now.')}</p>
-                ) : (
-                  destination.advisories.map((advisory) => <AdvisoryCard key={advisory.id} advisory={advisory} />)
-                )}
-                <p className="text-[11px] text-muted-foreground">
-                  {t(
-                    `অবস্থা ${formatCalendarDate(destination.as_of, language)} তারিখ (ঢাকা সময়) অনুযায়ী। ${formatNumber(destination.stale_after_days, language)} দিনের বেশি আগে যাচাই করা সতর্কতা "পুরনো যাচাই" হিসেবে চিহ্নিত।`,
-                    `States as of ${formatCalendarDate(destination.as_of, language)} (Dhaka date). Advisories verified more than ${destination.stale_after_days} days ago are flagged as not recently verified.`,
-                  )}
-                </p>
-                {(destination.restrictions_bn || destination.restrictions_en) && (
-                  <div className="flex flex-col gap-1.5 border-t border-border pt-3">
-                    <h3 className="text-sm font-bold font-title text-foreground">{t('বিধিনিষেধ', 'Restrictions')}</h3>
-                    <p lang={pickLang(language, destination.restrictions_bn, destination.restrictions_en)} className="text-sm font-body leading-relaxed text-muted-foreground">
-                      {pick(language, destination.restrictions_bn, destination.restrictions_en)}
-                    </p>
-                  </div>
-                )}
-              </section>
-
-              <section aria-labelledby="contacts-heading" className={`${CARD} p-5 flex flex-col gap-3`}>
-                <h2 id="contacts-heading" className="flex items-center gap-2 text-sm font-bold font-title text-foreground">
-                  <Phone size={16} className="text-primary" aria-hidden="true" />
-                  {t('জরুরি যোগাযোগ', 'Emergency contacts')}
-                </h2>
-                {destination.contacts.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">{t('কোনো যাচাইকৃত নম্বর নেই।', 'No verified numbers yet.')}</p>
-                ) : (
-                  <ul className="flex flex-col gap-4">
-                    {destination.contacts.map((contact) => (
-                      <li key={contact.id} className="flex flex-col gap-1">
-                        <span lang={pickLang(language, contact.name_bn, contact.name_en)} className="text-sm font-semibold text-foreground">{pick(language, contact.name_bn, contact.name_en)}</span>
-                        <a href={`tel:${contact.phone.replace(/[\s-]/g, '')}`} className={buttonVariants({ size: 'sm', className: 'self-start font-en' })}>
-                          <Phone size={14} aria-hidden="true" />
-                          {contact.phone}
-                        </a>
-                        {contact.latitude !== null && contact.longitude !== null && (
-                          <a
-                            href={googleMapsUrl(contact.latitude, contact.longitude)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="self-start inline-flex items-center gap-1 min-h-[44px] text-xs font-semibold underline underline-offset-2 text-primary"
-                          >
-                            <MapPin size={13} aria-hidden="true" />
-                            {t('গুগল ম্যাপে দেখুন', 'Open in Google Maps')}
-                            <ExternalLink size={11} aria-hidden="true" />
-                          </a>
-                        )}
-                        <ProvenanceNote provenance={contact.provenance} />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            </aside>
           </div>
 
-          <PhotoCredits destinations={[destination]} places={destination.guide_items} />
+          <aside className="flex flex-col gap-6 lg:col-start-2 lg:row-start-4">
+            <PlanCostCard destinationId={destination.id} packCosts={loaded?.stored?.pack.costs ?? null} className={`${CARD} p-5 flex flex-col gap-3`} />
+            <section id="map" aria-labelledby="map-heading" className={`${CARD} p-5 flex flex-col gap-3 scroll-mt-20`}>
+              <h2 id="map-heading" className="flex items-center gap-2 text-sm font-bold font-title text-foreground">
+                <MapIcon size={16} className="text-primary" aria-hidden="true" />
+                {t('মানচিত্র', 'Map')}
+              </h2>
+              {/* OpenStreetMap through Leaflet; viewed areas keep working offline (DestinationMap, sw.ts). */}
+              <DestinationMap
+                points={mapPoints}
+                label={t(`${pick(language, destination.name_bn, destination.name_en)}-এর মানচিত্র`, `Map of ${destination.name_en}`)}
+              />
+              {destination.latitude !== null && destination.longitude !== null && (
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
+                  <a
+                    href={openStreetMapUrl(destination.latitude, destination.longitude)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 min-h-[44px] font-semibold underline underline-offset-2 text-primary"
+                  >
+                    {t('বড় মানচিত্রে খুলুন', 'Open larger map')}
+                    <ExternalLink size={11} aria-hidden="true" />
+                  </a>
+                  <a
+                    href={MAP_REPORT_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 min-h-[44px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                  >
+                    {t('মানচিত্রে ভুল জানান', 'Report a map issue')}
+                    <ExternalLink size={11} aria-hidden="true" />
+                  </a>
+                </div>
+              )}
+              {mapsLink && (
+                <a
+                  href={mapsLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonVariants({ variant: 'outline', size: 'sm', className: 'w-full' })}
+                >
+                  <MapPin size={14} aria-hidden="true" />
+                  {t('গুগল ম্যাপে খুলুন', 'Open in Google Maps')}
+                  <ExternalLink size={12} aria-hidden="true" />
+                </a>
+              )}
+            </section>
+          </aside>
+
+          <div className="lg:col-span-2 lg:row-start-5">
+            <PhotoCredits destinations={[destination]} places={destination.guide_items} />
+          </div>
         </div>
       )}
     </div>

@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
+from app import fieldcrypt
 from app.accounts.routes import router as accounts_router
 from app.admin.routes import member_router as reports_router
 from app.admin.routes import router as admin_router
@@ -24,6 +25,7 @@ from app.ledgers.routes import router as ledgers_router
 from app.limits import limiter
 from app.member_routes import router as member_router
 from app.notify.admin_routes import router as notification_admin_router
+from app.notify.push_routes import router as push_router
 from app.notify.webhooks import router as webhook_router
 from app.notify.worker import NotificationWorker
 from app.offline.routes import router as offline_router
@@ -87,8 +89,22 @@ def _count_response(request: Request, status_code: int) -> None:
         events.count(events.ROUTE_5XX_PREFIX + template)
 
 
+def _warn_missing_field_encryption() -> None:
+    """Without a field-encryption key, Verified Member applications (and anything else that seals a
+    field) are refused with FIELD_ENCRYPTION_NOT_CONFIGURED. Say so at boot, not on the first user."""
+    try:
+        if not fieldcrypt.configured():
+            logger.error(
+                "FIELD_ENCRYPTION_KEYS is not set: Verified Member applications will be refused. "
+                'Set FIELD_ENCRYPTION_KEYS={"k1": "<base64 of 32 random bytes>"} and FIELD_ENCRYPTION_KEY_CURRENT=k1.'
+            )
+    except ValueError as error:
+        logger.error("FIELD_ENCRYPTION_KEYS is invalid: %s", error)
+
+
 @asynccontextmanager
 async def lifespan(_application: FastAPI) -> AsyncIterator[None]:
+    _warn_missing_field_encryption()
     flusher = events.Flusher()
     flusher.start()
     worker = NotificationWorker(SessionLocal)  # outbox relay and email sender (Moderation spec 6.7)
@@ -212,6 +228,7 @@ def create_app() -> FastAPI:
     application.include_router(ledgers_router)
     application.include_router(community_router)
     application.include_router(community_admin_router)
+    application.include_router(push_router)
     mount_staff_site(application)  # the staff dashboard at its secret address, when STAFF_PATH and the bundle exist
     return application
 

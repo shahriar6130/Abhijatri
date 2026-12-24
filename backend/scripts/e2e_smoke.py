@@ -30,6 +30,21 @@ ORIGIN = "http://localhost:5173"
 PASSWORD = "Passw0rdE2eTest"  # noqa: S105 - a throwaway value for accounts this script creates on a local stack
 
 
+def guest_review_payload(destination_id: str, run: str, categories: list[str], consent_version: str) -> dict:
+    """The guest review the script submits, built from the published rules rather than hard-coded (#180).
+
+    `categories` are the codes from `GET /review-parameters`; every one is rated 5, so the calculated
+    overall rating is 5 as well. `tests/test_e2e_smoke_payload.py` checks this against `GuestReviewCreate`.
+    """
+    return {
+        "destination_id": destination_id, "client_draft_id": str(uuid.uuid4()), "guest_scope_secret": uuid.uuid4().hex + uuid.uuid4().hex[:11],
+        "receipt_secret": "abr1_" + base64.urlsafe_b64encode(os.urandom(32)).decode().rstrip("="), "guest_display_name": "Rahim", "language": "EN",
+        "traveller_type": "SOLO", "comfort_tier": "STANDARD", "visit_month": date.today().replace(day=1).isoformat(),
+        "title": f"Lovely bay {run}", "body": "A long enough review body for the validation rules.",
+        "category_ratings": dict.fromkeys(categories, 5), "consent_version": consent_version,
+    }
+
+
 class Browser:
     """Keeps cookies by hand: the session cookies are `Secure`, which a plain http client would not send."""
 
@@ -130,15 +145,17 @@ def main() -> None:
         db.commit()
         destination_id = str(destination.id)
         assert db.scalar(select(Destination.id).where(Destination.id == destination.id)) is not None
+    # The categories come from the API, as in the member app; the consent text has no public endpoint, so
+    # the script uses the newest one the server has published (#180).
+    from app.review_parameters import CONSENT_VERSIONS  # noqa: PLC0415
+
+    parameters = httpx.get(f"{API}/review-parameters")
+    check("the review rules are published", parameters.status_code == 200, parameters.text)
+    categories = [c["code"] for c in parameters.json()["categories"]]
     guest = httpx.post(
         f"{API}/reviews/guest",
         headers={"Origin": ORIGIN, "X-Forwarded-For": "198.51.100.250"},
-        json={
-            "destination_id": destination_id, "client_draft_id": str(uuid.uuid4()), "guest_scope_secret": uuid.uuid4().hex + uuid.uuid4().hex[:11],
-            "receipt_secret": "abr1_" + base64.urlsafe_b64encode(os.urandom(32)).decode().rstrip("="), "guest_display_name": "Rahim", "language": "EN",
-            "traveller_type": "SOLO", "comfort_tier": "STANDARD", "visit_month": date.today().replace(day=1).isoformat(),
-            "title": f"Lovely bay {run}", "body": "A long enough review body for the validation rules.", "overall_rating": 5, "consent_version": "v1",
-        },
+        json=guest_review_payload(destination_id, run, categories, max(CONSENT_VERSIONS)),
     )
     check("a guest review is accepted (no account needed)", guest.status_code in (200, 201), guest.text)
     review_id = guest.json()["review_id"]

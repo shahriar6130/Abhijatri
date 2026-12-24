@@ -4,7 +4,7 @@ import type { DestinationSummary } from '../types';
 const listAllDestinations = vi.fn<() => Promise<DestinationSummary[]>>();
 vi.mock('../api/destinations', () => ({ listAllDestinations: () => listAllDestinations() }));
 
-const { DESTINATION_LIST_FRESH_MS, forgetDestinationListForTests, peekDestinationList, sharedDestinationList } = await import(
+const { DESTINATION_LIST_FRESH_MS, forgetDestinationListForTests, peekDestinationList, sharedDestinationList, showSavedInstead } = await import(
   './useDestinationCatalog'
 );
 
@@ -54,5 +54,18 @@ describe('sharedDestinationList (loaded once per tab)', () => {
     await expect(sharedDestinationList()).rejects.toThrow('down');
     expect(peekDestinationList()).toBeNull();
     expect(await sharedDestinationList()).toEqual(list('A'));
+  });
+});
+
+describe('server unreachable while online (#157)', () => {
+  it('shows the error view with Try again when nothing is saved and the device is online', () => {
+    expect(showSavedInstead(0, true)).toBe(false);
+  });
+  it('shows saved guides when there are some, online or not', () => {
+    expect(showSavedInstead(2, true)).toBe(true);
+    expect(showSavedInstead(2, false)).toBe(true);
+  });
+  it('tells an offline device how to save guides', () => {
+    expect(showSavedInstead(0, false)).toBe(true);
   });
 });

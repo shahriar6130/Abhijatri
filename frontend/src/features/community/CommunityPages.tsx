@@ -5,7 +5,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Inbox, Lock, Plus, RefreshCw, Shield, Settings } from 'lucide-react';
+import { ArrowUp, BadgeCheck, Inbox, Lock, Plus, RefreshCw, Shield, Settings } from 'lucide-react';
 import { ApiError } from '../../api/client';
 import {
   acceptInvitation,
@@ -20,6 +20,7 @@ import {
   listMyJoinRequests,
   listMyPosts,
   listPosts,
+  previewShareLink,
   requestToJoin,
   unblockPerson,
   withdrawJoinRequest,
@@ -31,6 +32,7 @@ import {
   type Post,
   type PostKind,
   type Reply,
+  type SharePreview,
 } from '../../api/community';
 import { Notice, primaryButtonClass } from '../../components/auth/AccountUi';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StatusViews';
@@ -52,15 +54,17 @@ import {
   OfflineNotice,
   panel,
   PostCard,
+  PostDecision,
   ShowMore,
   Skeleton,
   smallButton,
   VerifiedNotice,
 } from './components';
 import { ConfirmDialog } from './dialogs';
-import { cacheDrop, cacheGet, cachePut, parseShareFragment, removeAuthor, removeById, replaceById } from './logic';
+import { WAITING_PAGE, cacheDrop, cacheGet, cachePut, mergeById, newAtTop, parseShareFragment, removeAuthor, removeById, replaceById, waitingMine, type NewAtTop } from './logic';
 import { communityError, fieldProblem, POST_KIND_LABEL, STATUS_LABEL } from './text';
-import { useCursorList } from './useCursorList';
+import { scrollBackTo, useCursorList } from './useCursorList';
+import { usePageTitle } from '../../utils/pageTitle';
 import { useItemMenu } from './useItemMenu';
 
 const isNotFound = (error: unknown) => error instanceof ApiError && (error.status === 404 || error.code === 'NOT_FOUND');
@@ -104,7 +108,7 @@ const CommunityList: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold">{t('কমিউনিটি', 'Community')}</h1>
         <div className="flex flex-wrap gap-2">
-          <Link to="/communities/invitations" className={smallButton}><Inbox aria-hidden="true" className="size-4" />{t('আমন্ত্রণ', 'Invitations')}{invites > 0 && <span className="rounded-full bg-primary px-2 text-xs text-white">{formatNumber(invites, language)}</span>}</Link>
+          <Link to="/communities/invitations" className={smallButton}><Inbox aria-hidden="true" className="size-4" />{t('আমন্ত্রণ', 'Invitations')}{invites > 0 && <span className="rounded-full bg-primary px-2 text-xs text-primary-foreground">{formatNumber(invites, language)}</span>}</Link>
           <Link to="/communities/blocked" className={smallButton}>{t('ব্লক করা', 'Blocked')}</Link>
           {verified && <Link to="/communities/new" className={`${primaryButtonClass} px-4 inline-flex items-center gap-2`}><Plus aria-hidden="true" className="size-5" />{t('প্রাইভেট কমিউনিটি খুলুন', 'Create private community')}</Link>}
         </div>
@@ -336,6 +340,27 @@ const Invitations: React.FC = () => {
 
 const HANDOFF = 'abhijatri:community-join';
 
+/** What a working share link opens (#210): only what the server gives to someone who is not a member yet. */
+export const SharePreviewCard: React.FC<{ preview: SharePreview }> = ({ preview }) => {
+  const { t, language } = useLanguage();
+  const name = communityName(language, preview);
+  const other = language === 'bn' ? preview.name_en : preview.name_bn;
+  const about = pick(language, preview.description_bn, preview.description_en);
+  return (
+    <section aria-label={t('কমিউনিটির পরিচয়', 'About the community')} className="rounded-xl border p-4 flex flex-col gap-2">
+      <h2 className="text-xl font-bold break-words">{name}</h2>
+      {other && other !== name && <p lang={language === 'bn' ? 'en' : 'bn'} className="text-sm text-muted-foreground break-words">{other}</p>}
+      {about && <p className="break-words whitespace-pre-line">{about}</p>}
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+        {preview.destination && <><dt className="font-semibold">{t('গন্তব্য', 'Destination')}</dt><dd>{pick(language, preview.destination.name_bn, preview.destination.name_en)}</dd></>}
+        <dt className="font-semibold">{t('সদস্য', 'Members')}</dt><dd>{formatNumber(preview.member_count, language)}</dd>
+        <dt className="font-semibold">{t('মালিক', 'Owner')}</dt>
+        <dd className="flex flex-wrap items-center gap-x-2">{preview.owner.display_name}{preview.owner.verified_member && <span className="inline-flex items-center gap-1"><BadgeCheck aria-hidden="true" className="size-4 text-primary" />{t('ভেরিফায়েড মেম্বার', 'Verified Member')}</span>}</dd>
+      </dl>
+    </section>
+  );
+};
+
 /**
  * `/communities/join#<slug>.<token>`. The token arrives in the fragment, which browsers never send to a server; the
  * page removes it from the address bar at once. Across a sign-in it waits in sessionStorage under one key and is
@@ -358,13 +383,26 @@ export const JoinCommunityPage: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [sent, setSent] = useState(false);
+  // #210: what the link opens, before anything is asked or written. A dead link is said here, not after sending.
+  const [preview, setPreview] = useState<SharePreview | null>(null);
+  const [linkError, setLinkError] = useState<unknown>(null);
+  const mayLook = session.kind === 'member' && session.verifiedMember;
+  const look = useCallback(() => {
+    if (!link || !mayLook) return;
+    setLinkError(null);
+    previewShareLink(link.slug, link.token).then(setPreview).catch(setLinkError);
+  }, [link, mayLook]);
+  useEffect(look, [look]);
   useEffect(() => {
     if (status !== 'loading' && session.kind !== 'member' && link) window.sessionStorage.setItem(HANDOFF, `${link.slug}.${link.token}`);
   }, [status, session.kind, link]);
   if (status === 'loading') return <LoadingState />;
   if (session.kind !== 'member') return <CommunityGate>{null}</CommunityGate>;
-  if (!link) return <Notice tone="error">{t('এই লিংকটি ঠিক নেই অথবা বদলে গেছে। যিনি পাঠিয়েছেন, তাঁর কাছে নতুন লিংক চান।', 'This link is not valid or has been replaced. Ask the person who shared it for a new link.')}</Notice>;
+  const dead = <Notice tone="error">{t('এই লিংকটি ঠিক নেই অথবা বদলে গেছে। যিনি পাঠিয়েছেন, তাঁর কাছে নতুন লিংক চান।', 'This link is not valid or has been replaced. Ask the person who shared it for a new link.')}</Notice>;
+  if (!link) return dead;
   if (!session.verifiedMember) return <div className="max-w-xl"><VerifiedNotice /></div>;
+  if (linkError !== null) return isNotFound(linkError) ? dead : <div className="max-w-xl"><ErrorState error={linkError} onRetry={look} /></div>;
+  if (!preview) return <LoadingState />;
   const send = async () => {
     if (textLength(message) > LIMITS.message[1]) return;
     const body = { slug: link.slug, message: message.trim() };
@@ -384,16 +422,25 @@ export const JoinCommunityPage: React.FC = () => {
     <div className="max-w-xl flex flex-col gap-4">
       <div className={panel}>
         <h1 className="text-2xl font-bold">{t('একটি প্রাইভেট কমিউনিটিতে যোগ দেওয়ার অনুরোধ', 'Request to join a private community')}</h1>
-        {sent ? (
+        <SharePreviewCard preview={preview} />
+        {preview.my_status === 'MEMBER' ? (
+          <Link to={`/communities/${link.slug}`} className="underline font-semibold">{t('আপনি ইতিমধ্যে সদস্য। কমিউনিটি খুলুন', 'You are already a member. Open the community')}</Link>
+        ) : preview.my_status === 'PENDING' && !sent ? (
+          <>
+            <Notice tone="info">{t('আপনার অনুরোধ আগেই পাঠানো হয়েছে, একজন মডারেটরের উত্তরের অপেক্ষায়।', 'You have already asked to join. Your request is waiting for a moderator.')}</Notice>
+            <Link to="/communities/invitations" className="underline">{t('আমার অনুরোধ দেখুন', 'See my requests')}</Link>
+          </>
+        ) : sent ? (
           <>
             <Notice tone="success">{t('অনুরোধ পাঠানো হয়েছে। একজন মডারেটর অনুমোদন করলে কমিউনিটিটি দেখতে পাবেন।', "Request sent. You'll see the community once a moderator approves it.")}</Notice>
             <Link to="/communities/invitations" className="underline">{t('আমার অনুরোধ দেখুন', 'See my requests')}</Link>
           </>
         ) : (
           <>
+            <p id="join-who" className="text-sm">{t('কমিউনিটির মালিক বা একজন মডারেটর আপনার নাম ও এই বার্তা দেখবেন, তারপর সিদ্ধান্ত নেবেন।', "The community's owner or a moderator will see your name and this message, then decide.")}</p>
             <label className="flex flex-col gap-1">
               <span>{t('ছোট একটি বার্তা (ঐচ্ছিক)', 'A short message (optional)')}</span>
-              <textarea className={field} rows={3} value={message} onChange={(e) => setMessage(e.target.value)} aria-describedby="join-count" />
+              <textarea className={field} rows={3} value={message} onChange={(e) => setMessage(e.target.value)} aria-describedby="join-who join-count" />
               <span id="join-count" className="text-xs text-muted-foreground">{textLength(message)}/{LIMITS.message[1]}</span>
             </label>
             {already && <Link to={`/communities/${link.slug}`} className="underline font-semibold">{t('আপনি ইতিমধ্যে সদস্য। কমিউনিটি খুলুন', 'You are already a member. Open the community')}</Link>}
@@ -478,35 +525,97 @@ export function useCommunity(slug: string) {
 
 export const CommunityPage: React.FC = () => {
   const { slug = '' } = useParams();
-  return <CommunityGate><CommunityFeed slug={slug} /></CommunityGate>;
+  const { t } = useLanguage();
+  // The tab names the community once it is known (#167); until then, and on the sign-in screen, it says Community.
+  const [name, setName] = useState<string | null>(null);
+  useEffect(() => setName(null), [slug]);
+  usePageTitle(name || t('কমিউনিটি', 'Community'), t);
+  return <CommunityGate><CommunityFeed slug={slug} onName={setName} /></CommunityGate>;
 };
 
 const FILTERS: (PostKind | '')[] = ['', 'QUESTION', 'TIP', 'FIELD_REPORT'];
 
-const CommunityFeed: React.FC<{ slug: string }> = ({ slug }) => {
+const CommunityFeed: React.FC<{ slug: string; onName: (name: string) => void }> = ({ slug, onName }) => {
   const { t, language } = useLanguage();
   const { session } = useSession();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const kind = (params.get('kind') ?? '') as PostKind | '';
   const { community, error, reload, replace } = useCommunity(slug);
-  const feed = useCursorList(`feed:${slug}:${kind}`, (after, signal) => listPosts(slug, { kind: kind || null, after, limit: 20 }, signal));
+  const shownName = community ? communityName(language, community) : '';
+  useEffect(() => { if (shownName) onName(shownName); }, [shownName, onName]);
+  const feed = useCursorList(`feed:${slug}:${kind}`, (after, signal) => listPosts(slug, { kind: kind || null, after, limit: 20 }, signal), {
+    keepFor: session.kind === 'member' ? session.userId : '',
+  });
+  // Back from a post: return to the same place once the header above the feed is drawn (CF 7.6).
+  const scrolledBack = useRef(false);
+  useEffect(() => {
+    const spot = feed.restoredSpot;
+    if (scrolledBack.current || spot === null || !community) return;
+    return scrollBackTo(spot, () => { scrolledBack.current = true; });
+  }, [community, feed.restoredSpot]);
   const [live, setLive] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
+  // #211: my own posts here that still wait for a moderator; the feed shows only published ones.
+  const [mine, setMine] = useState<{ count: number; more: boolean } | null>(null);
+  const [mineTick, setMineTick] = useState(0);
+  const memberHere = Boolean(community?.my_membership && ['ACTIVE', 'MUTED'].includes(community.my_membership.status));
+  useEffect(() => {
+    if (!memberHere) { setMine(null); return undefined; }
+    const controller = new AbortController();
+    listMyPosts(slug, null, controller.signal, WAITING_PAGE).then((page) => setMine(waitingMine(page))).catch(() => undefined); // optional: no strip on failure
+    return () => controller.abort();
+  }, [slug, memberHere, mineTick]);
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const keys = useIdempotencyKeys();
   const hiddenAt = useRef<number | null>(null);
   const { update, reload: reloadFeed } = feed;
-  // Back after more than two minutes away: fetch the first page again. No polling (CF 7.5).
+  // Back after more than two minutes away: fetch the first page again without moving anything. Posts already on
+  // screen take the new details in place; newer posts wait behind a "{n} new posts" button (CF 6.4, 7.6). No polling.
+  const [waiting, setWaiting] = useState<NewAtTop<Post> | null>(null);
+  const shownNow = useRef(feed.items);
+  shownNow.current = feed.items;
   useEffect(() => {
+    setWaiting(null);
+    let controller: AbortController | null = null;
     const seen = () => {
-      if (document.visibilityState === 'hidden') hiddenAt.current = Date.now();
-      else if (hiddenAt.current && Date.now() - hiddenAt.current > 120_000) { hiddenAt.current = null; reloadFeed(); }
+      if (document.visibilityState === 'hidden') {
+        hiddenAt.current = Date.now();
+        return;
+      }
+      if (!hiddenAt.current || Date.now() - hiddenAt.current <= 120_000) return;
+      hiddenAt.current = null;
+      controller?.abort();
+      const mine = new AbortController();
+      controller = mine;
+      listPosts(slug, { kind: kind || null, limit: 20 }, mine.signal)
+        .then((page) => {
+          if (mine.signal.aborted) return;
+          if (shownNow.current.length === 0) return reloadFeed(); // nothing on screen to keep in place
+          const found = newAtTop(shownNow.current, page);
+          update(() => found.shown);
+          setWaiting(found.fresh.length > 0 ? found : null);
+        })
+        .catch(() => undefined); // a quiet check: the reader still has the feed, and Refresh is there
     };
     document.addEventListener('visibilitychange', seen);
-    return () => document.removeEventListener('visibilitychange', seen);
-  }, [reloadFeed]);
+    return () => {
+      document.removeEventListener('visibilitychange', seen);
+      controller?.abort();
+    };
+  }, [slug, kind, update, reloadFeed]);
+  const showWaiting = () => {
+    if (!waiting) return;
+    const count = waiting.fresh.length;
+    if (waiting.gap) reloadFeed();
+    else update((items) => mergeById(waiting.fresh, items));
+    setWaiting(null);
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    document.getElementById('feed')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    document.getElementById('feed-h')?.focus({ preventScroll: true }); // keyboard reading starts at the new posts
+    setLive(waiting.gap ? t('নতুন পোস্টসহ তালিকা আবার লোড হয়েছে', 'The list was loaded again with the new posts') : t(`${formatNumber(count, language)}টি নতুন পোস্ট ওপরে যোগ হয়েছে`, `${count} new post${count === 1 ? '' : 's'} added at the top`));
+  };
   const events = useMemo(() => ({
     onRemoved: (id: string) => update((items) => removeById(items, id)),
     onChanged: (item: Post | Reply) => { if ('kind' in item) update((items) => (item.status === 'PUBLISHED' ? replaceById(items, item) : removeById(items, item.id))); },
@@ -556,12 +665,12 @@ const CommunityFeed: React.FC<{ slug: string }> = ({ slug }) => {
           <div className="flex flex-wrap gap-2">
             {can('community.post') && <Link to={`/communities/${slug}/new`} className={`${primaryButtonClass} px-4 inline-flex items-center gap-2`}><Plus aria-hidden="true" className="size-5" />{t('নতুন পোস্ট', 'New post')}</Link>}
             {can('community.join') && <button type="button" disabled={busy} className={`${primaryButtonClass} px-4`} onClick={() => void join()}>{verified ? t('লিখতে যোগ দিন', 'Join to post') : t('যোগ দিন', 'Join')}</button>}
-            {can('community.moderate') && <Link to={`/communities/${slug}/moderation`} className={smallButton}><Shield aria-hidden="true" className="size-4" />{t('মডারেশন', 'Moderation')}{pending > 0 && <span className="rounded-full bg-primary px-2 text-xs text-white">{formatNumber(pending, language)}</span>}</Link>}
+            {can('community.moderate') && <Link to={`/communities/${slug}/moderation`} className={smallButton}><Shield aria-hidden="true" className="size-4" />{t('মডারেশন', 'Moderation')}{pending > 0 && <span className="rounded-full bg-primary px-2 text-xs text-primary-foreground">{formatNumber(pending, language)}</span>}</Link>}
             {can('community.manage') && <Link to={`/communities/${slug}/manage`} className={smallButton}><Settings aria-hidden="true" className="size-4" />{t('পরিচালনা', 'Manage')}</Link>}
             {community.my_membership && ['ACTIVE', 'MUTED'].includes(community.my_membership.status) && <Link to={`/communities/${slug}/my-posts`} className={smallButton}>{t('আমার পোস্ট', 'My posts here')}</Link>}
             {(community.kind === 'PRIVATE' || can('community.moderate')) && community.my_membership?.status === 'ACTIVE' && <Link to={`/communities/${slug}/members`} className={smallButton}>{t('সদস্য', 'Members')}</Link>}
             {can('community.leave') && <button type="button" className={smallButton} onClick={() => setLeaving(true)}>{t('ছেড়ে দিন', 'Leave')}</button>}
-            <button type="button" className={smallButton} aria-label={t('নতুন করে লোড', 'Refresh')} onClick={() => { reload(); feed.reload(); }}><RefreshCw aria-hidden="true" className="size-4" /></button>
+            <button type="button" className={smallButton} aria-label={t('নতুন করে লোড', 'Refresh')} onClick={() => { reload(); feed.reload(); setWaiting(null); setMineTick((tick) => tick + 1); }}><RefreshCw aria-hidden="true" className="size-4" /></button>
           </div>
           {!verified && <VerifiedNotice />}
           {muted && <Notice tone="info">{t(`আপনি ${formatTimestamp(muted, language)} পর্যন্ত এখানে লিখতে পারবেন না।`, `You can't post here until ${formatTimestamp(muted, language)}.`)}</Notice>}
@@ -569,6 +678,12 @@ const CommunityFeed: React.FC<{ slug: string }> = ({ slug }) => {
         </header>
       )}
       <OfflineNotice />
+      {mine && mine.count > 0 && (
+        <p className="rounded-xl border border-amber-400 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-700 px-4 py-3 text-sm flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span>{t(`আপনার ${formatNumber(mine.count, language)}${mine.more ? '+' : ''}টি পোস্ট পর্যালোচনার অপেক্ষায়। মডারেটর অনুমোদন দিলে সবাই দেখতে পাবেন; ততক্ষণ শুধু আপনি দেখছেন।`, `${mine.count}${mine.more ? '+' : ''} of your posts ${mine.count === 1 && !mine.more ? 'is' : 'are'} waiting for review. Everyone sees ${mine.count === 1 && !mine.more ? 'it' : 'them'} once a moderator approves; until then only you can.`)}</span>
+          <Link to={`/communities/${slug}/my-posts`} className="underline font-semibold min-h-11 inline-flex items-center">{t('দেখুন →', 'See them →')}</Link>
+        </p>
+      )}
       <div role="radiogroup" aria-label={t('ধরন', 'Kind')} className="flex gap-2 overflow-x-auto pb-1">
         {FILTERS.map((k) => (
           <button key={k || 'all'} type="button" role="radio" aria-checked={kind === k} className={chip(kind === k)}
@@ -577,16 +692,25 @@ const CommunityFeed: React.FC<{ slug: string }> = ({ slug }) => {
           </button>
         ))}
       </div>
-      <section aria-labelledby="feed-h" className="flex flex-col gap-3">
-        <h2 id="feed-h" className="sr-only">{t('পোস্ট', 'Posts')}</h2>
+      <section id="feed" aria-labelledby="feed-h" className="flex flex-col gap-3 scroll-mt-24">
+        <h2 id="feed-h" tabIndex={-1} className="sr-only">{t('পোস্ট', 'Posts')}</h2>
+        {waiting && (
+          <button type="button" className={`${primaryButtonClass} sticky top-20 z-20 self-center px-4 inline-flex items-center gap-2 shadow-md`} onClick={showWaiting}>
+            <ArrowUp aria-hidden="true" className="size-4" />
+            {waiting.gap
+              ? t(`${formatNumber(20, language)}+ নতুন পোস্ট`, '20+ new posts')
+              : t(`${formatNumber(waiting.fresh.length, language)}টি নতুন পোস্ট`, `${waiting.fresh.length} new post${waiting.fresh.length === 1 ? '' : 's'}`)}
+          </button>
+        )}
         {feed.loading && feed.items.length === 0 && <Skeleton count={4} height="h-44" />}
         {feed.error !== null && !feed.loading && <ErrorState error={feed.error} onRetry={feed.reload} />}
         {!feed.loading && !feed.error && feed.items.length === 0 && (
           kind ? <EmptyState variant="no-results" title={t('এই ধরনের পোস্ট এখনো নেই', 'No posts of this kind yet')} action={<button type="button" className="underline" onClick={() => setParams(new URLSearchParams())}>{t('সব পোস্ট দেখুন', 'Show all posts')}</button>} />
-            : <EmptyState title={t('এখনো কোনো পোস্ট নেই', 'No posts yet')} hint={can('community.post') ? t('প্রথম প্রশ্নটি করুন।', 'Ask the first question.') : undefined} />
+            // #211: with my own posts waiting, don't invite me to post again; say where they will appear.
+            : <EmptyState title={t('এখনো কোনো প্রকাশিত পোস্ট নেই', 'No published posts yet')} hint={mine && mine.count > 0 ? t('অনুমোদনের পর আপনার পোস্টগুলো এখানে দেখা যাবে।', 'Your posts appear here once a moderator approves them.') : can('community.post') ? t('প্রথম প্রশ্নটি করুন।', 'Ask the first question.') : undefined} />
         )}
         <ol className="flex flex-col gap-3">
-          {feed.items.map((post) => <li key={post.id}><PostCard post={post} menu={menuFor(post)} /></li>)}
+          {feed.items.map((post) => <li key={post.id} data-keep-id={post.id}><PostCard post={post} menu={menuFor(post)} /></li>)}
         </ol>
         <ShowMore visible={feed.nextCursor !== null} busy={feed.loadingMore} error={feed.moreError} onMore={feed.loadMore} shown={feed.items.length} />
       </section>
@@ -637,6 +761,7 @@ const MyPosts: React.FC<{ slug: string }> = ({ slug }) => {
               <span className="rounded-full border px-2 py-0.5 text-xs">{t(STATUS_LABEL[post.status][0], STATUS_LABEL[post.status][1])}</span>
             </span>
             <span className="text-sm text-muted-foreground">{formatTimestamp(post.created_at, language)}</span>
+            {post.decision && <span className="text-sm"><PostDecision post={post} /></span>}
             {post.decision?.appeal_until && <span className="text-sm">{t(`${formatTimestamp(post.decision.appeal_until, language)} পর্যন্ত আপিল করা যাবে।`, `You can appeal until ${formatTimestamp(post.decision.appeal_until, language)}.`)} <Link to="/account/appeals" className="underline">{t('আপিল', 'Appeal')}</Link></span>}
             {post.actions.includes('edit') && <Link to={`/communities/posts/${post.id}/edit`} className={`${smallButton} self-start`}>{t('সম্পাদনা', 'Edit')}</Link>}
           </li>

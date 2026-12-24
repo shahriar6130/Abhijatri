@@ -11,6 +11,71 @@
 Every statement about current code was checked on `main` on 21 December 2026. Anything not in code is labelled
 **Proposed** and is not an existing endpoint or table.
 
+> **Implementation update, 21 December 2026 (migration `0030_tourmate_completion`).** The sections below describe
+> the code as it was before this update and are kept as the record of what was wrong. Where they disagree with this
+> note, this note is current.
+>
+> **Defects fixed.**
+>
+> - **C-01.** Typed request bodies with 422 field errors.
+> - **C-02.** `expected_version` in the body, with `If-Match` accepted for one release. The response includes
+>   `details.current_version`, and the tour row is locked.
+> - **C-04.** Invitations need only `tours_core`, and every module needs `tours_core`.
+> - **B-01.** Every Find Tours filter.
+> - **B-02.** SQL ordering, count and paging, with an id tie-breaker. Best Match scores at most 500 candidates.
+> - **B-03.** Due-only scheduler queries with partial indexes, one savepoint per tour, deduped warnings at 48 and
+>   24 hours, and suspended tours still start and finish.
+> - **B-04.** `budget_basis`, normalised to per person per day for matching.
+> - **B-05.** Coverage is extended: real-thread tests for AC-07 (20 concurrent approvals) and concurrent edits, an
+>   AC-17 purge test, and scheduler tests. AC-12, AC-14 and AC-15 at socket level are not yet covered.
+> - **L-01.** Legacy expense routes send `Deprecation` and `Link` headers, and every call is counted. L-02 to L-04
+>   are unchanged.
+> - **Further fixes.**
+>   - Idempotency no longer replays a refusal as a success. Refusals are written after rollback, never committed
+>     inside the request.
+>   - Moving a live tour keeps its deadline.
+>   - Meeting times without an offset are read as Dhaka time.
+>   - The chat read position is clamped.
+>   - Read-only chats refuse delete and pin.
+>   - Accepting an invitation closes a pending request, and approving a request closes a pending invitation.
+>   - `AC-TM-17` sends one post-trip prompt per member.
+>
+> **Built.**
+>
+> - **TM-F20.** Private trips: `/trips`, invite links, confirm and convert.
+> - **TM-F21.** Estimate snapshot.
+> - **TM-F22.** Date polls.
+> - **TM-F23.** Bookings.
+> - **TM-F24.** Checklist.
+> - **TM-F32.** `calendar.ics`.
+>
+> These sit behind flags `tours_private` and `tours_planning`. API.md section 10 lists the routes, and Schema.md
+> section 2.1 lists the tables. Tests are in `backend/tests/test_tourmate_backend.py` and `test_tourmate_units.py`.
+>
+> **Deviations from section 5.6.**
+>
+> - The link token is sent in the body of `POST /trips/join`, never in a path, so it stays out of access logs.
+> - The deprecation header carries no `Sunset` date until a removal date is decided.
+>
+> **Built later the same day (migrations `0031_web_push`, `0032_chat_media_polls`).**
+>
+> - **TM-F27 Web Push.** RFC 8291 encryption and RFC 8292 VAPID implemented on `cryptography` and `pyjwt` (no new
+>   dependency; checked against the RFC 8291 test vector). It sends SOS, check-in, confirmation and cancellation to
+>   subscribed browsers in the same worker pass that creates the notification (AC-TM-18). It needs the `web_push`
+>   flag and VAPID keys (`scripts/generate_vapid_keys.py`).
+> - **TM-F28 chat media and polls.** Photos and short videos through quarantine, checks and metadata stripping,
+>   with signed 10-minute links and a 320 px preview. Videos are checked and stripped but not transcoded (no
+>   ffmpeg in the image). Chat polls with changeable votes and counts only.
+>
+> **Not built.**
+>
+> - **C-03** still waits for Community decision D-03.
+> - **TM-F25** (places) waits for TM-D5 and verified place data (TM-D12).
+> - **TM-F29** (AI assistant) needs a provider, data boundaries and a cost ceiling (TM-D6).
+> - **TM-F30** (hosted tours) waits for Vendors.
+> - **TM-F31** (booking links) needs a verified provider list (TM-D9, TM-D12).
+> - **Correction to section 5.2.** `GET /me/blocks` returns `{items}`.
+
 ---
 
 ## 1. Scope
@@ -95,6 +160,10 @@ counters, `app/fieldcrypt.py`.
 | B-03 | `jobs.transitions` selects up to 1,000 tour ids in live and final states every minute and processes up to 1,000                     | Work grows with all tours, not with due tours                | Select only tours with a due timestamp (`recruit_deadline`, `start_date`, `end_date`, archive date, At Risk warning times) through a partial index | R0 |
 | B-04 | Tour budget columns have no basis (per day, per trip, group)                                                                        | Mismatch with CSD CS-05                                      | TM-D8                                                                        | R1    |
 | B-05 | Test coverage: `tests/test_tours.py` has 7 tests; no automated test for AC-07 (concurrent approvals), AC-12, AC-14, AC-15, AC-17 at the HTTP or socket level | Regressions in the hardest invariants would pass CI          | Section 15                                                                   | R0    |
+| B-06 | **Fixed (GitHub #235, 23 Dec 2026).** `service.system_message` stored English sentences as the chat `body` ("SOS raised by {name}. Check the Safety tab.", "{name} joined the tour.", "The tour is confirmed…", and "Key details changed: start_date, title…", which also prints field names). Callers: `planning.py:158, 476`, `safety.py:255`, `service.py:388, 651, 670, 788, 900, 986, 991` | A member in Bangla mode reads English in the discussion, including the SOS line (GitHub #153). The app labels these lines "অভিযাত্রী" but cannot translate free text | Done: `app/tours/system_text.py` holds every line in Bangla and English. `body` still stores the English sentence; reading it adds `body_bn`, so lines written before the fix are translated too and no migration is needed. Changed fields are named in words. A live English sentence is never edited, because stored lines are recognised by it | R0 |
+| B-07 | Tour member cards and join requests carry `member_id` and request `id` only; `POST /me/blocks/{user_id}` needs a user id, so a member can't block a fellow tour member or a requester from the tour screens (only from Find People, which returns `user_id`) | The safety control is missing where it matters most: inside a tour (TM-F18, FE-11) | Add `POST /tours/{public_id}/members/{member_id}/block` and `POST /tours/{public_id}/requests/{request_id}/block` (map to the user with `reports.member_user`, never return the user id), with the same `{blocked: true}` answer and audit as `/me/blocks` | R0 |
+| B-08 | The chat gateway `GET /api/v1/realtime` (realtime.py) authenticates with the session cookie and an allowed `Origin`, but production reaches the API through Vercel rewrites (`frontend/vercel.json`), which do not carry WebSocket upgrades; a direct socket to the Railway host is cross-site, so the `__Host-` cookie set for the app site is not sent | The app cannot use the gateway in production; chat stays on HTTP polling (FE-05) | Decide with the frontend owner: either a short-lived socket ticket (`POST /api/v1/realtime/ticket` over the rewrite returns a one-use token, sent in the first socket message, checked with the same `Origin` rule) or serving the API on a subdomain of the app site with a WebSocket-capable route. The frontend connects only after this lands | R0    |
+| B-09 | `search.find_tours` matched `q` against the tour title and description only (GitHub #236). **Fixed (23 Dec 2026):** `q` also matches the tour's destinations (`name_en`, `name_bn`, `region_en`, `region_bn`), case-insensitive, as a literal substring; test `test_search_text_finds_the_destination_in_either_language` | "Sajek" or "sajek valley" found nothing although the card said "Sajek Valley"; only a Bangla word in the title worked | Match destination names and regions in both languages | R0 |
 
 ### 3.3 Leftovers and production gaps
 

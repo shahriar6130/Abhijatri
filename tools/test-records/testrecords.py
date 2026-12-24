@@ -49,7 +49,7 @@ SUITES: dict[str, dict[str, str]] = {
 MANUAL_SUITES = [
     ("Docs/QA-Phase1-Manual-Test-Cases.md", "Phase 1 updates, moderation dashboard and member dashboard (manual QA)"),
     ("Docs/Handoff-Testing.md", "R12 offline and installable app, R13 offline packs (manual, on devices)"),
-    ("Docs/Testing-and-Implementation-Irfan.md", "Verified Members and Tours, staff dashboards (manual)"),
+    ("Docs/Testing/Testing-and-Implementation-Irfan.md", "Verified Members and Tours, staff dashboards (manual)"),
     ("Docs/R08-Rating-Test-Cases.docx", "R08 ratings (manual)"),
     ("Docs/R11-Reports-Moderation-Audit-Test-Cases.docx", "R11 reports, moderation and audit (manual)"),
 ]
@@ -441,8 +441,11 @@ def render_cases(state: dict[str, Any]) -> str:
     for doc, about in MANUAL_SUITES:
         last = next((r for r in reversed(runs) if r["kind"] == "manual" and r.get("scope") == doc), None)
         when = f"{last['id']}, {day(last['at'])}: {last['status']}" if last else "none recorded"
-        link = os.path.relpath(ROOT / doc, OUT).replace("\\", "/")
-        out.append(f"| [{doc}]({link.replace(' ', '%20')}) | {about} | {when} |")
+        if (ROOT / doc).exists():
+            link = os.path.relpath(ROOT / doc, OUT).replace("\\", "/")
+            out.append(f"| [{doc}]({link.replace(' ', '%20')}) | {about} | {when} |")
+        else:  # removed in the Docs restructure (525e3ca, 15 Dec 2026); named, never linked (#178)
+            out.append(f"| {doc} (no longer in the repository) | {about} | {when} |")
     out += ["", "## 4. Removed test cases", ""]
     removed = [(meta["prefix"], meta["folder"], path, n, c) for name, meta in SUITES.items()
                for path, f in state["suites"].get(name, {}).get("files", {}).items()

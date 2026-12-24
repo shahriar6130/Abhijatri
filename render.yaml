@@ -19,6 +19,10 @@ services:
         sync: false
       - key: RECEIPT_PEPPER
         generateValue: true
+      - key: FIELD_ENCRYPTION_KEYS       # JSON {"k1": "<base64 of 32 random bytes>"}; required for Verified Member applications.
+        sync: false                      # NEVER change or drop a key once used: values sealed with it become unreadable.
+      - key: FIELD_ENCRYPTION_KEY_CURRENT
+        value: k1
       - key: CLIENT_ADDRESS_HEADER   # set only after the staging forged-header test proves it (PF 14.2)
         sync: false
       - key: TURNSTILE_ENABLED
@@ -28,6 +32,12 @@ services:
       - key: TURNSTILE_HOSTNAME      # e.g. app.<owned-domain>
         sync: false
       - key: CORS_ALLOWED_ORIGINS        # public app origin AND the ops dashboard origin, comma-separated
+        sync: false
+      - key: VAPID_PUBLIC_KEY            # Web Push (TM-F27): python scripts/generate_vapid_keys.py
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT               # mailto: or https: contact for push services
         sync: false
       - key: REDIS_URL                   # Upstash rediss:// URL, region ap-southeast-1 (required in production)
         sync: false

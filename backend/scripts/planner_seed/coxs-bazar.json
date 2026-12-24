@@ -325,9 +325,11 @@
         {
           "item_key": "arrival-transfer",
           "category": "local_transport",
-          "selection": "required",
+          "selection": "optional",
           "name_bn": "বাস, ট্রেন বা বিমানবন্দর থেকে হোটেলে যাওয়া-আসা",
           "name_en": "Bus stand, station or airport transfer (return)",
+          "description_bn": "বাস, ট্রেন বা বিমানে এলে এটি যোগ করুন; নিজের গাড়িতে এলে লাগবে না।",
+          "description_en": "Add this if you arrive by bus, train or plane; not needed if you come by your own car.",
           "sort_order": 35,
           "records": [
             {

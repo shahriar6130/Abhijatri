@@ -104,9 +104,9 @@ export const DestinationsPage: React.FC = () => {
       {!loading && !error && visible.length > 0 && (
         <>
           <ul className="flex flex-col gap-4">
-            {visible.map((dest) => (
+            {visible.map((dest, i) => (
               <li key={dest.id}>
-                <DestinationBanner destination={dest} listed={{ advisoryCount: dest.active_advisory_count }} />
+                <DestinationBanner destination={dest} listed={{ advisoryCount: dest.active_advisory_count }} priority={i === 0} />
               </li>
             ))}
           </ul>

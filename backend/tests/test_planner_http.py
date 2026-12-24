@@ -120,6 +120,19 @@ def test_a_tier_without_a_record_is_no_data_never_another_tier(client: TestClien
     assert [n["item_key"] for n in body["no_data"]] == ["entry", "meals", "room"]
     assert "incomplete" in [w["code"] for w in body["warnings"]]
     assert body["confidence"]["label"] == "Medium"  # 1.0 would be High, capped because the estimate is incomplete (D7)
+    codes = [a["code"] for a in body["assumptions"]]
+    assert "meals_per_day" not in codes and "vehicle_days" not in codes  # #257: no meal or vehicle line, no such note
+    assert "rounding" in codes
+
+
+# #257: the meals assumption is listed when a meal line is priced, with the number used.
+def test_meal_assumption_only_with_a_meal_line(client: TestClient, postgres_session: Session) -> None:
+    cat = P.build(postgres_session)
+    body = estimate(client, P.trip(cat)).json()
+    assert "meals" in [ln["item_key"] for ln in body["lines"]]
+    meals = next(a for a in body["assumptions"] if a["code"] == "meals_per_day")
+    assert meals["text"]["en"] == "3 meals a day"
+    assert "vehicle_days" not in [a["code"] for a in body["assumptions"]]
 
 
 # PLN-E07-26: activities, meals off, and the stale and expired paths.
@@ -262,3 +275,61 @@ def test_estimates_are_deterministic_and_versioned(client: TestClient, postgres_
     postgres_session.commit()
     third = estimate(client, P.trip(cat)).json()
     assert third["catalogue_version"] != first["catalogue_version"] and third["total"]["expected"] == "26360"
+
+
+# #253: what changes the total. Each alternative is a full estimate with one change.
+def test_compare_lists_other_tiers_and_options_with_the_difference(client: TestClient, postgres_session: Session) -> None:
+    cat = P.build(postgres_session)
+    body = P.trip(cat)
+    base = estimate(client, body).json()
+    got = client.post(f"{BASE}/estimates/compare", json=body)
+    assert got.status_code == 200
+    assert got.headers["Cache-Control"] == "no-store"
+    data = got.json()
+    assert data["base_display_total"] == base["display_total"]
+    alts = {(a["change"], a["key"]): a for a in data["alternatives"]}
+    assert set(alts) == {("tier", "economy"), ("intercity_transport", "launch")}  # room is the only stay; premium has no prices
+    launch = estimate(client, P.trip(cat, choices={"intercity_transport": "launch", "accommodation": "room"})).json()
+    assert alts[("intercity_transport", "launch")]["display_total"] == launch["display_total"]
+    assert alts[("intercity_transport", "launch")]["difference"] == launch["display_total"]["expected"] - base["display_total"]["expected"] < 0
+    assert alts[("intercity_transport", "launch")]["incomplete"] is False
+    assert alts[("tier", "economy")]["incomplete"] is True  # economy has only the bus: never another tier's price (D8)
+    assert alts[("tier", "economy")]["name"]["en"] == "Economy"
+
+
+def test_compare_checks_the_trip_like_an_estimate(client: TestClient, postgres_session: Session) -> None:
+    cat = P.build(postgres_session)
+    past = (P.today() - timedelta(days=1)).isoformat()
+    got = client.post(f"{BASE}/estimates/compare", json=P.trip(cat, start_date=past))
+    assert got.status_code == 422
+    assert got.json()["error"]["field_errors"][0]["code"] == "IN_PAST"
+
+
+# #249: a fixed-length package is refused for a trip of another length, shown in the options, and never compared.
+def test_fixed_length_package_only_fits_its_trip(client: TestClient, postgres_session: Session) -> None:
+    cat = P.build(postgres_session)
+    cat.items["room"].fixed_days, cat.items["room"].fixed_nights = 3, 2
+    postgres_session.commit()
+    options = client.get(f"{BASE}/destinations/{cat.destination.id}/options").json()
+    room = next(i for g in options["groups"] for i in g["items"] if i["item_key"] == "room")
+    assert (room["fixed_days"], room["fixed_nights"]) == (3, 2)
+    assert estimate(client, P.trip(cat)).status_code == 200  # 3 days, nights default to 2
+    for change in ({"days": 2}, {"days": 4}, {"nights": 1}):
+        got = estimate(client, P.trip(cat, **change))
+        assert got.status_code == 422
+        assert got.json()["error"]["field_errors"] == [{"field": "choices.accommodation", "code": "PACKAGE_LENGTH"}]
+    short = P.trip(cat, days=2, choices={"intercity_transport": "bus", "accommodation": None})
+    alts = client.post(f"{BASE}/estimates/compare", json=short).json()["alternatives"]
+    assert ("accommodation", "room") not in {(a["change"], a["key"]) for a in alts}
+
+
+# #265: the destination list is built from one batched load and matches the per-destination catalogue.
+def test_destination_list_matches_each_catalogue(client: TestClient, postgres_session: Session) -> None:
+    first = P.build(postgres_session, name_en="Alphapur")
+    second = P.build(postgres_session, name_en="Betapur")
+    listed = {d["id"]: d for d in client.get(f"{BASE}/destinations").json()["items"]}
+    for cat in (first, second):
+        options = client.get(f"{BASE}/destinations/{cat.destination.id}/options").json()
+        row = listed[str(cat.destination.id)]
+        assert row["catalogue_version"] == options["catalogue_version"]
+        assert row["tiers"] == options["tiers"] == ["economy", "standard"]

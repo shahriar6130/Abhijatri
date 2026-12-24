@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, BookMarked, CloudOff, Copy, FlaskConical, Loader2, Pencil, Phone, Printer, RefreshCw, Smartphone, Trash2 } from 'lucide-react';
+import { ArrowLeft, BookMarked, Calculator, CloudOff, Copy, FlaskConical, Loader2, Pencil, Phone, Printer, RefreshCw, Smartphone, Trash2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useBriefOwner } from '../hooks/useBriefOwner';
 import { ApiError } from '../api/client';
@@ -12,7 +12,7 @@ import { EstimateResult } from '../components/planner/EstimateResult';
 import { BriefEditor } from '../components/planner/BriefEditor';
 import { TripLinks } from '../components/planner/TripLinks';
 import { formatCalendarDate, formatDateTime, formatNumber, localDigits, pick, pickLang } from '../utils/format';
-import { TIER_NAMES, formatTaka } from '../utils/planner';
+import { TIER_NAMES, formatTaka, plannerFormToParams, tripToPlannerForm } from '../utils/planner';
 import { briefBody, tripEnd, type BriefDraft } from '../utils/tripBriefs';
 import type { TripBrief, TripBriefSummary } from '../types/planner';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -494,6 +494,14 @@ export const TripBriefPage: React.FC = () => {
           {busy === 'recalculate' ? <Loader2 className="animate-spin" aria-hidden="true" /> : <RefreshCw aria-hidden="true" />}
           {t('আবার হিসাব করুন', 'Recalculate')}
         </Button>
+        {/* #261: change dates, group or choices in the planner, starting from this brief's trip; saving there makes a new brief. */}
+        <Link
+          to={`/planner?${plannerFormToParams(tripToPlannerForm(brief.destination.id, brief.estimate.trip)).toString()}`}
+          className={buttonVariants({ variant: 'outline' })}
+        >
+          <Calculator aria-hidden="true" />
+          {t('খরচ পরিকল্পনায় ভ্রমণ বদলান', 'Change the trip in the planner')}
+        </Link>
         <Button type="button" variant="outline" disabled={!canChange || busy !== null} onClick={() => void copy()}>
           {busy === 'copy' ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Copy aria-hidden="true" />}
           {t('কপি করুন', 'Copy')}

@@ -2,6 +2,44 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import type { Plugin } from 'vite';
+import { fetchGuides, guidePageHtml, safeId } from './scripts/guide-html.mjs';
+import { SHELL_GLOB } from './scripts/shell.mjs';
+
+/**
+ * Prerendered guides (#156, PF 19.2): after the build, dist/destinations/<id>/index.html holds each guide's
+ * name and summary, so they show before JavaScript, fonts or the API arrive. The guides come from
+ * PRERENDER_API_URL (the build's API); without it, or when it cannot be reached, pages are served by
+ * the app alone as before. PRERENDER_REQUIRED=1 makes that a build failure.
+ */
+function prerenderGuides(apiBase: string | undefined, required: boolean): Plugin {
+  return {
+    name: 'abhijatri-prerender-guides',
+    apply: 'build',
+    async closeBundle() {
+      if (!apiBase) {
+        if (required) throw new Error('PRERENDER_REQUIRED is set but PRERENDER_API_URL is not');
+        return;
+      }
+      const dist = fileURLToPath(new URL('./dist/', import.meta.url));
+      try {
+        const [html, guides] = await Promise.all([readFile(`${dist}index.html`, 'utf8'), fetchGuides(apiBase)]);
+        let written = 0;
+        for (const guide of guides) {
+          if (!safeId(guide.id)) continue;
+          await mkdir(`${dist}destinations/${guide.id}`, { recursive: true });
+          await writeFile(`${dist}destinations/${guide.id}/index.html`, guidePageHtml(html, guide));
+          written += 1;
+        }
+        console.log(`prerendered ${written} guide pages`);
+      } catch (failure) {
+        if (required) throw failure;
+        console.warn(`guide pages not prerendered: ${failure instanceof Error ? failure.message : String(failure)}`);
+      }
+    },
+  };
+}
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
@@ -19,11 +57,11 @@ export default defineConfig(({ mode }) => {
         registerType: 'prompt',
         injectRegister: false,
         injectManifest: {
-          // App shell only: code, styles, boot assets and icons. Destination photos and self-hosted
-          // fonts are excluded here (PF 18.1, 19.3) and cached at runtime in src/sw.ts so the precache
-          // stays under 1 MiB. Manifest icons are added by the plugin itself (includeManifestIcons).
-          globPatterns: ['**/*.{js,css,html,woff2}', 'icons/apple-touch-icon-180.png'],
-          globIgnores: ['images/**', 'fonts/**'],
+          // App shell only: code, styles, boot assets and icons. Destination photos, self-hosted fonts,
+          // prerendered guide pages and online-only pages are excluded (scripts/shell.mjs; PF 18.1, 19.3)
+          // and cached at runtime in src/sw.ts so the precache stays under 1 MiB. Manifest icons are added
+          // by the plugin itself (includeManifestIcons).
+          ...SHELL_GLOB,
           maximumFileSizeToCacheInBytes: 1024 * 1024,
         },
         manifest: {
@@ -48,6 +86,7 @@ export default defineConfig(({ mode }) => {
         },
         devOptions: { enabled: false },
       }),
+      prerenderGuides(env.PRERENDER_API_URL, env.PRERENDER_REQUIRED === '1'),
     ],
     resolve: {
       // shadcn/ui import alias: '@/components/ui/button' -> src/components/ui/button

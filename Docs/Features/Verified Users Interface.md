@@ -361,7 +361,11 @@ approve them together).
 
 1. **To review** shows each pending request with: first name, verified badge, compatibility score and reasons, answer to
    the join question, message, number of completed tours on Abhijatri, and whether any current member has reported or
-   blocked them (shown only as "Can't be approved").
+   blocked them (shown only as "Can't be approved"). It also shows when they asked, seats and companions, and, within
+   the limits of 10.2.2 (#222): the age band, never the age; the gender only on a Women only or Men only tour; the home
+   division, never the district, and only if their "Let other verified travellers find me" setting includes the
+   organiser; and the private communities both are in. Open communities are not named, because their member lists are
+   for moderators.
 2. The organiser presses **Approve** or **Decline**. Both can be undone only by inviting or removing later, never
    silently.
 3. Co-organizers can approve and decline. Every decision records who made it.
@@ -563,7 +567,8 @@ Before confirmation, the Discussion, Budget and Safety tabs show a lock and the 
 
 ### 13.4 Safety (S12)
 
-1. **Emergency contact** (each member, required before the start date): a name, relationship and phone number. Stored
+1. **Emergency contact** (each member, required before the start date): a name, relationship and phone number. A first
+   verification application already requires one (sign-up form Step 7, #203), so it is normally copied in. Stored
    encrypted. Visible to organisers only during the Ongoing period or when an SOS is raised.
 2. **Meeting points** with time and map link, set by organisers, shown only to members.
 3. **Medical notes** (optional, each member): free text such as allergies, visible to organisers only during Ongoing.

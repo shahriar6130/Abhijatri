@@ -1,0 +1,8 @@
+ruff check app/ledgers
+All checks passed!
+
+mypy app/ledgers
+Success: no issues found in 14 source files
+
+tsc --noEmit (frontend): exit 0, no output
+eslint: no lint script or config in frontend/package.json (not run)

@@ -298,8 +298,14 @@ def apply(
     )
     if tell_author and item.author_user_id is not None:
         post_id = item.id if isinstance(item, CommunityPost) else item.post_id
+        label = S.reason_label(decision, reason_code) if new_status != "PUBLISHED" else None
         events.emit(
-            session, "community.content_decided", action.id, {"user_id": str(item.author_user_id), "post_id": str(post_id), "outcome": new_status},
+            session, "community.content_decided", action.id,
+            {
+                "user_id": str(item.author_user_id), "post_id": str(post_id), "outcome": new_status,
+                # #208: the notice says why, in the reader's language. Never the title (CD-4).
+                "reason_bn": label["bn"] if label else "", "reason_en": label["en"] if label else "",
+            },
             aggregate_type="community_moderation_action",
         )
     return action

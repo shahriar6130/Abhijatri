@@ -25,6 +25,10 @@ MEDIA_BUCKET = "review-media"
 MEDIA_MAX_BYTES = 50 * 1024 * 1024
 MEDIA_TYPES = ("image/jpeg", "image/png", "image/webp", "video/mp4")
 
+# Tour chat photos and videos (VUI 14.3, TM-F28): uploads land under `quarantine/`; members see only the
+# server-checked copies under `processed/`, through 10-minute signed links. Deleted with the chat at archive.
+CHAT_MEDIA_BUCKET = "tour-chat-media"
+
 # Verification application evidence (sign-up form 9): the browser uploads to quarantine; the server checks,
 # strips and re-encodes the image, seals it (app.fieldcrypt) and keeps only the sealed copy. Both private.
 QUARANTINE_BUCKET = "verification-quarantine"
@@ -36,6 +40,7 @@ SEALED_MAX_BYTES = 12 * 1024 * 1024
 _BUCKETS: dict[str, tuple[int, tuple[str, ...]]] = {
     BUCKET: (MAX_BYTES, ALLOWED_TYPES),
     MEDIA_BUCKET: (MEDIA_MAX_BYTES, MEDIA_TYPES),
+    CHAT_MEDIA_BUCKET: (MEDIA_MAX_BYTES, MEDIA_TYPES),
     QUARANTINE_BUCKET: (QUARANTINE_MAX_BYTES, QUARANTINE_TYPES),
     SEALED_BUCKET: (SEALED_MAX_BYTES, ("application/octet-stream",)),
 }

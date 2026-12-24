@@ -122,7 +122,7 @@ def _review(
         review_id=review.id, sequence=1, status=RevisionStatus.PENDING, language=ReviewLanguage.EN,
         traveller_type=TravellerType.SOLO, comfort_tier=ComfortTier.STANDARD, title=title,
         body="The place was clean and the directions were clear enough to follow.", overall_rating=rating,
-        consent_version="v1",
+        consent_version="2026-10-01",
     )
     session.add(revision)
     session.flush()

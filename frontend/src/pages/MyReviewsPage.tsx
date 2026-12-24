@@ -249,7 +249,7 @@ export const MyReviewsPage: React.FC = () => {
               </div>
               {/* The list has no declared language, so the title's script decides (as in the public feed; M1-28). */}
               <p lang={reviewTextLang(detectReviewLanguage(review.title))} className="text-base font-semibold">{review.title}</p>
-              <p className="text-xs text-on-surface-variant dark:text-on-dark-muted" aria-label={t(`${formatNumber(review.overall_rating, 'bn')} তারকা`, `${review.overall_rating} out of 5`)}>{'★'.repeat(review.overall_rating)}{'☆'.repeat(5 - review.overall_rating)} · {formatTimestamp(review.created_at, language)}</p>
+              <p className="text-xs text-on-surface-variant dark:text-on-dark-muted"><span role="img" aria-label={t(`৫-এর মধ্যে ${formatNumber(review.overall_rating, 'bn')} তারকা`, `${review.overall_rating} out of 5 stars`)}>{'★'.repeat(review.overall_rating)}{'☆'.repeat(5 - review.overall_rating)}</span> · {formatTimestamp(review.created_at, language)}</p>
               {review.status === 'REJECTED' && review.appeal_deadline && (
                 <p className="text-xs">{t('আপিলের শেষ সময়', 'Appeal deadline')}: {formatTimestamp(review.appeal_deadline, language)}</p>
               )}

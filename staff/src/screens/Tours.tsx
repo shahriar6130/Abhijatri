@@ -6,6 +6,11 @@ import {
 import type { Lang, Role, StaffTourCard, StaffTourDetail } from '../types';
 import { Notice, makeT } from '../ui';
 
+const LIFECYCLE_WORDS: Record<string, [string, string]> = {
+  DRAFT: ['খসড়া', 'Draft'], RECRUITING: ['সদস্য নেওয়া হচ্ছে', 'Recruiting'], CONFIRMED: ['নিশ্চিত', 'Confirmed'], ONGOING: ['চলছে', 'Ongoing'],
+  COMPLETED: ['শেষ হয়েছে', 'Completed'], CANCELLED: ['বাতিল', 'Cancelled'], ARCHIVED: ['আর্কাইভ করা', 'Archived'],
+};
+
 const errorText = (error: unknown) => error instanceof StaffError ? error.code : error instanceof Error ? error.message : 'UNKNOWN_ERROR';
 
 /** One staff action waiting for its reason (and note, days or break-glass justification) in the inline panel. */
@@ -97,11 +102,12 @@ export function Tours({ lang, role }: { lang: Lang; role: Role }) {
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
       <form className="toolbar" onSubmit={(event) => { event.preventDefault(); void search(); }}>
         <input value={q} onChange={(event) => setQ(event.target.value)} placeholder={t('আইডি, কোড, শিরোনাম বা আয়োজক', 'ID, code, title or organiser')} />
-        <select value={lifecycle} onChange={(event) => setLifecycle(event.target.value)}><option value="">{t('সব অবস্থা', 'All states')}</option>{['DRAFT', 'RECRUITING', 'CONFIRMED', 'ONGOING', 'COMPLETED', 'CANCELLED', 'ARCHIVED'].map((value) => <option key={value}>{value}</option>)}</select>
-        <select value={flag} onChange={(event) => setFlag(event.target.value)}><option value="">{t('সব ফ্ল্যাগ', 'All flags')}</option><option value="SUSPENDED">SUSPENDED</option><option value="AT_RISK">AT RISK</option></select>
+        {/* #241: named filters with words, not codes. */}
+        <select aria-label={t('অবস্থা', 'State')} value={lifecycle} onChange={(event) => setLifecycle(event.target.value)}><option value="">{t('সব অবস্থা', 'All states')}</option>{Object.entries(LIFECYCLE_WORDS).map(([value, [bn, en]]) => <option key={value} value={value}>{t(bn, en)}</option>)}</select>
+        <select aria-label={t('ফ্ল্যাগ', 'Flag')} value={flag} onChange={(event) => setFlag(event.target.value)}><option value="">{t('সব ফ্ল্যাগ', 'All flags')}</option><option value="SUSPENDED">{t('স্থগিত', 'Suspended')}</option><option value="AT_RISK">{t('ঝুঁকিতে', 'At risk')}</option></select>
         <button type="submit">{t('খুঁজুন', 'Search')}</button>
       </form>
-      <div className="table-wrap"><table><thead><tr><th>ID</th><th>{t('ট্যুর', 'Tour')}</th><th>{t('অবস্থা', 'State')}</th><th>{t('তারিখ', 'Dates')}</th><th>{t('সদস্য', 'Members')}</th><th /></tr></thead><tbody>{items.map((tour) => { const count = Array.isArray(tour.members) ? tour.members.length : `${tour.members.approved}/${tour.members.maximum}`; return <tr key={tour.public_id}><td><code>{tour.public_id}</code></td><td><strong>{tour.title}</strong><div className="muted small">{tour.policy} · {tour.destinations.map((d) => d.name_en).join(', ')}</div></td><td>{tour.lifecycle}{tour.suspended ? ' · SUSPENDED' : ''}{tour.is_at_risk ? ' · AT RISK' : ''}</td><td>{tour.start_date}<br />{tour.end_date}</td><td>{count}</td><td><button type="button" onClick={() => void open(tour.public_id)}>{t('খুলুন', 'Open')}</button></td></tr>; })}</tbody></table></div>
+      <div className="table-wrap"><table><thead><tr><th>ID</th><th>{t('ট্যুর', 'Tour')}</th><th>{t('অবস্থা', 'State')}</th><th>{t('তারিখ', 'Dates')}</th><th>{t('সদস্য', 'Members')}</th><th /></tr></thead><tbody>{items.map((tour) => { const count = Array.isArray(tour.members) ? tour.members.length : `${tour.members.approved}/${tour.members.maximum}`; return <tr key={tour.public_id}><td><code>{tour.public_id}</code></td><td><strong>{tour.title}</strong><div className="muted small">{tour.policy} · {tour.destinations.map((d) => d.name_en).join(', ')}</div></td><td>{LIFECYCLE_WORDS[tour.lifecycle] ? t(...LIFECYCLE_WORDS[tour.lifecycle]) : tour.lifecycle}{tour.suspended ? ` · ${t('স্থগিত', 'Suspended')}` : ''}{tour.is_at_risk ? ` · ${t('ঝুঁকিতে', 'At risk')}` : ''}</td><td>{tour.start_date}<br />{tour.end_date}</td><td>{count}</td><td><button type="button" onClick={() => void open(tour.public_id)}>{t('খুলুন', 'Open')}</button></td></tr>; })}</tbody></table></div>
     </section>
 
     {selected && <section className="card stack">

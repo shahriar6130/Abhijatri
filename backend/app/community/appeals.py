@@ -20,7 +20,7 @@ from app.community.policy import Access
 from app.community.schemas import STATUS_OF_DECISION, Content
 from app.config import get_settings
 from app.errors import ApiError
-from app.models import ModerationTask
+from app.models import ModerationTask, OutboxEvent
 from app.services import appeal_deadline
 
 APPEALABLE = tuple(STATUS_OF_DECISION)  # REJECT, HIDE, DELETE
@@ -30,6 +30,38 @@ def _subject(session: Session, action: CommunityModerationAction) -> Content | N
     if action.post_id is not None:
         return session.get(CommunityPost, action.post_id)
     return session.get(CommunityReply, action.reply_id) if action.reply_id is not None else None
+
+
+def about(session: Session, user_id: uuid.UUID, action: CommunityModerationAction) -> dict[str, Any]:
+    """What a decision was about, for the author it was made against (#208): the post, the community, and why.
+
+    Read when it is shown, never stored: a title that was erased or changed is gone from here too. Somebody else's
+    title (the post a reply was under) and a private community's name are given only while the member can open them.
+    """
+    item, community = _subject(session, action), session.get(Community, action.community_id)
+    post = session.get(CommunityPost, item.post_id) if isinstance(item, CommunityReply) else item
+    row = policy.membership_row(session, action.community_id, user_id)
+    inside = community is not None and (community.kind != "PRIVATE" or (row is not None and row.status in policy.PRESENT))
+    titled = post is not None and post.body is not None and (post.author_user_id == user_id or (inside and post.status == "PUBLISHED"))
+    return {
+        "subject": {
+            "kind": action.target_kind, "post_id": str(post.id) if post else None, "post_title": post.title if post and titled else None,
+            "community": S.community_label(community) if community and inside else None,
+        },
+        "decision": action.decision, "reason": S.reason_label(action.decision, action.reason_code), "note": action.note,
+    }
+
+
+def notices(session: Session, user_id: uuid.UUID, event_ids: list[uuid.UUID]) -> dict[uuid.UUID, dict[str, Any]]:
+    """``about`` for the "content decided" events behind a page of this member's notifications."""
+    if not event_ids or not policy.enabled():
+        return {}
+    rows = session.execute(
+        select(OutboxEvent.id, CommunityModerationAction)
+        .join(CommunityModerationAction, CommunityModerationAction.id == OutboxEvent.aggregate_id)
+        .where(OutboxEvent.id.in_(event_ids), OutboxEvent.topic == "community.content_decided")
+    )
+    return {event_id: about(session, user_id, action) for event_id, action in rows.all()}
 
 
 def appealable(session: Session, user_id: uuid.UUID) -> list[dict[str, Any]]:
@@ -53,6 +85,7 @@ def appealable(session: Session, user_id: uuid.UUID) -> list[dict[str, Any]]:
         items.append({
             "target_type": "community_action", "target_id": str(action.id), "label": f"community {action.target_kind.lower()} {item.status.lower()}",
             "decided_at": action.created_at, "deadline": appeal_deadline(action.created_at, get_settings().community_appeal_days),
+            **about(session, user_id, action),
         })
     return items
 

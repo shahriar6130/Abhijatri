@@ -1353,6 +1353,51 @@ class NotificationDeliveryAttempt(Base):
     redacted_error_summary: Mapped[str | None] = mapped_column(String(300))
 
 
+class PushSubscription(Base):
+    """One browser's Web Push subscription (TM-F27).
+
+    The endpoint is a capability URL, so it and the browser keys are sealed together (``app.fieldcrypt``);
+    ``endpoint_hash`` (keyed HMAC) finds a subscription again and keeps one row per endpoint. ``origin`` is the
+    push service, kept to sign the VAPID token and for support, never a full URL.
+    """
+
+    __tablename__ = "push_subscriptions"
+    __table_args__ = (
+        UniqueConstraint("endpoint_hash", name="uq_push_subscriptions_endpoint"),
+        Index("ix_push_subscriptions_user", "user_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    endpoint_hash: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    sealed: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    origin: Mapped[str] = mapped_column(String(120), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    last_ok_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    failures: Mapped[int] = mapped_column(SmallInteger, nullable=False, default=0, server_default="0")
+
+
+class PushDelivery(Base):
+    """One push of one notification to one subscription; sent outside any transaction like email (spec 7.3)."""
+
+    __tablename__ = "push_deliveries"
+    __table_args__ = (
+        UniqueConstraint("notification_id", "subscription_id", name="uq_push_deliveries_identity"),
+        CheckConstraint("status IN ('queued', 'sending', 'sent', 'failed', 'gone')", name="ck_push_deliveries_status"),
+        Index("ix_push_deliveries_due", "next_attempt_at", postgresql_where=text("status = 'queued'")),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    notification_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("notifications.id", ondelete="CASCADE"), nullable=False)
+    subscription_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("push_subscriptions.id", ondelete="CASCADE"), nullable=False)
+    status: Mapped[str] = mapped_column(String(10), nullable=False, default="queued", server_default="queued")
+    attempts: Mapped[int] = mapped_column(SmallInteger, nullable=False, default=0, server_default="0")
+    next_attempt_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_status: Mapped[int | None] = mapped_column(SmallInteger)
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 class NotificationProviderEvent(Base):
     """A provider callback, stored once per ``(provider, provider_event_id)`` (spec 7.5)."""
 

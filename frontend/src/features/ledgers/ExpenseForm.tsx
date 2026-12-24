@@ -209,7 +209,7 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({ people, me, rotation, 
         <legend className="font-semibold px-1">{term(t, 'split')}</legend>
         <div role="tablist" className="flex flex-wrap gap-1">
           {(['EQUAL', 'EXACT', 'PERCENT', 'SHARES'] as SplitMethod[]).map((m) => (
-            <button key={m} type="button" role="tab" aria-selected={method === m} className={`rounded-full px-3 min-h-11 text-sm ${method === m ? 'bg-primary text-white font-semibold' : 'border border-surface-muted/40'}`}
+            <button key={m} type="button" role="tab" aria-selected={method === m} className={`rounded-full px-3 min-h-11 text-sm ${method === m ? 'bg-primary text-primary-foreground font-semibold' : 'border border-surface-muted/40'}`}
               onClick={() => { setMethod(m); if (m === 'PERCENT') setRows((all) => all.map((r) => ({ ...r, value: '' }))); if (m === 'EXACT') setRows((all) => all.map((r) => ({ ...r, value: '' }))); if (m === 'SHARES') setRows((all) => all.map((r) => ({ ...r, value: String(people.find((p) => p.id === r.participant_id)?.default_weight || 1) }))); }}>
               {t(SPLIT_LABELS[m][0], SPLIT_LABELS[m][1])}
             </button>

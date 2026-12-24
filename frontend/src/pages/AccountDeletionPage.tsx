@@ -7,12 +7,19 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { confirmPassword, deleteMyAccount, getDeletionStatus, type DeletionBlocker } from '../api/community';
-import { Notice, inputClass, primaryButtonClass } from '../components/auth/AccountUi';
+import { Notice, inputClass } from '../components/auth/AccountUi';
 import { SignInLink } from '../components/common/SignInLink';
 import { ErrorState, LoadingState } from '../components/common/StatusViews';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
 import { BLOCKER_LABEL, communityError } from '../features/community/text';
+
+/**
+ * The irreversible button is red, never the primary green (#135). One background utility only; the dark theme keeps
+ * the light theme's red, because white text on the dark theme's lighter red is 2.9:1 (4.8:1 on this one).
+ */
+const DELETE_BUTTON =
+  'inline-flex min-h-11 items-center justify-center self-start rounded-xl px-5 text-sm font-bold text-white bg-destructive hover:opacity-90 dark:bg-[oklch(0.577_0.245_27.325)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destructive disabled:cursor-not-allowed disabled:opacity-50';
 
 export const AccountDeletionPage: React.FC = () => {
   const { t } = useLanguage();
@@ -101,7 +108,7 @@ export const AccountDeletionPage: React.FC = () => {
             <input className={inputClass} value={typed} autoComplete="off" onChange={(e) => setTyped(e.target.value)} />
           </label>
           {error && <Notice tone="error">{error}</Notice>}
-          <button type="submit" disabled={busy || typed.trim() !== 'DELETE' || !password} className={`${primaryButtonClass} px-5 self-start bg-destructive hover:bg-destructive/90`}>
+          <button type="submit" disabled={busy || typed.trim() !== 'DELETE' || !password} className={DELETE_BUTTON}>
             {busy ? t('মোছা হচ্ছে…', 'Deleting…') : t('চিরতরে মুছে ফেলুন', 'Delete permanently')}
           </button>
         </form>

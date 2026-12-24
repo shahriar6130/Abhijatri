@@ -1241,8 +1241,17 @@ Auth M, invitee. `PENDING` -> `DECLINED`, else `409 INVITATION_NOT_PENDING`. Res
 | Logic      | Community must be `PRIVATE`, `ACTIVE`, with a share token whose digest matches in constant time (`hmac.compare_digest`); any mismatch, unknown slug, archived community -> `404 NOT_FOUND` (no oracle). Already a member -> `409 ALREADY_MEMBER`. Pending request exists -> return it (`200`, idempotent). Blocked by the owner -> still accepted (a block is private) but D-09 asks whether to auto-reject. Insert `PENDING`. Failed token attempts count toward a per-account limit (10/hour, Proposed, copying `tour_code_failures_per_hour`). Audit `community.join_requested`. |
 | Response   | `201 { "id": uuid, "status": "PENDING" }` |
 
-The request never admits (CM 6, AC 3). The requester sees no community name before approval (CM gives no preview
-route; decision D-11).
+The request never admits (CM 6, AC 3). The holder of the working link learns what it opens from 5.3.25a (#210, which
+replaces D-11). The list of own requests (5.3.25) still names no community before approval.
+
+#### 5.3.25a `POST /communities/{slug}/share-link/preview` (#210)
+
+| Item       | Value |
+| ---------- | ----- |
+| Auth       | V |
+| Body       | `{ "share_token": string(20–64) }`. A POST that changes nothing, so the token stays out of URLs and logs (CM 6) |
+| Logic      | The same check as 5.3.23: a wrong or replaced token, unknown slug, open or archived community -> `404 NOT_FOUND`. Both routes share the count of wrong guesses (10/hour per account -> `429`). |
+| Response   | `200 { name_bn, name_en, description_bn, description_en, destination: {name_bn, name_en} \| null, member_count, owner: {display_name, verified_member}, my_status: "MEMBER" \| "PENDING" \| null }`. No ids, posts or other names |
 
 #### 5.3.24 `POST /community-join-requests/{id}/withdraw` (CM)
 
@@ -1767,8 +1776,11 @@ and new registry rules, in-app only, email off:
 Never notify about new posts or replies (CD-4).
 | `community.removed`                 | removed member      | `/communities`                       |
 
-Notification text never includes post bodies or private-community names (names come from the route on open, after an
-access check).
+Notification text never includes post titles, bodies or private-community names (names come from the route on open,
+after an access check). A decision against the author gives its reason in words. `GET /notifications` adds `about` to a
+`community.content_*` item: `{ subject: {kind, post_id, post_title, community}, decision, reason: {code, bn, en}, note }`,
+looked up when it is read, so an erased title is gone and a removed member no longer sees names (#208). Items of
+`appealable` in `GET /appeals/mine` carry the same fields, and the author's `decision` on a post has `reason` and `note`.
 
 ### 7.10 Promotions
 
@@ -2120,7 +2132,7 @@ D-01, D-04, D-07, D-10 and D-13 were decided by the owner on 20 December 2026 an
 | D-08 | Advisory provenance for promoted reports: new `COMMUNITY_REPORT` source type or `OTHER`?                                                                       | Add `COMMUNITY_REPORT` to `source_type`.                                                                            | 4      |
 | D-09 | Join request from someone the owner blocked: accept silently or auto-reject?                                                                                  | Accept and let moderators see it; moderators are not hidden from blocked content.                                  | 1      |
 | D-10 | Which notifications? | **Decided: CD-4.** The four in-app notifications in 7.9; email off; never for new posts or replies. | 6 |
-| D-11 | Share-link preview: should a requester see the community name before requesting? CM 2 allows name and description "on an invitation" only.                   | No preview in v1; add a token-checked preview later if requested.                                                  | —      |
+| D-11 | Share-link preview: should a requester see the community name before requesting? CM 2 allows name and description "on an invitation" only.                   | **Built 23 Dec 2026 (#210).** Token-checked preview, 5.3.25a.                                                  | —      |
 | D-12 | Small rules CM leaves open: reserved slugs for open communities, name/description lengths, member-list visibility in open communities, delete from `HIDDEN`, archived readability, accepting own reply, mute cap, stale boundary, reports on withdrawn posts, `q` search. | As written in each section, marked Proposed.                                                | —      |
 | D-13 | How an inviter identifies the invitee. | **Decided: CD-2.** From a post or reply author menu and from member lists of shared communities; no search, no email invite. | 1 |
 | D-14 | Automatic phone-number flag (CM 7 "flagged for moderator redaction").                                                                                         | Pattern flag forces `PENDING`; no automatic editing.                                                               | 2      |

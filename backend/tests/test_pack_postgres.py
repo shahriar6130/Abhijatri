@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import sys
 import threading
 import time
 import uuid
@@ -52,6 +53,19 @@ pytestmark = pytest.mark.integration
 
 TODAY = today_in_display_tz()
 EMAIL = "private.member@example.test"
+
+
+@pytest.fixture(autouse=True)
+def consistent_today(monkeypatch: pytest.MonkeyPatch) -> None:
+    instant = datetime.now(UTC)
+    monkeypatch.setattr(sys.modules[__name__], "TODAY", today_in_display_tz(instant))
+
+    class FrozenDateTime(datetime):
+        @classmethod
+        def now(cls, tz: Any = None) -> datetime:
+            return instant.astimezone(tz) if tz is not None else instant.astimezone().replace(tzinfo=None)
+
+    monkeypatch.setattr(packs, "datetime", FrozenDateTime)
 
 
 # ---- builders ----
@@ -154,7 +168,7 @@ def _review(session: Session, destination: Destination, author: User | None, tit
         review_id=review.id, sequence=1, status=RevisionStatus.PENDING, language=ReviewLanguage.EN,
         traveller_type=TravellerType.SOLO, comfort_tier=ComfortTier.STANDARD, title=title,
         body="The road was steep but the view at sunrise was worth the climb.", overall_rating=4,
-        consent_version="v1",
+        consent_version="2026-10-01",
     )  # fmt: skip
     session.add(revision)
     session.flush()

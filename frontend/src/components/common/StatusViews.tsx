@@ -111,9 +111,10 @@ export const ErrorState: React.FC<{
       />
       <p className="text-base font-bold font-title text-on-surface dark:text-on-dark">{t(...title)}</p>
       <p className="text-sm font-body text-on-surface dark:text-on-dark max-w-md">
-        {kind === 'offline' && offlineHint ? offlineHint : describeError(error, t)}
+        {kind === 'offline' && !serverDown && offlineHint ? offlineHint : describeError(error, t)}
       </p>
-      {kind === 'offline' && offlineAction}
+      {/* The hint is about this device having no connection; it would explain the wrong problem when only the server is down (#157). */}
+      {kind === 'offline' && !serverDown && offlineAction}
       {error instanceof ApiError && error.requestId && (
         <p className="text-[11px] text-on-surface-variant dark:text-on-dark-muted">
           {t('রেফারেন্স', 'Reference')}: <span className="font-en">{error.requestId}</span>

@@ -145,6 +145,8 @@
           "description_bn": "প্রতি জন, পুরো ৩ দিন ২ রাতের জন্য। সাধারণত কেবিন, সব খাবার, বন বিভাগের ফি, গাইড ও নিরাপত্তারক্ষী ধরা থাকে; বুকিংয়ের আগে মিলিয়ে নিন।",
           "description_en": "Per person for the whole 3 days and 2 nights. Usually covers the cabin, all meals, forest fees, guide and guard; check before you book.",
           "sort_order": 20,
+          "fixed_days": 3,
+          "fixed_nights": 2,
           "records": [
             {
               "tier": "economy",

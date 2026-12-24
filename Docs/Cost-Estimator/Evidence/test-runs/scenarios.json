@@ -1,0 +1,4503 @@
+{
+ "S01 cox std 4p Thu 3d (UI repeat)": {
+  "code": 200,
+  "ms": 532,
+  "resp": {
+   "rules_version": "planner-rules-1.0.0",
+   "catalogue_version": "a2709166efaebd5ed3a319a21b48223d8024982a6bdf002500e4b09fb7ca2a2a",
+   "as_of": "2026-12-24",
+   "is_demo": false,
+   "destination": {
+    "id": "a3933bfe-c594-5826-ac28-f889ab588737",
+    "name": {
+     "bn": "কক্সবাজার",
+     "en": "Cox's Bazar"
+    }
+   },
+   "trip": {
+    "start_date": "2027-01-07",
+    "end_date": "2027-01-09",
+    "days": 3,
+    "nights": 2,
+    "party": 4,
+    "tier": "standard",
+    "tier_label": {
+     "bn": "মাঝারি",
+     "en": "Standard"
+    },
+    "meals_per_day": 3,
+    "vehicle_days": 3,
+    "choices": {
+     "intercity_transport": "bus-dhaka",
+     "accommodation": "hotel-room",
+     "local_transport": "cng-day",
+     "activities": [
+      "himchari-entry"
+     ]
+    },
+    "traveller_types": null
+   },
+   "lines": [
+    {
+     "item_key": "bus-dhaka",
+     "name": {
+      "bn": "ঢাকা থেকে বাস (যাওয়া-আসা)",
+      "en": "Bus from Dhaka (return)"
+     },
+     "category": "intercity_transport",
+     "category_label": {
+      "bn": "দূরপাল্লার যাতায়াত",
+      "en": "Intercity transport"
+     },
+     "unit": "per_person",
+     "unit_label": {
+      "bn": "জনপ্রতি",
+      "en": "per person"
+     },
+     "quantity": 4,
+     "periods": "1",
+     "shared": false,
+     "cost": {
+      "low": "10400",
+      "expected": "12800",
+      "high": "19200"
+     },
+     "display": {
+      "low": 10400,
+      "expected": 12800,
+      "high": 19200
+     },
+     "record_id": "5fe87b38-8b1b-55b3-b4e3-ad270184e5b6",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "AC seat: from Tk 1,300; Green Line Tk 1,600 (economy) to Tk 2,400. Return = 2 x one way. AC fares are set by the operators.",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD; UnseenBD",
+      "verified_on": "2026-11-21",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.7246",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.6667",
+      "agreement": "0.6562"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "hotel-room",
+     "name": {
+      "bn": "হোটেল রুম (২ জন)",
+      "en": "Hotel room (2 people)"
+     },
+     "category": "accommodation",
+     "category_label": {
+      "bn": "থাকার জায়গা",
+      "en": "Accommodation"
+     },
+     "unit": "per_room",
+     "unit_label": {
+      "bn": "প্রতি রুম, প্রতি রাত",
+      "en": "per room, per night"
+     },
+     "quantity": 2,
+     "periods": "2.15",
+     "shared": true,
+     "cost": {
+      "low": "15050",
+      "expected": "20640",
+      "high": "21500"
+     },
+     "display": {
+      "low": 15050,
+      "expected": 20640,
+      "high": 21500
+     },
+     "record_id": "fc929b6f-c6df-5fe1-a974-e4e187d851bd",
+     "source": {
+      "type": "verified_operator",
+      "label": {
+       "bn": "যাচাইকৃত পরিচালনাকারী",
+       "en": "Verified operator"
+      },
+      "reference": "Hotel Shaibal and Motel Upal room tariff: AC couple Tk 3,500 (Motel Upal); AC standard Tk 4,800 and AC deluxe Tk 5,000 (Hotel Shaibal).",
+      "url": "https://hotels.gov.bd/frontend/hotel/6-hotel-shaibal",
+      "publisher": "Bangladesh Parjatan Corporation (hotels.gov.bd)",
+      "verified_on": "2026-12-07",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.7654",
+     "confidence_components": {
+      "authority": "0.8000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.8438"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "meals",
+     "name": {
+      "bn": "খাবার",
+      "en": "Meals"
+     },
+     "category": "food",
+     "category_label": {
+      "bn": "খাবার",
+      "en": "Food"
+     },
+     "unit": "per_meal",
+     "unit_label": {
+      "bn": "জনপ্রতি প্রতি বেলা",
+      "en": "per person, per meal"
+     },
+     "quantity": 4,
+     "periods": "9.9",
+     "shared": false,
+     "cost": {
+      "low": "15840",
+      "expected": "23760",
+      "high": "31680"
+     },
+     "display": {
+      "low": 15840,
+      "expected": 23760,
+      "high": 31680
+     },
+     "record_id": "471d2690-0d62-57ec-8282-b50b2df137d7",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "Mid-range restaurant Tk 400 to 800 a meal. Expected = midpoint.",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD",
+      "verified_on": "2026-11-26",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.6600",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.6667"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "arrival-transfer",
+     "name": {
+      "bn": "বাস, ট্রেন বা বিমানবন্দর থেকে হোটেলে যাওয়া-আসা",
+      "en": "Bus stand, station or airport transfer (return)"
+     },
+     "category": "local_transport",
+     "category_label": {
+      "bn": "স্থানীয় যাতায়াত",
+      "en": "Local transport"
+     },
+     "unit": "per_group",
+     "unit_label": {
+      "bn": "প্রতি দল",
+      "en": "per group"
+     },
+     "quantity": 2,
+     "periods": "1",
+     "shared": true,
+     "cost": {
+      "low": "320",
+      "expected": "800",
+      "high": "1600"
+     },
+     "display": {
+      "low": 320,
+      "expected": 800,
+      "high": 1600
+     },
+     "record_id": "e2126354-9b2a-5c26-82da-4f08fd8fdc2f",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "CNG one way: bus stand Tk 80 to 150, airport Tk 150 to 250, railway station Tk 200 to 400. Return = 2 x one way.",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD",
+      "verified_on": "2026-11-26",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.5667",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.2000"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "cng-day",
+     "name": {
+      "bn": "মেরিন ড্রাইভে সারাদিনের সিএনজি (৩ জন)",
+      "en": "CNG for a Marine Drive day (3 people)"
+     },
+     "category": "local_transport",
+     "category_label": {
+      "bn": "স্থানীয় যাতায়াত",
+      "en": "Local transport"
+     },
+     "unit": "per_vehicle",
+     "unit_label": {
+      "bn": "প্রতি গাড়ি, প্রতি দিন",
+      "en": "per vehicle, per day"
+     },
+     "quantity": 2,
+     "periods": "3.3",
+     "shared": true,
+     "cost": {
+      "low": "7920",
+      "expected": "9900",
+      "high": "16500"
+     },
+     "display": {
+      "low": 7920,
+      "expected": 9900,
+      "high": 16500
+     },
+     "record_id": "ae4c42bb-66da-5509-810f-aacb97194b45",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "Reserved CNG to Himchari and Inani with waiting: Tk 1,200 to 1,800; full day Tk 1,500 to 2,500.",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD; Unseen Bangladesh",
+      "verified_on": "2026-11-26",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.7067",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.6667",
+      "agreement": "0.5667"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "himchari-entry",
+     "name": {
+      "bn": "হিমছড়ি প্রবেশ ফি",
+      "en": "Himchari entry fee"
+     },
+     "category": "entry_fee",
+     "category_label": {
+      "bn": "প্রবেশ ফি",
+      "en": "Entry fee"
+     },
+     "unit": "per_entry",
+     "unit_label": {
+      "bn": "প্রতি প্রবেশে জনপ্রতি",
+      "en": "per entry, per person"
+     },
+     "quantity": 4,
+     "periods": "1",
+     "shared": false,
+     "cost": {
+      "low": "80",
+      "expected": "140",
+      "high": "400"
+     },
+     "display": {
+      "low": 80,
+      "expected": 140,
+      "high": 400
+     },
+     "record_id": "f489d2eb-5946-59bc-bab0-9231d55ada2e",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "Guides disagree: Tk 20, Tk 30 to 40, and Tk 20 to 100. No Forest Department notice found.",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD; Vromon Songgi",
+      "verified_on": "2026-11-26",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.5933",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.6667",
+      "agreement": "0.0000"
+     },
+     "is_demo": false
+    }
+   ],
+   "total": {
+    "low": "49610",
+    "expected": "68040",
+    "high": "90880"
+   },
+   "display_total": {
+    "low": 49610,
+    "expected": 68040,
+    "high": 90880
+   },
+   "per_person": {
+    "low": "12402.5",
+    "expected": "17010",
+    "high": "22720"
+   },
+   "display_per_person": {
+    "low": 12400,
+    "expected": 17010,
+    "high": 22720
+   },
+   "shared_expected": "31340",
+   "individual_expected": "36700",
+   "display_shared_expected": 31340,
+   "display_individual_expected": 36700,
+   "confidence": {
+    "score": "0.7097",
+    "label": "Medium",
+    "text": {
+     "bn": "মাঝারি আস্থা",
+     "en": "Medium confidence"
+    }
+   },
+   "assumptions": [
+    {
+     "code": "tier",
+     "record_id": null,
+     "text": {
+      "bn": "মান: মাঝারি",
+      "en": "Comfort tier: Standard"
+     }
+    },
+    {
+     "code": "eligible_travellers",
+     "record_id": null,
+     "text": {
+      "bn": "ভ্রমণকারীর ধরন (প্রাপ্তবয়স্ক, শিক্ষার্থী, শিশু) দেখানো হয়, তবে দাম বদলায় না।",
+      "en": "Traveller types (adult, student, child) are shown but do not change any price."
+     }
+    },
+    {
+     "code": "meals_per_day",
+     "record_id": null,
+     "text": {
+      "bn": "দিনে 3 বেলা খাবার",
+      "en": "3 meals a day"
+     }
+    },
+    {
+     "code": "vehicle_days",
+     "record_id": null,
+     "text": {
+      "bn": "গাড়ি 3 দিন",
+      "en": "Vehicle for 3 days"
+     }
+    },
+    {
+     "code": "rounding",
+     "record_id": null,
+     "text": {
+      "bn": "দেখানো অঙ্কগুলো নিকটতম ১০ টাকায় গোল করা; তাই লাইনগুলোর যোগফল মোটের সাথে সামান্য না-ও মিলতে পারে।",
+      "en": "Displayed amounts are rounded to the nearest BDT 10, so the lines may not add up exactly to the total."
+     }
+    },
+    {
+     "code": "band:weekend",
+     "record_id": null,
+     "text": {
+      "bn": "সাপ্তাহিক ছুটি (শুক্র-শনি)",
+      "en": "Weekend (Friday-Saturday)"
+     }
+    }
+   ],
+   "expired": [],
+   "no_data": [],
+   "warnings": [],
+   "disclaimer": {
+    "bn": "এটি সিদ্ধান্ত নেওয়ার সহায়ক একটি আনুমানিক হিসাব, কোনো বিক্রেতার দাম বা নিশ্চয়তা নয়। কর, সার্ভিস চার্জ ও মুদ্রা রূপান্তর ধরা হয়নি।",
+    "en": "This is decision support, not a vendor quotation or a price guarantee. Taxes, service charges and currency conversion are not included."
+   }
+  }
+ },
+ "S02 cox eco 1p 1d 0n minimum": {
+  "code": 200,
+  "ms": 390,
+  "resp": {
+   "rules_version": "planner-rules-1.0.0",
+   "catalogue_version": "a2709166efaebd5ed3a319a21b48223d8024982a6bdf002500e4b09fb7ca2a2a",
+   "as_of": "2026-12-24",
+   "is_demo": false,
+   "destination": {
+    "id": "a3933bfe-c594-5826-ac28-f889ab588737",
+    "name": {
+     "bn": "কক্সবাজার",
+     "en": "Cox's Bazar"
+    }
+   },
+   "trip": {
+    "start_date": "2027-01-05",
+    "end_date": "2027-01-05",
+    "days": 1,
+    "nights": 0,
+    "party": 1,
+    "tier": "economy",
+    "tier_label": {
+     "bn": "সাশ্রয়ী",
+     "en": "Economy"
+    },
+    "meals_per_day": 3,
+    "vehicle_days": 1,
+    "choices": {
+     "intercity_transport": null,
+     "accommodation": null,
+     "local_transport": null,
+     "activities": []
+    },
+    "traveller_types": null
+   },
+   "lines": [
+    {
+     "item_key": "meals",
+     "name": {
+      "bn": "খাবার",
+      "en": "Meals"
+     },
+     "category": "food",
+     "category_label": {
+      "bn": "খাবার",
+      "en": "Food"
+     },
+     "unit": "per_meal",
+     "unit_label": {
+      "bn": "জনপ্রতি প্রতি বেলা",
+      "en": "per person, per meal"
+     },
+     "quantity": 1,
+     "periods": "3",
+     "shared": false,
+     "cost": {
+      "low": "450",
+      "expected": "600",
+      "high": "900"
+     },
+     "display": {
+      "low": 450,
+      "expected": 600,
+      "high": 900
+     },
+     "record_id": "aee676da-3bdf-547a-a398-64c3db813cda",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "Local rice hotel Tk 150 to 300 a meal; Prothom Alo budgets Tk 1,200 for six meals (9 Nov 2026).",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD; Prothom Alo",
+      "verified_on": "2026-11-26",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.7183",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.6667",
+      "agreement": "0.6250"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "arrival-transfer",
+     "name": {
+      "bn": "বাস, ট্রেন বা বিমানবন্দর থেকে হোটেলে যাওয়া-আসা",
+      "en": "Bus stand, station or airport transfer (return)"
+     },
+     "category": "local_transport",
+     "category_label": {
+      "bn": "স্থানীয় যাতায়াত",
+      "en": "Local transport"
+     },
+     "unit": "per_group",
+     "unit_label": {
+      "bn": "প্রতি দল",
+      "en": "per group"
+     },
+     "quantity": 1,
+     "periods": "1",
+     "shared": true,
+     "cost": {
+      "low": "160",
+      "expected": "400",
+      "high": "800"
+     },
+     "display": {
+      "low": 160,
+      "expected": 400,
+      "high": 800
+     },
+     "record_id": "01cd2c05-ae6d-580e-853b-1b9364757376",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "CNG one way: bus stand Tk 80 to 150, airport Tk 150 to 250, railway station Tk 200 to 400. Return = 2 x one way.",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD",
+      "verified_on": "2026-11-26",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.5667",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.2000"
+     },
+     "is_demo": false
+    }
+   ],
+   "total": {
+    "low": "610",
+    "expected": "1000",
+    "high": "1700"
+   },
+   "display_total": {
+    "low": 610,
+    "expected": 1000,
+    "high": 1700
+   },
+   "per_person": {
+    "low": "610",
+    "expected": "1000",
+    "high": "1700"
+   },
+   "display_per_person": {
+    "low": 610,
+    "expected": 1000,
+    "high": 1700
+   },
+   "shared_expected": "400",
+   "individual_expected": "600",
+   "display_shared_expected": 400,
+   "display_individual_expected": 600,
+   "confidence": {
+    "score": "0.6577",
+    "label": "Medium",
+    "text": {
+     "bn": "মাঝারি আস্থা",
+     "en": "Medium confidence"
+    }
+   },
+   "assumptions": [
+    {
+     "code": "tier",
+     "record_id": null,
+     "text": {
+      "bn": "মান: সাশ্রয়ী",
+      "en": "Comfort tier: Economy"
+     }
+    },
+    {
+     "code": "eligible_travellers",
+     "record_id": null,
+     "text": {
+      "bn": "ভ্রমণকারীর ধরন (প্রাপ্তবয়স্ক, শিক্ষার্থী, শিশু) দেখানো হয়, তবে দাম বদলায় না।",
+      "en": "Traveller types (adult, student, child) are shown but do not change any price."
+     }
+    },
+    {
+     "code": "meals_per_day",
+     "record_id": null,
+     "text": {
+      "bn": "দিনে 3 বেলা খাবার",
+      "en": "3 meals a day"
+     }
+    },
+    {
+     "code": "vehicle_days",
+     "record_id": null,
+     "text": {
+      "bn": "গাড়ি 1 দিন",
+      "en": "Vehicle for 1 days"
+     }
+    },
+    {
+     "code": "rounding",
+     "record_id": null,
+     "text": {
+      "bn": "দেখানো অঙ্কগুলো নিকটতম ১০ টাকায় গোল করা; তাই লাইনগুলোর যোগফল মোটের সাথে সামান্য না-ও মিলতে পারে।",
+      "en": "Displayed amounts are rounded to the nearest BDT 10, so the lines may not add up exactly to the total."
+     }
+    }
+   ],
+   "expired": [],
+   "no_data": [],
+   "warnings": [],
+   "disclaimer": {
+    "bn": "এটি সিদ্ধান্ত নেওয়ার সহায়ক একটি আনুমানিক হিসাব, কোনো বিক্রেতার দাম বা নিশ্চয়তা নয়। কর, সার্ভিস চার্জ ও মুদ্রা রূপান্তর ধরা হয়নি।",
+    "en": "This is decision support, not a vendor quotation or a price guarantee. Taxes, service charges and currency conversion are not included."
+   }
+  }
+ },
+ "S03 cox premium cng (no premium record)": {
+  "code": 200,
+  "ms": 380,
+  "resp": {
+   "rules_version": "planner-rules-1.0.0",
+   "catalogue_version": "a2709166efaebd5ed3a319a21b48223d8024982a6bdf002500e4b09fb7ca2a2a",
+   "as_of": "2026-12-24",
+   "is_demo": false,
+   "destination": {
+    "id": "a3933bfe-c594-5826-ac28-f889ab588737",
+    "name": {
+     "bn": "কক্সবাজার",
+     "en": "Cox's Bazar"
+    }
+   },
+   "trip": {
+    "start_date": "2027-01-05",
+    "end_date": "2027-01-06",
+    "days": 2,
+    "nights": 1,
+    "party": 4,
+    "tier": "premium",
+    "tier_label": {
+     "bn": "উন্নত",
+     "en": "Premium"
+    },
+    "meals_per_day": 3,
+    "vehicle_days": 2,
+    "choices": {
+     "intercity_transport": "bus-dhaka",
+     "accommodation": "hotel-room",
+     "local_transport": "cng-day",
+     "activities": []
+    },
+    "traveller_types": null
+   },
+   "lines": [
+    {
+     "item_key": "bus-dhaka",
+     "name": {
+      "bn": "ঢাকা থেকে বাস (যাওয়া-আসা)",
+      "en": "Bus from Dhaka (return)"
+     },
+     "category": "intercity_transport",
+     "category_label": {
+      "bn": "দূরপাল্লার যাতায়াত",
+      "en": "Intercity transport"
+     },
+     "unit": "per_person",
+     "unit_label": {
+      "bn": "জনপ্রতি",
+      "en": "per person"
+     },
+     "quantity": 4,
+     "periods": "1",
+     "shared": false,
+     "cost": {
+      "low": "18000",
+      "expected": "21600",
+      "high": "24400"
+     },
+     "display": {
+      "low": 18000,
+      "expected": 21600,
+      "high": 24400
+     },
+     "record_id": "6e2a3492-7d3d-50e4-9f08-4c8db9a6aa70",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "Business or sleeper: Shohagh Tk 2,250 to 3,050; Green Line sleeper Tk 2,700. Return = 2 x one way. AC fares are set by the operators.",
+      "url": "https://unseenbd.com/en/route/coxs-bazar-to-dhaka",
+      "publisher": "UnseenBD",
+      "verified_on": "2026-09-22",
+      "valid_until": null
+     },
+     "stale": true,
+     "confidence": "0.5720",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "0.5000",
+      "reports": "0.3333",
+      "agreement": "0.8519"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "hotel-room",
+     "name": {
+      "bn": "হোটেল রুম (২ জন)",
+      "en": "Hotel room (2 people)"
+     },
+     "category": "accommodation",
+     "category_label": {
+      "bn": "থাকার জায়গা",
+      "en": "Accommodation"
+     },
+     "unit": "per_room",
+     "unit_label": {
+      "bn": "প্রতি রুম, প্রতি রাত",
+      "en": "per room, per night"
+     },
+     "quantity": 2,
+     "periods": "1",
+     "shared": true,
+     "cost": {
+      "low": "16000",
+      "expected": "24000",
+      "high": "50000"
+     },
+     "display": {
+      "low": 16000,
+      "expected": 24000,
+      "high": 50000
+     },
+     "record_id": "9ddcc73e-c904-595f-b74f-ae60fa1ae067",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "Beach resorts: from Tk 8,000 (Sea Pearl regular minimum, Prothom Alo, 14 Feb 2026); luxury Tk 12,000 to 25,000 (Nov 2026 guide).",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD; Prothom Alo",
+      "verified_on": "2026-11-26",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.6517",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.6667",
+      "agreement": "0.2917"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "meals",
+     "name": {
+      "bn": "খাবার",
+      "en": "Meals"
+     },
+     "category": "food",
+     "category_label": {
+      "bn": "খাবার",
+      "en": "Food"
+     },
+     "unit": "per_meal",
+     "unit_label": {
+      "bn": "জনপ্রতি প্রতি বেলা",
+      "en": "per person, per meal"
+     },
+     "quantity": 4,
+     "periods": "6",
+     "shared": false,
+     "cost": {
+      "low": "19200",
+      "expected": "33600",
+      "high": "48000"
+     },
+     "display": {
+      "low": 19200,
+      "expected": 33600,
+      "high": 48000
+     },
+     "record_id": "50b44ad1-8abc-5a0c-bde4-71c4783e40a5",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "Seafood dinner Tk 800 to 2,000. Expected = midpoint.",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD",
+      "verified_on": "2026-11-26",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.6410",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.5714"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "arrival-transfer",
+     "name": {
+      "bn": "বাস, ট্রেন বা বিমানবন্দর থেকে হোটেলে যাওয়া-আসা",
+      "en": "Bus stand, station or airport transfer (return)"
+     },
+     "category": "local_transport",
+     "category_label": {
+      "bn": "স্থানীয় যাতায়াত",
+      "en": "Local transport"
+     },
+     "unit": "per_group",
+     "unit_label": {
+      "bn": "প্রতি দল",
+      "en": "per group"
+     },
+     "quantity": 2,
+     "periods": "1",
+     "shared": true,
+     "cost": {
+      "low": "320",
+      "expected": "800",
+      "high": "1600"
+     },
+     "display": {
+      "low": 320,
+      "expected": 800,
+      "high": 1600
+     },
+     "record_id": "54aca8a9-a150-5f78-b372-24f055958155",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "CNG one way: bus stand Tk 80 to 150, airport Tk 150 to 250, railway station Tk 200 to 400. Return = 2 x one way.",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD",
+      "verified_on": "2026-11-26",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.5667",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.2000"
+     },
+     "is_demo": false
+    }
+   ],
+   "total": {
+    "low": "53520",
+    "expected": "80000",
+    "high": "124000"
+   },
+   "display_total": {
+    "low": 53520,
+    "expected": 80000,
+    "high": 124000
+   },
+   "per_person": {
+    "low": "13380",
+    "expected": "20000",
+    "high": "31000"
+   },
+   "display_per_person": {
+    "low": 13380,
+    "expected": 20000,
+    "high": 31000
+   },
+   "shared_expected": "24800",
+   "individual_expected": "55200",
+   "display_shared_expected": 24800,
+   "display_individual_expected": 55200,
+   "confidence": {
+    "score": "0.6248",
+    "label": "Medium",
+    "text": {
+     "bn": "মাঝারি আস্থা",
+     "en": "Medium confidence"
+    }
+   },
+   "assumptions": [
+    {
+     "code": "tier",
+     "record_id": null,
+     "text": {
+      "bn": "মান: উন্নত",
+      "en": "Comfort tier: Premium"
+     }
+    },
+    {
+     "code": "eligible_travellers",
+     "record_id": null,
+     "text": {
+      "bn": "ভ্রমণকারীর ধরন (প্রাপ্তবয়স্ক, শিক্ষার্থী, শিশু) দেখানো হয়, তবে দাম বদলায় না।",
+      "en": "Traveller types (adult, student, child) are shown but do not change any price."
+     }
+    },
+    {
+     "code": "meals_per_day",
+     "record_id": null,
+     "text": {
+      "bn": "দিনে 3 বেলা খাবার",
+      "en": "3 meals a day"
+     }
+    },
+    {
+     "code": "vehicle_days",
+     "record_id": null,
+     "text": {
+      "bn": "গাড়ি 2 দিন",
+      "en": "Vehicle for 2 days"
+     }
+    },
+    {
+     "code": "rounding",
+     "record_id": null,
+     "text": {
+      "bn": "দেখানো অঙ্কগুলো নিকটতম ১০ টাকায় গোল করা; তাই লাইনগুলোর যোগফল মোটের সাথে সামান্য না-ও মিলতে পারে।",
+      "en": "Displayed amounts are rounded to the nearest BDT 10, so the lines may not add up exactly to the total."
+     }
+    }
+   ],
+   "expired": [],
+   "no_data": [
+    {
+     "item_key": "cng-day",
+     "name": {
+      "bn": "মেরিন ড্রাইভে সারাদিনের সিএনজি (৩ জন)",
+      "en": "CNG for a Marine Drive day (3 people)"
+     }
+    }
+   ],
+   "warnings": [
+    {
+     "code": "incomplete",
+     "record_id": null,
+     "text": {
+      "bn": "কিছু খরচের দাম আমাদের কাছে নেই; সেগুলো মোট খরচে ধরা হয়নি।",
+      "en": "Some costs have no price in our catalogue and are not in the totals."
+     }
+    },
+    {
+     "code": "stale",
+     "record_id": "6e2a3492-7d3d-50e4-9f08-4c8db9a6aa70",
+     "text": {
+      "bn": "এই দামের তথ্য পুরনো; ভ্রমণের আগে যাচাই করুন। এর আস্থা কম ধরা হয়েছে।",
+      "en": "This price has not been checked recently; confirm it before you travel. Its confidence is reduced."
+     }
+    }
+   ],
+   "disclaimer": {
+    "bn": "এটি সিদ্ধান্ত নেওয়ার সহায়ক একটি আনুমানিক হিসাব, কোনো বিক্রেতার দাম বা নিশ্চয়তা নয়। কর, সার্ভিস চার্জ ও মুদ্রা রূপান্তর ধরা হয়নি।",
+    "en": "This is decision support, not a vendor quotation or a price guarantee. Taxes, service charges and currency conversion are not included."
+   }
+  }
+ },
+ "S04 syl std 2p (no meals price)": {
+  "code": 200,
+  "ms": 355,
+  "resp": {
+   "rules_version": "planner-rules-1.0.0",
+   "catalogue_version": "0474d688c8d149416d41a5265b34f2260a22b6d76c4964ce17975a5c2f0edf32",
+   "as_of": "2026-12-24",
+   "is_demo": false,
+   "destination": {
+    "id": "e43b9b11-c310-536b-afec-72e9586387eb",
+    "name": {
+     "bn": "সিলেট",
+     "en": "Sylhet"
+    }
+   },
+   "trip": {
+    "start_date": "2027-01-12",
+    "end_date": "2027-01-13",
+    "days": 2,
+    "nights": 1,
+    "party": 2,
+    "tier": "standard",
+    "tier_label": {
+     "bn": "মাঝারি",
+     "en": "Standard"
+    },
+    "meals_per_day": 3,
+    "vehicle_days": 2,
+    "choices": {
+     "intercity_transport": "train-dhaka",
+     "accommodation": "hotel-room",
+     "local_transport": null,
+     "activities": []
+    },
+    "traveller_types": null
+   },
+   "lines": [
+    {
+     "item_key": "train-dhaka",
+     "name": {
+      "bn": "ঢাকা থেকে ট্রেন (যাওয়া-আসা)",
+      "en": "Train from Dhaka (return)"
+     },
+     "category": "intercity_transport",
+     "category_label": {
+      "bn": "দূরপাল্লার যাতায়াত",
+      "en": "Intercity transport"
+     },
+     "unit": "per_person",
+     "unit_label": {
+      "bn": "জনপ্রতি",
+      "en": "per person"
+     },
+     "quantity": 2,
+     "periods": "1",
+     "shared": false,
+     "cost": {
+      "low": "3152",
+      "expected": "3152",
+      "high": "3152"
+     },
+     "display": {
+      "low": 3150,
+      "expected": 3150,
+      "high": 3150
+     },
+     "record_id": "dcd15c44-6de3-568b-8262-e8f683920216",
+     "source": {
+      "type": "official",
+      "label": {
+       "bn": "সরকারি বা দাপ্তরিক উৎস",
+       "en": "Official source"
+      },
+      "reference": "Bangladesh Railway fare, Snigdha (AC chair) Tk 788 one way. Return = 2 x one way.",
+      "url": "https://en.prothomalo.com/bangladesh/5nmvkt098y",
+      "publisher": "Bangladesh Railway",
+      "verified_on": "2026-10-08",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "1.0000",
+     "confidence_components": {
+      "authority": "1.0000",
+      "freshness": "1.0000",
+      "reports": "1.0000",
+      "agreement": "1.0000"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "hotel-room",
+     "name": {
+      "bn": "হোটেল রুম (২ জন)",
+      "en": "Hotel room (2 people)"
+     },
+     "category": "accommodation",
+     "category_label": {
+      "bn": "থাকার জায়গা",
+      "en": "Accommodation"
+     },
+     "unit": "per_room",
+     "unit_label": {
+      "bn": "প্রতি রুম, প্রতি রাত",
+      "en": "per room, per night"
+     },
+     "quantity": 1,
+     "periods": "1",
+     "shared": true,
+     "cost": {
+      "low": "3600",
+      "expected": "3600",
+      "high": "4500"
+     },
+     "display": {
+      "low": 3600,
+      "expected": 3600,
+      "high": 4500
+     },
+     "record_id": "69f70820-e3ac-5b26-84b5-506a593e673d",
+     "source": {
+      "type": "verified_operator",
+      "label": {
+       "bn": "যাচাইকৃত পরিচালনাকারী",
+       "en": "Verified operator"
+      },
+      "reference": "Parjatan Motel Sylhet room tariff: AC twin Tk 3,600, AC queen Tk 4,500, breakfast included.",
+      "url": "https://hotels.gov.bd/frontend/hotel/14-motel-sylhet",
+      "publisher": "Bangladesh Parjatan Corporation (hotels.gov.bd)",
+      "verified_on": "2026-12-07",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.7717",
+     "confidence_components": {
+      "authority": "0.8000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.8750"
+     },
+     "is_demo": false
+    }
+   ],
+   "total": {
+    "low": "6752",
+    "expected": "6752",
+    "high": "7652"
+   },
+   "display_total": {
+    "low": 6750,
+    "expected": 6750,
+    "high": 7650
+   },
+   "per_person": {
+    "low": "3376",
+    "expected": "3376",
+    "high": "3826"
+   },
+   "display_per_person": {
+    "low": 3380,
+    "expected": 3380,
+    "high": 3830
+   },
+   "shared_expected": "3600",
+   "individual_expected": "3152",
+   "display_shared_expected": 3600,
+   "display_individual_expected": 3150,
+   "confidence": {
+    "score": "0.8783",
+    "label": "Medium",
+    "text": {
+     "bn": "মাঝারি আস্থা",
+     "en": "Medium confidence"
+    }
+   },
+   "assumptions": [
+    {
+     "code": "tier",
+     "record_id": null,
+     "text": {
+      "bn": "মান: মাঝারি",
+      "en": "Comfort tier: Standard"
+     }
+    },
+    {
+     "code": "eligible_travellers",
+     "record_id": null,
+     "text": {
+      "bn": "ভ্রমণকারীর ধরন (প্রাপ্তবয়স্ক, শিক্ষার্থী, শিশু) দেখানো হয়, তবে দাম বদলায় না।",
+      "en": "Traveller types (adult, student, child) are shown but do not change any price."
+     }
+    },
+    {
+     "code": "meals_per_day",
+     "record_id": null,
+     "text": {
+      "bn": "দিনে 3 বেলা খাবার",
+      "en": "3 meals a day"
+     }
+    },
+    {
+     "code": "vehicle_days",
+     "record_id": null,
+     "text": {
+      "bn": "গাড়ি 2 দিন",
+      "en": "Vehicle for 2 days"
+     }
+    },
+    {
+     "code": "rounding",
+     "record_id": null,
+     "text": {
+      "bn": "দেখানো অঙ্কগুলো নিকটতম ১০ টাকায় গোল করা; তাই লাইনগুলোর যোগফল মোটের সাথে সামান্য না-ও মিলতে পারে।",
+      "en": "Displayed amounts are rounded to the nearest BDT 10, so the lines may not add up exactly to the total."
+     }
+    }
+   ],
+   "expired": [],
+   "no_data": [
+    {
+     "item_key": "meals",
+     "name": {
+      "bn": "খাবার",
+      "en": "Meals"
+     }
+    }
+   ],
+   "warnings": [
+    {
+     "code": "incomplete",
+     "record_id": null,
+     "text": {
+      "bn": "কিছু খরচের দাম আমাদের কাছে নেই; সেগুলো মোট খরচে ধরা হয়নি।",
+      "en": "Some costs have no price in our catalogue and are not in the totals."
+     }
+    }
+   ],
+   "disclaimer": {
+    "bn": "এটি সিদ্ধান্ত নেওয়ার সহায়ক একটি আনুমানিক হিসাব, কোনো বিক্রেতার দাম বা নিশ্চয়তা নয়। কর, সার্ভিস চার্জ ও মুদ্রা রূপান্তর ধরা হয়নি।",
+    "en": "This is decision support, not a vendor quotation or a price guarantee. Taxes, service charges and currency conversion are not included."
+   }
+  }
+ },
+ "S05 syl premium bus+hotel (none)": {
+  "code": 200,
+  "ms": 368,
+  "resp": {
+   "rules_version": "planner-rules-1.0.0",
+   "catalogue_version": "0474d688c8d149416d41a5265b34f2260a22b6d76c4964ce17975a5c2f0edf32",
+   "as_of": "2026-12-24",
+   "is_demo": false,
+   "destination": {
+    "id": "e43b9b11-c310-536b-afec-72e9586387eb",
+    "name": {
+     "bn": "সিলেট",
+     "en": "Sylhet"
+    }
+   },
+   "trip": {
+    "start_date": "2027-01-12",
+    "end_date": "2027-01-13",
+    "days": 2,
+    "nights": 1,
+    "party": 2,
+    "tier": "premium",
+    "tier_label": {
+     "bn": "উন্নত",
+     "en": "Premium"
+    },
+    "meals_per_day": 3,
+    "vehicle_days": 2,
+    "choices": {
+     "intercity_transport": "bus-dhaka",
+     "accommodation": "hotel-room",
+     "local_transport": null,
+     "activities": []
+    },
+    "traveller_types": null
+   },
+   "lines": [],
+   "total": {
+    "low": "0",
+    "expected": "0",
+    "high": "0"
+   },
+   "display_total": {
+    "low": 0,
+    "expected": 0,
+    "high": 0
+   },
+   "per_person": {
+    "low": "0",
+    "expected": "0",
+    "high": "0"
+   },
+   "display_per_person": {
+    "low": 0,
+    "expected": 0,
+    "high": 0
+   },
+   "shared_expected": "0",
+   "individual_expected": "0",
+   "display_shared_expected": 0,
+   "display_individual_expected": 0,
+   "confidence": {
+    "score": "0.0000",
+    "label": "Low",
+    "text": {
+     "bn": "কম আস্থা",
+     "en": "Low confidence"
+    }
+   },
+   "assumptions": [
+    {
+     "code": "tier",
+     "record_id": null,
+     "text": {
+      "bn": "মান: উন্নত",
+      "en": "Comfort tier: Premium"
+     }
+    },
+    {
+     "code": "eligible_travellers",
+     "record_id": null,
+     "text": {
+      "bn": "ভ্রমণকারীর ধরন (প্রাপ্তবয়স্ক, শিক্ষার্থী, শিশু) দেখানো হয়, তবে দাম বদলায় না।",
+      "en": "Traveller types (adult, student, child) are shown but do not change any price."
+     }
+    },
+    {
+     "code": "meals_per_day",
+     "record_id": null,
+     "text": {
+      "bn": "দিনে 3 বেলা খাবার",
+      "en": "3 meals a day"
+     }
+    },
+    {
+     "code": "vehicle_days",
+     "record_id": null,
+     "text": {
+      "bn": "গাড়ি 2 দিন",
+      "en": "Vehicle for 2 days"
+     }
+    },
+    {
+     "code": "rounding",
+     "record_id": null,
+     "text": {
+      "bn": "দেখানো অঙ্কগুলো নিকটতম ১০ টাকায় গোল করা; তাই লাইনগুলোর যোগফল মোটের সাথে সামান্য না-ও মিলতে পারে।",
+      "en": "Displayed amounts are rounded to the nearest BDT 10, so the lines may not add up exactly to the total."
+     }
+    }
+   ],
+   "expired": [],
+   "no_data": [
+    {
+     "item_key": "bus-dhaka",
+     "name": {
+      "bn": "ঢাকা থেকে বাস (যাওয়া-আসা)",
+      "en": "Bus from Dhaka (return)"
+     }
+    },
+    {
+     "item_key": "hotel-room",
+     "name": {
+      "bn": "হোটেল রুম (২ জন)",
+      "en": "Hotel room (2 people)"
+     }
+    },
+    {
+     "item_key": "meals",
+     "name": {
+      "bn": "খাবার",
+      "en": "Meals"
+     }
+    }
+   ],
+   "warnings": [
+    {
+     "code": "incomplete",
+     "record_id": null,
+     "text": {
+      "bn": "কিছু খরচের দাম আমাদের কাছে নেই; সেগুলো মোট খরচে ধরা হয়নি।",
+      "en": "Some costs have no price in our catalogue and are not in the totals."
+     }
+    },
+    {
+     "code": "low_confidence",
+     "record_id": null,
+     "text": {
+      "bn": "এই হিসাবের আস্থা কম। যাওয়ার আগে দামগুলো সরাসরি যাচাই করুন।",
+      "en": "This estimate has low confidence. Check the prices directly before you go."
+     }
+    }
+   ],
+   "disclaimer": {
+    "bn": "এটি সিদ্ধান্ত নেওয়ার সহায়ক একটি আনুমানিক হিসাব, কোনো বিক্রেতার দাম বা নিশ্চয়তা নয়। কর, সার্ভিস চার্জ ও মুদ্রা রূপান্তর ধরা হয়নি।",
+    "en": "This is decision support, not a vendor quotation or a price guarantee. Taxes, service charges and currency conversion are not included."
+   }
+  }
+ },
+ "S06 ban std 5p jeep (stale)": {
+  "code": 200,
+  "ms": 367,
+  "resp": {
+   "rules_version": "planner-rules-1.0.0",
+   "catalogue_version": "f8619874f2f3290735bf201f44d3a80f17d6dd74486909c1b26b7a37949cacec",
+   "as_of": "2026-12-24",
+   "is_demo": false,
+   "destination": {
+    "id": "8f055a34-606c-5f51-a471-9695b9a6a285",
+    "name": {
+     "bn": "বান্দরবান",
+     "en": "Bandarban"
+    }
+   },
+   "trip": {
+    "start_date": "2027-01-12",
+    "end_date": "2027-01-14",
+    "days": 3,
+    "nights": 2,
+    "party": 5,
+    "tier": "standard",
+    "tier_label": {
+     "bn": "মাঝারি",
+     "en": "Standard"
+    },
+    "meals_per_day": 3,
+    "vehicle_days": 3,
+    "choices": {
+     "intercity_transport": "bus-dhaka",
+     "accommodation": "hotel-room",
+     "local_transport": "chander-gari",
+     "activities": [
+      "nilgiri-entry"
+     ]
+    },
+    "traveller_types": null
+   },
+   "lines": [
+    {
+     "item_key": "bus-dhaka",
+     "name": {
+      "bn": "ঢাকা থেকে বাস (যাওয়া-আসা)",
+      "en": "Bus from Dhaka (return)"
+     },
+     "category": "intercity_transport",
+     "category_label": {
+      "bn": "দূরপাল্লার যাতায়াত",
+      "en": "Intercity transport"
+     },
+     "unit": "per_person",
+     "unit_label": {
+      "bn": "জনপ্রতি",
+      "en": "per person"
+     },
+     "quantity": 5,
+     "periods": "1",
+     "shared": false,
+     "cost": {
+      "low": "14000",
+      "expected": "16500",
+      "high": "19000"
+     },
+     "display": {
+      "low": 14000,
+      "expected": 16500,
+      "high": 19000
+     },
+     "record_id": "3ae713f0-9ac6-5299-a332-3f71cea7e27a",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "AC seat: Soudia economy Tk 1,400; Hanif Volvo and Saintmartin Hyundai Tk 1,900. Expected = midpoint. Return = 2 x one way. AC fares are set by the operators.",
+      "url": "https://unseenbd.com/en/route/dhaka-to-bandarban",
+      "publisher": "UnseenBD",
+      "verified_on": "2026-10-08",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.6964",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.8485"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "hotel-room",
+     "name": {
+      "bn": "হোটেল রুম (২ জন)",
+      "en": "Hotel room (2 people)"
+     },
+     "category": "accommodation",
+     "category_label": {
+      "bn": "থাকার জায়গা",
+      "en": "Accommodation"
+     },
+     "unit": "per_room",
+     "unit_label": {
+      "bn": "প্রতি রুম, প্রতি রাত",
+      "en": "per room, per night"
+     },
+     "quantity": 3,
+     "periods": "2",
+     "shared": true,
+     "cost": {
+      "low": "21000",
+      "expected": "21000",
+      "high": "21000"
+     },
+     "display": {
+      "low": 21000,
+      "expected": 21000,
+      "high": 21000
+     },
+     "record_id": "bcf5644c-791a-57e7-922d-a5c278e2be37",
+     "source": {
+      "type": "verified_operator",
+      "label": {
+       "bn": "যাচাইকৃত পরিচালনাকারী",
+       "en": "Verified operator"
+      },
+      "reference": "Parjatan Motel Bandarban room tariff: AC couple and AC twin Tk 3,500.",
+      "url": "https://hotels.gov.bd/frontend/hotel/13-motel-bandarban",
+      "publisher": "Bangladesh Parjatan Corporation (hotels.gov.bd)",
+      "verified_on": "2026-12-07",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.7967",
+     "confidence_components": {
+      "authority": "0.8000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "1.0000"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "chander-gari",
+     "name": {
+      "bn": "সারাদিনের চান্দের গাড়ি (১২ জন)",
+      "en": "Chander gari jeep for the day (12 people)"
+     },
+     "category": "local_transport",
+     "category_label": {
+      "bn": "স্থানীয় যাতায়াত",
+      "en": "Local transport"
+     },
+     "unit": "per_vehicle",
+     "unit_label": {
+      "bn": "প্রতি গাড়ি, প্রতি দিন",
+      "en": "per vehicle, per day"
+     },
+     "quantity": 1,
+     "periods": "3",
+     "shared": true,
+     "cost": {
+      "low": "15000",
+      "expected": "16500",
+      "high": "21000"
+     },
+     "display": {
+      "low": 15000,
+      "expected": 16500,
+      "high": 21000
+     },
+     "record_id": "7baa6440-27d3-52d7-b5a3-8e8a71ee6f64",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "Full day for up to 12 people Tk 5,000 to 6,000 (Financial Express, 7 Jan 2026); Nilgiri and back Tk 5,000 to 7,000 (Marks Aviation guide).",
+      "url": "https://thefinancialexpress.com.bd/lifestyle/others/a-budget-friendly-day-trip-to-bandarban-1",
+      "publisher": "The Financial Express; Marks Aviation",
+      "verified_on": "2026-01-10",
+      "valid_until": null
+     },
+     "stale": true,
+     "confidence": "0.6320",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "0.5000",
+      "reports": "0.6667",
+      "agreement": "0.8182"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "nilgiri-entry",
+     "name": {
+      "bn": "নীলগিরি প্রবেশ ফি",
+      "en": "Nilgiri entry fee"
+     },
+     "category": "entry_fee",
+     "category_label": {
+      "bn": "প্রবেশ ফি",
+      "en": "Entry fee"
+     },
+     "unit": "per_entry",
+     "unit_label": {
+      "bn": "প্রতি প্রবেশে জনপ্রতি",
+      "en": "per entry, per person"
+     },
+     "quantity": 5,
+     "periods": "1",
+     "shared": false,
+     "cost": {
+      "low": "500",
+      "expected": "500",
+      "high": "500"
+     },
+     "display": {
+      "low": 500,
+      "expected": 500,
+      "high": 500
+     },
+     "record_id": "b145c146-a878-5f97-a57f-03359142de1e",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "Tk 100 a person. No official notice found.",
+      "url": "https://thefinancialexpress.com.bd/lifestyle/others/a-budget-friendly-day-trip-to-bandarban-1",
+      "publisher": "The Financial Express; Marks Aviation",
+      "verified_on": "2026-01-10",
+      "valid_until": null
+     },
+     "stale": true,
+     "confidence": "0.6683",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "0.5000",
+      "reports": "0.6667",
+      "agreement": "1.0000"
+     },
+     "is_demo": false
+    }
+   ],
+   "total": {
+    "low": "50500",
+    "expected": "54500",
+    "high": "61500"
+   },
+   "display_total": {
+    "low": 50500,
+    "expected": 54500,
+    "high": 61500
+   },
+   "per_person": {
+    "low": "10100",
+    "expected": "10900",
+    "high": "12300"
+   },
+   "display_per_person": {
+    "low": 10100,
+    "expected": 10900,
+    "high": 12300
+   },
+   "shared_expected": "37500",
+   "individual_expected": "17000",
+   "display_shared_expected": 37500,
+   "display_individual_expected": 17000,
+   "confidence": {
+    "score": "0.7153",
+    "label": "Medium",
+    "text": {
+     "bn": "মাঝারি আস্থা",
+     "en": "Medium confidence"
+    }
+   },
+   "assumptions": [
+    {
+     "code": "tier",
+     "record_id": null,
+     "text": {
+      "bn": "মান: মাঝারি",
+      "en": "Comfort tier: Standard"
+     }
+    },
+    {
+     "code": "eligible_travellers",
+     "record_id": null,
+     "text": {
+      "bn": "ভ্রমণকারীর ধরন (প্রাপ্তবয়স্ক, শিক্ষার্থী, শিশু) দেখানো হয়, তবে দাম বদলায় না।",
+      "en": "Traveller types (adult, student, child) are shown but do not change any price."
+     }
+    },
+    {
+     "code": "meals_per_day",
+     "record_id": null,
+     "text": {
+      "bn": "দিনে 3 বেলা খাবার",
+      "en": "3 meals a day"
+     }
+    },
+    {
+     "code": "vehicle_days",
+     "record_id": null,
+     "text": {
+      "bn": "গাড়ি 3 দিন",
+      "en": "Vehicle for 3 days"
+     }
+    },
+    {
+     "code": "rounding",
+     "record_id": null,
+     "text": {
+      "bn": "দেখানো অঙ্কগুলো নিকটতম ১০ টাকায় গোল করা; তাই লাইনগুলোর যোগফল মোটের সাথে সামান্য না-ও মিলতে পারে।",
+      "en": "Displayed amounts are rounded to the nearest BDT 10, so the lines may not add up exactly to the total."
+     }
+    }
+   ],
+   "expired": [],
+   "no_data": [
+    {
+     "item_key": "meals",
+     "name": {
+      "bn": "খাবার",
+      "en": "Meals"
+     }
+    }
+   ],
+   "warnings": [
+    {
+     "code": "incomplete",
+     "record_id": null,
+     "text": {
+      "bn": "কিছু খরচের দাম আমাদের কাছে নেই; সেগুলো মোট খরচে ধরা হয়নি।",
+      "en": "Some costs have no price in our catalogue and are not in the totals."
+     }
+    },
+    {
+     "code": "stale",
+     "record_id": "7baa6440-27d3-52d7-b5a3-8e8a71ee6f64",
+     "text": {
+      "bn": "এই দামের তথ্য পুরনো; ভ্রমণের আগে যাচাই করুন। এর আস্থা কম ধরা হয়েছে।",
+      "en": "This price has not been checked recently; confirm it before you travel. Its confidence is reduced."
+     }
+    },
+    {
+     "code": "stale",
+     "record_id": "b145c146-a878-5f97-a57f-03359142de1e",
+     "text": {
+      "bn": "এই দামের তথ্য পুরনো; ভ্রমণের আগে যাচাই করুন। এর আস্থা কম ধরা হয়েছে।",
+      "en": "This price has not been checked recently; confirm it before you travel. Its confidence is reduced."
+     }
+    }
+   ],
+   "disclaimer": {
+    "bn": "এটি সিদ্ধান্ত নেওয়ার সহায়ক একটি আনুমানিক হিসাব, কোনো বিক্রেতার দাম বা নিশ্চয়তা নয়। কর, সার্ভিস চার্জ ও মুদ্রা রূপান্তর ধরা হয়নি।",
+    "en": "This is decision support, not a vendor quotation or a price guarantee. Taxes, service charges and currency conversion are not included."
+   }
+  }
+ },
+ "S07 saj premium 6p": {
+  "code": 200,
+  "ms": 367,
+  "resp": {
+   "rules_version": "planner-rules-1.0.0",
+   "catalogue_version": "d1be5873b9869f42eb7c6f80ac2ec098137a98594763a2e1e7eac33491828cf3",
+   "as_of": "2026-12-24",
+   "is_demo": false,
+   "destination": {
+    "id": "ea432771-6cdb-542b-88f7-48815c949a43",
+    "name": {
+     "bn": "সাজেক ভ্যালি",
+     "en": "Sajek Valley"
+    }
+   },
+   "trip": {
+    "start_date": "2027-01-12",
+    "end_date": "2027-01-13",
+    "days": 2,
+    "nights": 1,
+    "party": 6,
+    "tier": "premium",
+    "tier_label": {
+     "bn": "উন্নত",
+     "en": "Premium"
+    },
+    "meals_per_day": 3,
+    "vehicle_days": 2,
+    "choices": {
+     "intercity_transport": "bus-dhaka-khagrachhari",
+     "accommodation": "cottage",
+     "local_transport": "chander-gari",
+     "activities": []
+    },
+    "traveller_types": null
+   },
+   "lines": [
+    {
+     "item_key": "bus-dhaka-khagrachhari",
+     "name": {
+      "bn": "ঢাকা থেকে খাগড়াছড়ি বাস (যাওয়া-আসা)",
+      "en": "Bus from Dhaka to Khagrachhari (return)"
+     },
+     "category": "intercity_transport",
+     "category_label": {
+      "bn": "দূরপাল্লার যাতায়াত",
+      "en": "Intercity transport"
+     },
+     "unit": "per_person",
+     "unit_label": {
+      "bn": "জনপ্রতি",
+      "en": "per person"
+     },
+     "quantity": 6,
+     "periods": "1",
+     "shared": false,
+     "cost": {
+      "low": "20400",
+      "expected": "21600",
+      "high": "25800"
+     },
+     "display": {
+      "low": 20400,
+      "expected": 21600,
+      "high": 25800
+     },
+     "record_id": "97770112-6fc2-51a1-aa14-186dd918af32",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "Hanif Volvo and sleeper Tk 1,700; Saintmartin Hyundai Tk 1,800, Tk 2,150 before a weekend. Return = 2 x one way. AC fares are set by the operators.",
+      "url": "https://unseenbd.com/en/route/dhaka-to-khagrachhari",
+      "publisher": "UnseenBD",
+      "verified_on": "2026-10-08",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.7017",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.8750"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "cottage",
+     "name": {
+      "bn": "কটেজ রুম (২ জন)",
+      "en": "Cottage room (2 people)"
+     },
+     "category": "accommodation",
+     "category_label": {
+      "bn": "থাকার জায়গা",
+      "en": "Accommodation"
+     },
+     "unit": "per_room",
+     "unit_label": {
+      "bn": "প্রতি রুম, প্রতি রাত",
+      "en": "per room, per night"
+     },
+     "quantity": 3,
+     "periods": "1",
+     "shared": true,
+     "cost": {
+      "low": "16500",
+      "expected": "18000",
+      "high": "30000"
+     },
+     "display": {
+      "low": 16500,
+      "expected": 18000,
+      "high": 30000
+     },
+     "record_id": "022a3fd4-807c-55bb-b867-61fe36556821",
+     "source": {
+      "type": "verified_operator",
+      "label": {
+       "bn": "যাচাইকৃত পরিচালনাকারী",
+       "en": "Verified operator"
+      },
+      "reference": "Meghpunji Resort Tk 6,000 per cottage (own website); MeghPolli from Tk 5,500; Sajek Resort from Tk 10,000.",
+      "url": "https://www.meghpunji.com/",
+      "publisher": "Meghpunji Resort; The Traveler BD",
+      "verified_on": "2026-12-07",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.7883",
+     "confidence_components": {
+      "authority": "0.8000",
+      "freshness": "1.0000",
+      "reports": "0.6667",
+      "agreement": "0.6250"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "chander-gari",
+     "name": {
+      "bn": "খাগড়াছড়ি-সাজেক চান্দের গাড়ি, পুরো ভ্রমণ (১২ জন)",
+      "en": "Khagrachhari to Sajek jeep, whole trip (12 people)"
+     },
+     "category": "local_transport",
+     "category_label": {
+      "bn": "স্থানীয় যাতায়াত",
+      "en": "Local transport"
+     },
+     "unit": "per_group",
+     "unit_label": {
+      "bn": "প্রতি দল",
+      "en": "per group"
+     },
+     "quantity": 1,
+     "periods": "1",
+     "shared": true,
+     "cost": {
+      "low": "10500",
+      "expected": "13500",
+      "high": "15000"
+     },
+     "display": {
+      "low": 10500,
+      "expected": 13500,
+      "high": 15000
+     },
+     "record_id": "a88937c6-ea75-55f2-ace7-0e632a88895f",
+     "source": {
+      "type": "verified_operator",
+      "label": {
+       "bn": "যাচাইকৃত পরিচালনাকারী",
+       "en": "Verified operator"
+      },
+      "reference": "Jeep owners' association fares since 25 Sep 2026: one night Tk 10,500; two nights Tk 13,500; two nights with all spots Tk 15,000.",
+      "url": "https://dainikazadi.net/%E0%A6%B8%E0%A6%BE%E0%A6%9C%E0%A7%87%E0%A6%95%E0%A6%97%E0%A6%BE%E0%A6%AE%E0%A7%80-%E0%A6%97%E0%A6%BE%E0%A7%9C%E0%A6%BF%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%A4%E0%A6%BF-%E0%A6%AD%E0%A6%BE%E0%A7%9C%E0%A6%BE/",
+      "publisher": "Khagrachhari Jeep Owners' Association (Dainik Azadi; Dhaka Tribune)",
+      "verified_on": "2026-09-26",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.8300",
+     "confidence_components": {
+      "authority": "0.8000",
+      "freshness": "1.0000",
+      "reports": "0.6667",
+      "agreement": "0.8333"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "sajek-entry",
+     "name": {
+      "bn": "সাজেক প্রবেশ ফি",
+      "en": "Sajek entry fee"
+     },
+     "category": "entry_fee",
+     "category_label": {
+      "bn": "প্রবেশ ফি",
+      "en": "Entry fee"
+     },
+     "unit": "per_entry",
+     "unit_label": {
+      "bn": "প্রতি প্রবেশে জনপ্রতি",
+      "en": "per entry, per person"
+     },
+     "quantity": 6,
+     "periods": "1",
+     "shared": false,
+     "cost": {
+      "low": "120",
+      "expected": "120",
+      "high": "120"
+     },
+     "display": {
+      "low": 120,
+      "expected": 120,
+      "high": 120
+     },
+     "record_id": "39ba6e5d-5b09-5a71-91b2-9cf6b54f59cd",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "Tk 20 a person. No official notice found.",
+      "url": "https://www.ajkerpatrika.com/lifestyle/travaling/ajpnsjhrn44h5",
+      "publisher": "Protidiner Khagrachari; Ajker Patrika",
+      "verified_on": "2026-05-25",
+      "valid_until": null
+     },
+     "stale": true,
+     "confidence": "0.6683",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "0.5000",
+      "reports": "0.6667",
+      "agreement": "1.0000"
+     },
+     "is_demo": false
+    }
+   ],
+   "total": {
+    "low": "47520",
+    "expected": "53220",
+    "high": "70920"
+   },
+   "display_total": {
+    "low": 47520,
+    "expected": 53220,
+    "high": 70920
+   },
+   "per_person": {
+    "low": "7920",
+    "expected": "8870",
+    "high": "11820"
+   },
+   "display_per_person": {
+    "low": 7920,
+    "expected": 8870,
+    "high": 11820
+   },
+   "shared_expected": "31500",
+   "individual_expected": "21720",
+   "display_shared_expected": 31500,
+   "display_individual_expected": 21720,
+   "confidence": {
+    "score": "0.7635",
+    "label": "Medium",
+    "text": {
+     "bn": "মাঝারি আস্থা",
+     "en": "Medium confidence"
+    }
+   },
+   "assumptions": [
+    {
+     "code": "tier",
+     "record_id": null,
+     "text": {
+      "bn": "মান: উন্নত",
+      "en": "Comfort tier: Premium"
+     }
+    },
+    {
+     "code": "eligible_travellers",
+     "record_id": null,
+     "text": {
+      "bn": "ভ্রমণকারীর ধরন (প্রাপ্তবয়স্ক, শিক্ষার্থী, শিশু) দেখানো হয়, তবে দাম বদলায় না।",
+      "en": "Traveller types (adult, student, child) are shown but do not change any price."
+     }
+    },
+    {
+     "code": "meals_per_day",
+     "record_id": null,
+     "text": {
+      "bn": "দিনে 3 বেলা খাবার",
+      "en": "3 meals a day"
+     }
+    },
+    {
+     "code": "vehicle_days",
+     "record_id": null,
+     "text": {
+      "bn": "গাড়ি 2 দিন",
+      "en": "Vehicle for 2 days"
+     }
+    },
+    {
+     "code": "rounding",
+     "record_id": null,
+     "text": {
+      "bn": "দেখানো অঙ্কগুলো নিকটতম ১০ টাকায় গোল করা; তাই লাইনগুলোর যোগফল মোটের সাথে সামান্য না-ও মিলতে পারে।",
+      "en": "Displayed amounts are rounded to the nearest BDT 10, so the lines may not add up exactly to the total."
+     }
+    }
+   ],
+   "expired": [],
+   "no_data": [
+    {
+     "item_key": "meals",
+     "name": {
+      "bn": "খাবার",
+      "en": "Meals"
+     }
+    }
+   ],
+   "warnings": [
+    {
+     "code": "incomplete",
+     "record_id": null,
+     "text": {
+      "bn": "কিছু খরচের দাম আমাদের কাছে নেই; সেগুলো মোট খরচে ধরা হয়নি।",
+      "en": "Some costs have no price in our catalogue and are not in the totals."
+     }
+    },
+    {
+     "code": "stale",
+     "record_id": "39ba6e5d-5b09-5a71-91b2-9cf6b54f59cd",
+     "text": {
+      "bn": "এই দামের তথ্য পুরনো; ভ্রমণের আগে যাচাই করুন। এর আস্থা কম ধরা হয়েছে।",
+      "en": "This price has not been checked recently; confirm it before you travel. Its confidence is reduced."
+     }
+    }
+   ],
+   "disclaimer": {
+    "bn": "এটি সিদ্ধান্ত নেওয়ার সহায়ক একটি আনুমানিক হিসাব, কোনো বিক্রেতার দাম বা নিশ্চয়তা নয়। কর, সার্ভিস চার্জ ও মুদ্রা রূপান্তর ধরা হয়নি।",
+    "en": "This is decision support, not a vendor quotation or a price guarantee. Taxes, service charges and currency conversion are not included."
+   }
+  }
+ },
+ "S08 sun std 2p 1 day boat pkg": {
+  "code": 200,
+  "ms": 346,
+  "resp": {
+   "rules_version": "planner-rules-1.0.0",
+   "catalogue_version": "f65bf4e0ea0af48776612e83b0f0d064b06bc8a3423807218283390f02c65327",
+   "as_of": "2026-12-24",
+   "is_demo": false,
+   "destination": {
+    "id": "8ab96856-f97c-5110-b814-52bde65ec695",
+    "name": {
+     "bn": "সুন্দরবন",
+     "en": "Sundarbans"
+    }
+   },
+   "trip": {
+    "start_date": "2027-01-12",
+    "end_date": "2027-01-12",
+    "days": 1,
+    "nights": 0,
+    "party": 2,
+    "tier": "standard",
+    "tier_label": {
+     "bn": "মাঝারি",
+     "en": "Standard"
+    },
+    "meals_per_day": 3,
+    "vehicle_days": 1,
+    "choices": {
+     "intercity_transport": "bus-dhaka-khulna",
+     "accommodation": "boat-package",
+     "local_transport": null,
+     "activities": []
+    },
+    "traveller_types": null
+   },
+   "lines": [
+    {
+     "item_key": "bus-dhaka-khulna",
+     "name": {
+      "bn": "ঢাকা থেকে খুলনা বাস (যাওয়া-আসা)",
+      "en": "Bus from Dhaka to Khulna (return)"
+     },
+     "category": "intercity_transport",
+     "category_label": {
+      "bn": "দূরপাল্লার যাতায়াত",
+      "en": "Intercity transport"
+     },
+     "unit": "per_person",
+     "unit_label": {
+      "bn": "জনপ্রতি",
+      "en": "per person"
+     },
+     "quantity": 2,
+     "periods": "1",
+     "shared": false,
+     "cost": {
+      "low": "3600",
+      "expected": "3900",
+      "high": "4200"
+     },
+     "display": {
+      "low": 3600,
+      "expected": 3900,
+      "high": 4200
+     },
+     "record_id": "554f3cb0-4777-5142-8b7e-782f9ee978b9",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "Economy AC mostly Tk 900 to 1,050. Expected = midpoint. Return = 2 x one way. AC fares are set by the operators.",
+      "url": "https://unseenbd.com/en/route/dhaka-to-khulna",
+      "publisher": "UnseenBD",
+      "verified_on": "2026-10-08",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.7113",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.9231"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "boat-package",
+     "name": {
+      "bn": "বোট প্যাকেজ: ৩ দিন ২ রাত, খাবারসহ",
+      "en": "Boat package: 3 days, 2 nights, meals included"
+     },
+     "category": "accommodation",
+     "category_label": {
+      "bn": "থাকার জায়গা",
+      "en": "Accommodation"
+     },
+     "unit": "per_person",
+     "unit_label": {
+      "bn": "জনপ্রতি",
+      "en": "per person"
+     },
+     "quantity": 2,
+     "periods": "1",
+     "shared": false,
+     "cost": {
+      "low": "26000",
+      "expected": "29000",
+      "high": "36000"
+     },
+     "display": {
+      "low": 26000,
+      "expected": 29000,
+      "high": 36000
+     },
+     "record_id": "08a664e8-362c-54ab-9578-b6e351510df9",
+     "source": {
+      "type": "verified_operator",
+      "label": {
+       "bn": "যাচাইকৃত পরিচালনাকারী",
+       "en": "Verified operator"
+      },
+      "reference": "3 days, 2 nights from Khulna, per person: Tk 14,500 (Forest Department portal); AC ships Tk 13,000 to 18,000 (GoZayaan).",
+      "url": "https://sundarbantourism.bforest.gov.bd/en/package/1265",
+      "publisher": "Tour operators on the Forest Department portal; GoZayaan",
+      "verified_on": "2026-12-07",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.8289",
+     "confidence_components": {
+      "authority": "0.8000",
+      "freshness": "1.0000",
+      "reports": "0.6667",
+      "agreement": "0.8276"
+     },
+     "is_demo": false
+    }
+   ],
+   "total": {
+    "low": "29600",
+    "expected": "32900",
+    "high": "40200"
+   },
+   "display_total": {
+    "low": 29600,
+    "expected": 32900,
+    "high": 40200
+   },
+   "per_person": {
+    "low": "14800",
+    "expected": "16450",
+    "high": "20100"
+   },
+   "display_per_person": {
+    "low": 14800,
+    "expected": 16450,
+    "high": 20100
+   },
+   "shared_expected": "0",
+   "individual_expected": "32900",
+   "display_shared_expected": 0,
+   "display_individual_expected": 32900,
+   "confidence": {
+    "score": "0.8149",
+    "label": "High",
+    "text": {
+     "bn": "উচ্চ আস্থা",
+     "en": "High confidence"
+    }
+   },
+   "assumptions": [
+    {
+     "code": "tier",
+     "record_id": null,
+     "text": {
+      "bn": "মান: মাঝারি",
+      "en": "Comfort tier: Standard"
+     }
+    },
+    {
+     "code": "eligible_travellers",
+     "record_id": null,
+     "text": {
+      "bn": "ভ্রমণকারীর ধরন (প্রাপ্তবয়স্ক, শিক্ষার্থী, শিশু) দেখানো হয়, তবে দাম বদলায় না।",
+      "en": "Traveller types (adult, student, child) are shown but do not change any price."
+     }
+    },
+    {
+     "code": "meals_per_day",
+     "record_id": null,
+     "text": {
+      "bn": "দিনে 3 বেলা খাবার",
+      "en": "3 meals a day"
+     }
+    },
+    {
+     "code": "vehicle_days",
+     "record_id": null,
+     "text": {
+      "bn": "গাড়ি 1 দিন",
+      "en": "Vehicle for 1 days"
+     }
+    },
+    {
+     "code": "rounding",
+     "record_id": null,
+     "text": {
+      "bn": "দেখানো অঙ্কগুলো নিকটতম ১০ টাকায় গোল করা; তাই লাইনগুলোর যোগফল মোটের সাথে সামান্য না-ও মিলতে পারে।",
+      "en": "Displayed amounts are rounded to the nearest BDT 10, so the lines may not add up exactly to the total."
+     }
+    }
+   ],
+   "expired": [],
+   "no_data": [],
+   "warnings": [],
+   "disclaimer": {
+    "bn": "এটি সিদ্ধান্ত নেওয়ার সহায়ক একটি আনুমানিক হিসাব, কোনো বিক্রেতার দাম বা নিশ্চয়তা নয়। কর, সার্ভিস চার্জ ও মুদ্রা রূপান্তর ধরা হয়নি।",
+    "en": "This is decision support, not a vendor quotation or a price guarantee. Taxes, service charges and currency conversion are not included."
+   }
+  }
+ },
+ "S09 sun std 2p 6 days boat pkg": {
+  "code": 200,
+  "ms": 370,
+  "resp": {
+   "rules_version": "planner-rules-1.0.0",
+   "catalogue_version": "f65bf4e0ea0af48776612e83b0f0d064b06bc8a3423807218283390f02c65327",
+   "as_of": "2026-12-24",
+   "is_demo": false,
+   "destination": {
+    "id": "8ab96856-f97c-5110-b814-52bde65ec695",
+    "name": {
+     "bn": "সুন্দরবন",
+     "en": "Sundarbans"
+    }
+   },
+   "trip": {
+    "start_date": "2027-01-12",
+    "end_date": "2027-01-17",
+    "days": 6,
+    "nights": 5,
+    "party": 2,
+    "tier": "standard",
+    "tier_label": {
+     "bn": "মাঝারি",
+     "en": "Standard"
+    },
+    "meals_per_day": 3,
+    "vehicle_days": 6,
+    "choices": {
+     "intercity_transport": "bus-dhaka-khulna",
+     "accommodation": "boat-package",
+     "local_transport": null,
+     "activities": []
+    },
+    "traveller_types": null
+   },
+   "lines": [
+    {
+     "item_key": "bus-dhaka-khulna",
+     "name": {
+      "bn": "ঢাকা থেকে খুলনা বাস (যাওয়া-আসা)",
+      "en": "Bus from Dhaka to Khulna (return)"
+     },
+     "category": "intercity_transport",
+     "category_label": {
+      "bn": "দূরপাল্লার যাতায়াত",
+      "en": "Intercity transport"
+     },
+     "unit": "per_person",
+     "unit_label": {
+      "bn": "জনপ্রতি",
+      "en": "per person"
+     },
+     "quantity": 2,
+     "periods": "1",
+     "shared": false,
+     "cost": {
+      "low": "3600",
+      "expected": "3900",
+      "high": "4200"
+     },
+     "display": {
+      "low": 3600,
+      "expected": 3900,
+      "high": 4200
+     },
+     "record_id": "554f3cb0-4777-5142-8b7e-782f9ee978b9",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "Economy AC mostly Tk 900 to 1,050. Expected = midpoint. Return = 2 x one way. AC fares are set by the operators.",
+      "url": "https://unseenbd.com/en/route/dhaka-to-khulna",
+      "publisher": "UnseenBD",
+      "verified_on": "2026-10-08",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.7113",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.9231"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "boat-package",
+     "name": {
+      "bn": "বোট প্যাকেজ: ৩ দিন ২ রাত, খাবারসহ",
+      "en": "Boat package: 3 days, 2 nights, meals included"
+     },
+     "category": "accommodation",
+     "category_label": {
+      "bn": "থাকার জায়গা",
+      "en": "Accommodation"
+     },
+     "unit": "per_person",
+     "unit_label": {
+      "bn": "জনপ্রতি",
+      "en": "per person"
+     },
+     "quantity": 2,
+     "periods": "1",
+     "shared": false,
+     "cost": {
+      "low": "26000",
+      "expected": "29000",
+      "high": "36000"
+     },
+     "display": {
+      "low": 26000,
+      "expected": 29000,
+      "high": 36000
+     },
+     "record_id": "08a664e8-362c-54ab-9578-b6e351510df9",
+     "source": {
+      "type": "verified_operator",
+      "label": {
+       "bn": "যাচাইকৃত পরিচালনাকারী",
+       "en": "Verified operator"
+      },
+      "reference": "3 days, 2 nights from Khulna, per person: Tk 14,500 (Forest Department portal); AC ships Tk 13,000 to 18,000 (GoZayaan).",
+      "url": "https://sundarbantourism.bforest.gov.bd/en/package/1265",
+      "publisher": "Tour operators on the Forest Department portal; GoZayaan",
+      "verified_on": "2026-12-07",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.8289",
+     "confidence_components": {
+      "authority": "0.8000",
+      "freshness": "1.0000",
+      "reports": "0.6667",
+      "agreement": "0.8276"
+     },
+     "is_demo": false
+    }
+   ],
+   "total": {
+    "low": "29600",
+    "expected": "32900",
+    "high": "40200"
+   },
+   "display_total": {
+    "low": 29600,
+    "expected": 32900,
+    "high": 40200
+   },
+   "per_person": {
+    "low": "14800",
+    "expected": "16450",
+    "high": "20100"
+   },
+   "display_per_person": {
+    "low": 14800,
+    "expected": 16450,
+    "high": 20100
+   },
+   "shared_expected": "0",
+   "individual_expected": "32900",
+   "display_shared_expected": 0,
+   "display_individual_expected": 32900,
+   "confidence": {
+    "score": "0.8149",
+    "label": "High",
+    "text": {
+     "bn": "উচ্চ আস্থা",
+     "en": "High confidence"
+    }
+   },
+   "assumptions": [
+    {
+     "code": "tier",
+     "record_id": null,
+     "text": {
+      "bn": "মান: মাঝারি",
+      "en": "Comfort tier: Standard"
+     }
+    },
+    {
+     "code": "eligible_travellers",
+     "record_id": null,
+     "text": {
+      "bn": "ভ্রমণকারীর ধরন (প্রাপ্তবয়স্ক, শিক্ষার্থী, শিশু) দেখানো হয়, তবে দাম বদলায় না।",
+      "en": "Traveller types (adult, student, child) are shown but do not change any price."
+     }
+    },
+    {
+     "code": "meals_per_day",
+     "record_id": null,
+     "text": {
+      "bn": "দিনে 3 বেলা খাবার",
+      "en": "3 meals a day"
+     }
+    },
+    {
+     "code": "vehicle_days",
+     "record_id": null,
+     "text": {
+      "bn": "গাড়ি 6 দিন",
+      "en": "Vehicle for 6 days"
+     }
+    },
+    {
+     "code": "rounding",
+     "record_id": null,
+     "text": {
+      "bn": "দেখানো অঙ্কগুলো নিকটতম ১০ টাকায় গোল করা; তাই লাইনগুলোর যোগফল মোটের সাথে সামান্য না-ও মিলতে পারে।",
+      "en": "Displayed amounts are rounded to the nearest BDT 10, so the lines may not add up exactly to the total."
+     }
+    }
+   ],
+   "expired": [],
+   "no_data": [],
+   "warnings": [],
+   "disclaimer": {
+    "bn": "এটি সিদ্ধান্ত নেওয়ার সহায়ক একটি আনুমানিক হিসাব, কোনো বিক্রেতার দাম বা নিশ্চয়তা নয়। কর, সার্ভিস চার্জ ও মুদ্রা রূপান্তর ধরা হয়নি।",
+    "en": "This is decision support, not a vendor quotation or a price guarantee. Taxes, service charges and currency conversion are not included."
+   }
+  }
+ },
+ "S10 cox std 30p 14d max": {
+  "code": 200,
+  "ms": 413,
+  "resp": {
+   "rules_version": "planner-rules-1.0.0",
+   "catalogue_version": "a2709166efaebd5ed3a319a21b48223d8024982a6bdf002500e4b09fb7ca2a2a",
+   "as_of": "2026-12-24",
+   "is_demo": false,
+   "destination": {
+    "id": "a3933bfe-c594-5826-ac28-f889ab588737",
+    "name": {
+     "bn": "কক্সবাজার",
+     "en": "Cox's Bazar"
+    }
+   },
+   "trip": {
+    "start_date": "2027-01-05",
+    "end_date": "2027-01-18",
+    "days": 14,
+    "nights": 13,
+    "party": 30,
+    "tier": "standard",
+    "tier_label": {
+     "bn": "মাঝারি",
+     "en": "Standard"
+    },
+    "meals_per_day": 3,
+    "vehicle_days": 14,
+    "choices": {
+     "intercity_transport": "bus-dhaka",
+     "accommodation": "hotel-room",
+     "local_transport": "cng-day",
+     "activities": []
+    },
+    "traveller_types": null
+   },
+   "lines": [
+    {
+     "item_key": "bus-dhaka",
+     "name": {
+      "bn": "ঢাকা থেকে বাস (যাওয়া-আসা)",
+      "en": "Bus from Dhaka (return)"
+     },
+     "category": "intercity_transport",
+     "category_label": {
+      "bn": "দূরপাল্লার যাতায়াত",
+      "en": "Intercity transport"
+     },
+     "unit": "per_person",
+     "unit_label": {
+      "bn": "জনপ্রতি",
+      "en": "per person"
+     },
+     "quantity": 30,
+     "periods": "1",
+     "shared": false,
+     "cost": {
+      "low": "78000",
+      "expected": "96000",
+      "high": "144000"
+     },
+     "display": {
+      "low": 78000,
+      "expected": 96000,
+      "high": 144000
+     },
+     "record_id": "5fe87b38-8b1b-55b3-b4e3-ad270184e5b6",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "AC seat: from Tk 1,300; Green Line Tk 1,600 (economy) to Tk 2,400. Return = 2 x one way. AC fares are set by the operators.",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD; UnseenBD",
+      "verified_on": "2026-11-21",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.7246",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.6667",
+      "agreement": "0.6562"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "hotel-room",
+     "name": {
+      "bn": "হোটেল রুম (২ জন)",
+      "en": "Hotel room (2 people)"
+     },
+     "category": "accommodation",
+     "category_label": {
+      "bn": "থাকার জায়গা",
+      "en": "Accommodation"
+     },
+     "unit": "per_room",
+     "unit_label": {
+      "bn": "প্রতি রুম, প্রতি রাত",
+      "en": "per room, per night"
+     },
+     "quantity": 15,
+     "periods": "13.6",
+     "shared": true,
+     "cost": {
+      "low": "714000",
+      "expected": "979200",
+      "high": "1020000"
+     },
+     "display": {
+      "low": 714000,
+      "expected": 979200,
+      "high": 1020000
+     },
+     "record_id": "fc929b6f-c6df-5fe1-a974-e4e187d851bd",
+     "source": {
+      "type": "verified_operator",
+      "label": {
+       "bn": "যাচাইকৃত পরিচালনাকারী",
+       "en": "Verified operator"
+      },
+      "reference": "Hotel Shaibal and Motel Upal room tariff: AC couple Tk 3,500 (Motel Upal); AC standard Tk 4,800 and AC deluxe Tk 5,000 (Hotel Shaibal).",
+      "url": "https://hotels.gov.bd/frontend/hotel/6-hotel-shaibal",
+      "publisher": "Bangladesh Parjatan Corporation (hotels.gov.bd)",
+      "verified_on": "2026-12-07",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.7654",
+     "confidence_components": {
+      "authority": "0.8000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.8438"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "meals",
+     "name": {
+      "bn": "খাবার",
+      "en": "Meals"
+     },
+     "category": "food",
+     "category_label": {
+      "bn": "খাবার",
+      "en": "Food"
+     },
+     "unit": "per_meal",
+     "unit_label": {
+      "bn": "জনপ্রতি প্রতি বেলা",
+      "en": "per person, per meal"
+     },
+     "quantity": 30,
+     "periods": "43.8",
+     "shared": false,
+     "cost": {
+      "low": "525600",
+      "expected": "788400",
+      "high": "1051200"
+     },
+     "display": {
+      "low": 525600,
+      "expected": 788400,
+      "high": 1051200
+     },
+     "record_id": "471d2690-0d62-57ec-8282-b50b2df137d7",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "Mid-range restaurant Tk 400 to 800 a meal. Expected = midpoint.",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD",
+      "verified_on": "2026-11-26",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.6600",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.6667"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "arrival-transfer",
+     "name": {
+      "bn": "বাস, ট্রেন বা বিমানবন্দর থেকে হোটেলে যাওয়া-আসা",
+      "en": "Bus stand, station or airport transfer (return)"
+     },
+     "category": "local_transport",
+     "category_label": {
+      "bn": "স্থানীয় যাতায়াত",
+      "en": "Local transport"
+     },
+     "unit": "per_group",
+     "unit_label": {
+      "bn": "প্রতি দল",
+      "en": "per group"
+     },
+     "quantity": 10,
+     "periods": "1",
+     "shared": true,
+     "cost": {
+      "low": "1600",
+      "expected": "4000",
+      "high": "8000"
+     },
+     "display": {
+      "low": 1600,
+      "expected": 4000,
+      "high": 8000
+     },
+     "record_id": "e2126354-9b2a-5c26-82da-4f08fd8fdc2f",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "CNG one way: bus stand Tk 80 to 150, airport Tk 150 to 250, railway station Tk 200 to 400. Return = 2 x one way.",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD",
+      "verified_on": "2026-11-26",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.5667",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.2000"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "cng-day",
+     "name": {
+      "bn": "মেরিন ড্রাইভে সারাদিনের সিএনজি (৩ জন)",
+      "en": "CNG for a Marine Drive day (3 people)"
+     },
+     "category": "local_transport",
+     "category_label": {
+      "bn": "স্থানীয় যাতায়াত",
+      "en": "Local transport"
+     },
+     "unit": "per_vehicle",
+     "unit_label": {
+      "bn": "প্রতি গাড়ি, প্রতি দিন",
+      "en": "per vehicle, per day"
+     },
+     "quantity": 10,
+     "periods": "14.6",
+     "shared": true,
+     "cost": {
+      "low": "175200",
+      "expected": "219000",
+      "high": "365000"
+     },
+     "display": {
+      "low": 175200,
+      "expected": 219000,
+      "high": 365000
+     },
+     "record_id": "ae4c42bb-66da-5509-810f-aacb97194b45",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "Reserved CNG to Himchari and Inani with waiting: Tk 1,200 to 1,800; full day Tk 1,500 to 2,500.",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD; Unseen Bangladesh",
+      "verified_on": "2026-11-26",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.7067",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.6667",
+      "agreement": "0.5667"
+     },
+     "is_demo": false
+    }
+   ],
+   "total": {
+    "low": "1494400",
+    "expected": "2086600",
+    "high": "2588200"
+   },
+   "display_total": {
+    "low": 1494400,
+    "expected": 2086600,
+    "high": 2588200
+   },
+   "per_person": {
+    "low": "49813.33333333333333333333333",
+    "expected": "69553.33333333333333333333333",
+    "high": "86273.33333333333333333333333"
+   },
+   "display_per_person": {
+    "low": 49810,
+    "expected": 69550,
+    "high": 86270
+   },
+   "shared_expected": "1202200",
+   "individual_expected": "884400",
+   "display_shared_expected": 1202200,
+   "display_individual_expected": 884400,
+   "confidence": {
+    "score": "0.7172",
+    "label": "Medium",
+    "text": {
+     "bn": "মাঝারি আস্থা",
+     "en": "Medium confidence"
+    }
+   },
+   "assumptions": [
+    {
+     "code": "tier",
+     "record_id": null,
+     "text": {
+      "bn": "মান: মাঝারি",
+      "en": "Comfort tier: Standard"
+     }
+    },
+    {
+     "code": "eligible_travellers",
+     "record_id": null,
+     "text": {
+      "bn": "ভ্রমণকারীর ধরন (প্রাপ্তবয়স্ক, শিক্ষার্থী, শিশু) দেখানো হয়, তবে দাম বদলায় না।",
+      "en": "Traveller types (adult, student, child) are shown but do not change any price."
+     }
+    },
+    {
+     "code": "meals_per_day",
+     "record_id": null,
+     "text": {
+      "bn": "দিনে 3 বেলা খাবার",
+      "en": "3 meals a day"
+     }
+    },
+    {
+     "code": "vehicle_days",
+     "record_id": null,
+     "text": {
+      "bn": "গাড়ি 14 দিন",
+      "en": "Vehicle for 14 days"
+     }
+    },
+    {
+     "code": "rounding",
+     "record_id": null,
+     "text": {
+      "bn": "দেখানো অঙ্কগুলো নিকটতম ১০ টাকায় গোল করা; তাই লাইনগুলোর যোগফল মোটের সাথে সামান্য না-ও মিলতে পারে।",
+      "en": "Displayed amounts are rounded to the nearest BDT 10, so the lines may not add up exactly to the total."
+     }
+    },
+    {
+     "code": "band:weekend",
+     "record_id": null,
+     "text": {
+      "bn": "সাপ্তাহিক ছুটি (শুক্র-শনি)",
+      "en": "Weekend (Friday-Saturday)"
+     }
+    }
+   ],
+   "expired": [],
+   "no_data": [],
+   "warnings": [],
+   "disclaimer": {
+    "bn": "এটি সিদ্ধান্ত নেওয়ার সহায়ক একটি আনুমানিক হিসাব, কোনো বিক্রেতার দাম বা নিশ্চয়তা নয়। কর, সার্ভিস চার্জ ও মুদ্রা রূপান্তর ধরা হয়নি।",
+    "en": "This is decision support, not a vendor quotation or a price guarantee. Taxes, service charges and currency conversion are not included."
+   }
+  }
+ },
+ "S11 party 31": {
+  "code": 422,
+  "ms": 319,
+  "resp": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "03e60f4e-b0ef-4cc6-8b46-667e5bc8a9dd",
+    "field_errors": [
+     {
+      "field": "party",
+      "code": "TOO_LARGE"
+     }
+    ]
+   }
+  }
+ },
+ "S12 days 15": {
+  "code": 422,
+  "ms": 298,
+  "resp": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "f6f6ead3-e022-4a32-90b3-0ebc6c47358f",
+    "field_errors": [
+     {
+      "field": "days",
+      "code": "TOO_LARGE"
+     }
+    ]
+   }
+  }
+ },
+ "S13 days 0": {
+  "code": 422,
+  "ms": 354,
+  "resp": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "814b0501-eeac-4bca-aa2b-f893a49822d9",
+    "field_errors": [
+     {
+      "field": "days",
+      "code": "TOO_SMALL"
+     }
+    ]
+   }
+  }
+ },
+ "S14 nights > days": {
+  "code": 422,
+  "ms": 374,
+  "resp": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "13e8a781-c669-4739-a38a-63d6386bbc29",
+    "field_errors": [
+     {
+      "field": "nights",
+      "code": "OUT_OF_RANGE"
+     }
+    ]
+   }
+  }
+ },
+ "S15 start in past": {
+  "code": 422,
+  "ms": 299,
+  "resp": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "c8c46e74-a19d-4ab4-abd4-3dd187856eb7",
+    "field_errors": [
+     {
+      "field": "start_date",
+      "code": "IN_PAST"
+     }
+    ]
+   }
+  }
+ },
+ "S16 start 800 days ahead": {
+  "code": 422,
+  "ms": 321,
+  "resp": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "1f286333-20cb-418e-8f16-e80682dcc9e2",
+    "field_errors": [
+     {
+      "field": "start_date",
+      "code": "TOO_FAR"
+     }
+    ]
+   }
+  }
+ },
+ "S17 traveller types mismatch": {
+  "code": 422,
+  "ms": 328,
+  "resp": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "a95f3149-5190-48b6-add4-8e53cb1a76a3",
+    "field_errors": [
+     {
+      "field": "body",
+      "code": "INVALID_VALUE"
+     }
+    ]
+   }
+  }
+ },
+ "S18 unknown item key": {
+  "code": 422,
+  "ms": 378,
+  "resp": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "b4aeb51a-17fe-4794-b739-6e497a2e3488",
+    "field_errors": [
+     {
+      "field": "choices.intercity_transport",
+      "code": "INVALID_CHOICE"
+     }
+    ]
+   }
+  }
+ },
+ "S19 unknown destination": {
+  "code": 404,
+  "ms": 333,
+  "resp": {
+   "error": {
+    "code": "PLANNER_NO_CATALOGUE",
+    "message": "এই গন্তব্যের খরচের হিসাবের জন্য এখনো দামের তথ্য নেই।",
+    "request_id": "7aa7757e-c726-4f17-a587-999fa50cb81a",
+    "field_errors": []
+   }
+  }
+ },
+ "S20 meals 0": {
+  "code": 200,
+  "ms": 346,
+  "resp": {
+   "rules_version": "planner-rules-1.0.0",
+   "catalogue_version": "a2709166efaebd5ed3a319a21b48223d8024982a6bdf002500e4b09fb7ca2a2a",
+   "as_of": "2026-12-24",
+   "is_demo": false,
+   "destination": {
+    "id": "a3933bfe-c594-5826-ac28-f889ab588737",
+    "name": {
+     "bn": "কক্সবাজার",
+     "en": "Cox's Bazar"
+    }
+   },
+   "trip": {
+    "start_date": "2027-01-05",
+    "end_date": "2027-01-06",
+    "days": 2,
+    "nights": 1,
+    "party": 2,
+    "tier": "standard",
+    "tier_label": {
+     "bn": "মাঝারি",
+     "en": "Standard"
+    },
+    "meals_per_day": 0,
+    "vehicle_days": 2,
+    "choices": {
+     "intercity_transport": null,
+     "accommodation": null,
+     "local_transport": null,
+     "activities": []
+    },
+    "traveller_types": null
+   },
+   "lines": [
+    {
+     "item_key": "arrival-transfer",
+     "name": {
+      "bn": "বাস, ট্রেন বা বিমানবন্দর থেকে হোটেলে যাওয়া-আসা",
+      "en": "Bus stand, station or airport transfer (return)"
+     },
+     "category": "local_transport",
+     "category_label": {
+      "bn": "স্থানীয় যাতায়াত",
+      "en": "Local transport"
+     },
+     "unit": "per_group",
+     "unit_label": {
+      "bn": "প্রতি দল",
+      "en": "per group"
+     },
+     "quantity": 1,
+     "periods": "1",
+     "shared": true,
+     "cost": {
+      "low": "160",
+      "expected": "400",
+      "high": "800"
+     },
+     "display": {
+      "low": 160,
+      "expected": 400,
+      "high": 800
+     },
+     "record_id": "e2126354-9b2a-5c26-82da-4f08fd8fdc2f",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "CNG one way: bus stand Tk 80 to 150, airport Tk 150 to 250, railway station Tk 200 to 400. Return = 2 x one way.",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD",
+      "verified_on": "2026-11-26",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.5667",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.2000"
+     },
+     "is_demo": false
+    }
+   ],
+   "total": {
+    "low": "160",
+    "expected": "400",
+    "high": "800"
+   },
+   "display_total": {
+    "low": 160,
+    "expected": 400,
+    "high": 800
+   },
+   "per_person": {
+    "low": "80",
+    "expected": "200",
+    "high": "400"
+   },
+   "display_per_person": {
+    "low": 80,
+    "expected": 200,
+    "high": 400
+   },
+   "shared_expected": "400",
+   "individual_expected": "0",
+   "display_shared_expected": 400,
+   "display_individual_expected": 0,
+   "confidence": {
+    "score": "0.5667",
+    "label": "Medium",
+    "text": {
+     "bn": "মাঝারি আস্থা",
+     "en": "Medium confidence"
+    }
+   },
+   "assumptions": [
+    {
+     "code": "tier",
+     "record_id": null,
+     "text": {
+      "bn": "মান: মাঝারি",
+      "en": "Comfort tier: Standard"
+     }
+    },
+    {
+     "code": "eligible_travellers",
+     "record_id": null,
+     "text": {
+      "bn": "ভ্রমণকারীর ধরন (প্রাপ্তবয়স্ক, শিক্ষার্থী, শিশু) দেখানো হয়, তবে দাম বদলায় না।",
+      "en": "Traveller types (adult, student, child) are shown but do not change any price."
+     }
+    },
+    {
+     "code": "meals_per_day",
+     "record_id": null,
+     "text": {
+      "bn": "দিনে 0 বেলা খাবার",
+      "en": "0 meals a day"
+     }
+    },
+    {
+     "code": "vehicle_days",
+     "record_id": null,
+     "text": {
+      "bn": "গাড়ি 2 দিন",
+      "en": "Vehicle for 2 days"
+     }
+    },
+    {
+     "code": "rounding",
+     "record_id": null,
+     "text": {
+      "bn": "দেখানো অঙ্কগুলো নিকটতম ১০ টাকায় গোল করা; তাই লাইনগুলোর যোগফল মোটের সাথে সামান্য না-ও মিলতে পারে।",
+      "en": "Displayed amounts are rounded to the nearest BDT 10, so the lines may not add up exactly to the total."
+     }
+    }
+   ],
+   "expired": [],
+   "no_data": [],
+   "warnings": [],
+   "disclaimer": {
+    "bn": "এটি সিদ্ধান্ত নেওয়ার সহায়ক একটি আনুমানিক হিসাব, কোনো বিক্রেতার দাম বা নিশ্চয়তা নয়। কর, সার্ভিস চার্জ ও মুদ্রা রূপান্তর ধরা হয়নি।",
+    "en": "This is decision support, not a vendor quotation or a price guarantee. Taxes, service charges and currency conversion are not included."
+   }
+  }
+ },
+ "S21 vehicle_days > days": {
+  "code": 422,
+  "ms": 352,
+  "resp": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "f63ae871-dc6f-4d1f-b2c9-4d5b2ca9fb5d",
+    "field_errors": [
+     {
+      "field": "vehicle_days",
+      "code": "OUT_OF_RANGE"
+     }
+    ]
+   }
+  }
+ },
+ "S22 holiday 21 Feb 2027 (Sun)": {
+  "code": 200,
+  "ms": 366,
+  "resp": {
+   "rules_version": "planner-rules-1.0.0",
+   "catalogue_version": "a2709166efaebd5ed3a319a21b48223d8024982a6bdf002500e4b09fb7ca2a2a",
+   "as_of": "2026-12-24",
+   "is_demo": false,
+   "destination": {
+    "id": "a3933bfe-c594-5826-ac28-f889ab588737",
+    "name": {
+     "bn": "কক্সবাজার",
+     "en": "Cox's Bazar"
+    }
+   },
+   "trip": {
+    "start_date": "2027-02-21",
+    "end_date": "2027-02-22",
+    "days": 2,
+    "nights": 1,
+    "party": 2,
+    "tier": "standard",
+    "tier_label": {
+     "bn": "মাঝারি",
+     "en": "Standard"
+    },
+    "meals_per_day": 3,
+    "vehicle_days": 2,
+    "choices": {
+     "intercity_transport": null,
+     "accommodation": "hotel-room",
+     "local_transport": null,
+     "activities": []
+    },
+    "traveller_types": null
+   },
+   "lines": [
+    {
+     "item_key": "hotel-room",
+     "name": {
+      "bn": "হোটেল রুম (২ জন)",
+      "en": "Hotel room (2 people)"
+     },
+     "category": "accommodation",
+     "category_label": {
+      "bn": "থাকার জায়গা",
+      "en": "Accommodation"
+     },
+     "unit": "per_room",
+     "unit_label": {
+      "bn": "প্রতি রুম, প্রতি রাত",
+      "en": "per room, per night"
+     },
+     "quantity": 1,
+     "periods": "1.25",
+     "shared": true,
+     "cost": {
+      "low": "4375",
+      "expected": "6000",
+      "high": "6250"
+     },
+     "display": {
+      "low": 4380,
+      "expected": 6000,
+      "high": 6250
+     },
+     "record_id": "fc929b6f-c6df-5fe1-a974-e4e187d851bd",
+     "source": {
+      "type": "verified_operator",
+      "label": {
+       "bn": "যাচাইকৃত পরিচালনাকারী",
+       "en": "Verified operator"
+      },
+      "reference": "Hotel Shaibal and Motel Upal room tariff: AC couple Tk 3,500 (Motel Upal); AC standard Tk 4,800 and AC deluxe Tk 5,000 (Hotel Shaibal).",
+      "url": "https://hotels.gov.bd/frontend/hotel/6-hotel-shaibal",
+      "publisher": "Bangladesh Parjatan Corporation (hotels.gov.bd)",
+      "verified_on": "2026-12-07",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.7654",
+     "confidence_components": {
+      "authority": "0.8000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.8438"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "meals",
+     "name": {
+      "bn": "খাবার",
+      "en": "Meals"
+     },
+     "category": "food",
+     "category_label": {
+      "bn": "খাবার",
+      "en": "Food"
+     },
+     "unit": "per_meal",
+     "unit_label": {
+      "bn": "জনপ্রতি প্রতি বেলা",
+      "en": "per person, per meal"
+     },
+     "quantity": 2,
+     "periods": "6.75",
+     "shared": false,
+     "cost": {
+      "low": "5400",
+      "expected": "8100",
+      "high": "10800"
+     },
+     "display": {
+      "low": 5400,
+      "expected": 8100,
+      "high": 10800
+     },
+     "record_id": "471d2690-0d62-57ec-8282-b50b2df137d7",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "Mid-range restaurant Tk 400 to 800 a meal. Expected = midpoint.",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD",
+      "verified_on": "2026-11-26",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.6600",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.6667"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "arrival-transfer",
+     "name": {
+      "bn": "বাস, ট্রেন বা বিমানবন্দর থেকে হোটেলে যাওয়া-আসা",
+      "en": "Bus stand, station or airport transfer (return)"
+     },
+     "category": "local_transport",
+     "category_label": {
+      "bn": "স্থানীয় যাতায়াত",
+      "en": "Local transport"
+     },
+     "unit": "per_group",
+     "unit_label": {
+      "bn": "প্রতি দল",
+      "en": "per group"
+     },
+     "quantity": 1,
+     "periods": "1",
+     "shared": true,
+     "cost": {
+      "low": "160",
+      "expected": "400",
+      "high": "800"
+     },
+     "display": {
+      "low": 160,
+      "expected": 400,
+      "high": 800
+     },
+     "record_id": "e2126354-9b2a-5c26-82da-4f08fd8fdc2f",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "CNG one way: bus stand Tk 80 to 150, airport Tk 150 to 250, railway station Tk 200 to 400. Return = 2 x one way.",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD",
+      "verified_on": "2026-11-26",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.5667",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.2000"
+     },
+     "is_demo": false
+    }
+   ],
+   "total": {
+    "low": "9935",
+    "expected": "14500",
+    "high": "17850"
+   },
+   "display_total": {
+    "low": 9940,
+    "expected": 14500,
+    "high": 17850
+   },
+   "per_person": {
+    "low": "4967.5",
+    "expected": "7250",
+    "high": "8925"
+   },
+   "display_per_person": {
+    "low": 4970,
+    "expected": 7250,
+    "high": 8930
+   },
+   "shared_expected": "6400",
+   "individual_expected": "8100",
+   "display_shared_expected": 6400,
+   "display_individual_expected": 8100,
+   "confidence": {
+    "score": "0.7010",
+    "label": "Medium",
+    "text": {
+     "bn": "মাঝারি আস্থা",
+     "en": "Medium confidence"
+    }
+   },
+   "assumptions": [
+    {
+     "code": "tier",
+     "record_id": null,
+     "text": {
+      "bn": "মান: মাঝারি",
+      "en": "Comfort tier: Standard"
+     }
+    },
+    {
+     "code": "eligible_travellers",
+     "record_id": null,
+     "text": {
+      "bn": "ভ্রমণকারীর ধরন (প্রাপ্তবয়স্ক, শিক্ষার্থী, শিশু) দেখানো হয়, তবে দাম বদলায় না।",
+      "en": "Traveller types (adult, student, child) are shown but do not change any price."
+     }
+    },
+    {
+     "code": "meals_per_day",
+     "record_id": null,
+     "text": {
+      "bn": "দিনে 3 বেলা খাবার",
+      "en": "3 meals a day"
+     }
+    },
+    {
+     "code": "vehicle_days",
+     "record_id": null,
+     "text": {
+      "bn": "গাড়ি 2 দিন",
+      "en": "Vehicle for 2 days"
+     }
+    },
+    {
+     "code": "rounding",
+     "record_id": null,
+     "text": {
+      "bn": "দেখানো অঙ্কগুলো নিকটতম ১০ টাকায় গোল করা; তাই লাইনগুলোর যোগফল মোটের সাথে সামান্য না-ও মিলতে পারে।",
+      "en": "Displayed amounts are rounded to the nearest BDT 10, so the lines may not add up exactly to the total."
+     }
+    },
+    {
+     "code": "band:public_holiday",
+     "record_id": null,
+     "text": {
+      "bn": "সরকারি ছুটি",
+      "en": "Public holiday"
+     }
+    }
+   ],
+   "expired": [],
+   "no_data": [],
+   "warnings": [],
+   "disclaimer": {
+    "bn": "এটি সিদ্ধান্ত নেওয়ার সহায়ক একটি আনুমানিক হিসাব, কোনো বিক্রেতার দাম বা নিশ্চয়তা নয়। কর, সার্ভিস চার্জ ও মুদ্রা রূপান্তর ধরা হয়নি।",
+    "en": "This is decision support, not a vendor quotation or a price guarantee. Taxes, service charges and currency conversion are not included."
+   }
+  }
+ },
+ "S23 odd party 7 cng+hotel": {
+  "code": 200,
+  "ms": 351,
+  "resp": {
+   "rules_version": "planner-rules-1.0.0",
+   "catalogue_version": "a2709166efaebd5ed3a319a21b48223d8024982a6bdf002500e4b09fb7ca2a2a",
+   "as_of": "2026-12-24",
+   "is_demo": false,
+   "destination": {
+    "id": "a3933bfe-c594-5826-ac28-f889ab588737",
+    "name": {
+     "bn": "কক্সবাজার",
+     "en": "Cox's Bazar"
+    }
+   },
+   "trip": {
+    "start_date": "2027-01-05",
+    "end_date": "2027-01-06",
+    "days": 2,
+    "nights": 1,
+    "party": 7,
+    "tier": "economy",
+    "tier_label": {
+     "bn": "সাশ্রয়ী",
+     "en": "Economy"
+    },
+    "meals_per_day": 3,
+    "vehicle_days": 2,
+    "choices": {
+     "intercity_transport": null,
+     "accommodation": "hotel-room",
+     "local_transport": "cng-day",
+     "activities": []
+    },
+    "traveller_types": null
+   },
+   "lines": [
+    {
+     "item_key": "hotel-room",
+     "name": {
+      "bn": "হোটেল রুম (২ জন)",
+      "en": "Hotel room (2 people)"
+     },
+     "category": "accommodation",
+     "category_label": {
+      "bn": "থাকার জায়গা",
+      "en": "Accommodation"
+     },
+     "unit": "per_room",
+     "unit_label": {
+      "bn": "প্রতি রুম, প্রতি রাত",
+      "en": "per room, per night"
+     },
+     "quantity": 4,
+     "periods": "1",
+     "shared": true,
+     "cost": {
+      "low": "5600",
+      "expected": "10000",
+      "high": "10000"
+     },
+     "display": {
+      "low": 5600,
+      "expected": 10000,
+      "high": 10000
+     },
+     "record_id": "e46d56cd-528d-5723-a0b9-d7bce4bc7ade",
+     "source": {
+      "type": "verified_operator",
+      "label": {
+       "bn": "যাচাইকৃত পরিচালনাকারী",
+       "en": "Verified operator"
+      },
+      "reference": "Motel Upal and Motel Labonee room tariff: non-AC twin Tk 1,400 (Motel Labonee) and Tk 2,500 (Motel Upal).",
+      "url": "https://hotels.gov.bd/frontend/hotel/19-motel-upal",
+      "publisher": "Bangladesh Parjatan Corporation (hotels.gov.bd)",
+      "verified_on": "2026-12-07",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.7527",
+     "confidence_components": {
+      "authority": "0.8000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.7800"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "meals",
+     "name": {
+      "bn": "খাবার",
+      "en": "Meals"
+     },
+     "category": "food",
+     "category_label": {
+      "bn": "খাবার",
+      "en": "Food"
+     },
+     "unit": "per_meal",
+     "unit_label": {
+      "bn": "জনপ্রতি প্রতি বেলা",
+      "en": "per person, per meal"
+     },
+     "quantity": 7,
+     "periods": "6",
+     "shared": false,
+     "cost": {
+      "low": "6300",
+      "expected": "8400",
+      "high": "12600"
+     },
+     "display": {
+      "low": 6300,
+      "expected": 8400,
+      "high": 12600
+     },
+     "record_id": "aee676da-3bdf-547a-a398-64c3db813cda",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "Local rice hotel Tk 150 to 300 a meal; Prothom Alo budgets Tk 1,200 for six meals (9 Nov 2026).",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD; Prothom Alo",
+      "verified_on": "2026-11-26",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.7183",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.6667",
+      "agreement": "0.6250"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "arrival-transfer",
+     "name": {
+      "bn": "বাস, ট্রেন বা বিমানবন্দর থেকে হোটেলে যাওয়া-আসা",
+      "en": "Bus stand, station or airport transfer (return)"
+     },
+     "category": "local_transport",
+     "category_label": {
+      "bn": "স্থানীয় যাতায়াত",
+      "en": "Local transport"
+     },
+     "unit": "per_group",
+     "unit_label": {
+      "bn": "প্রতি দল",
+      "en": "per group"
+     },
+     "quantity": 3,
+     "periods": "1",
+     "shared": true,
+     "cost": {
+      "low": "480",
+      "expected": "1200",
+      "high": "2400"
+     },
+     "display": {
+      "low": 480,
+      "expected": 1200,
+      "high": 2400
+     },
+     "record_id": "01cd2c05-ae6d-580e-853b-1b9364757376",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "CNG one way: bus stand Tk 80 to 150, airport Tk 150 to 250, railway station Tk 200 to 400. Return = 2 x one way.",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD",
+      "verified_on": "2026-11-26",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.5667",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.2000"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "cng-day",
+     "name": {
+      "bn": "মেরিন ড্রাইভে সারাদিনের সিএনজি (৩ জন)",
+      "en": "CNG for a Marine Drive day (3 people)"
+     },
+     "category": "local_transport",
+     "category_label": {
+      "bn": "স্থানীয় যাতায়াত",
+      "en": "Local transport"
+     },
+     "unit": "per_vehicle",
+     "unit_label": {
+      "bn": "প্রতি গাড়ি, প্রতি দিন",
+      "en": "per vehicle, per day"
+     },
+     "quantity": 3,
+     "periods": "2",
+     "shared": true,
+     "cost": {
+      "low": "7200",
+      "expected": "9000",
+      "high": "15000"
+     },
+     "display": {
+      "low": 7200,
+      "expected": 9000,
+      "high": 15000
+     },
+     "record_id": "3e150133-c3a0-5c55-aeaa-fe5de7ab0902",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "Reserved CNG to Himchari and Inani with waiting: Tk 1,200 to 1,800; full day Tk 1,500 to 2,500.",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD; Unseen Bangladesh",
+      "verified_on": "2026-11-26",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.7067",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.6667",
+      "agreement": "0.5667"
+     },
+     "is_demo": false
+    }
+   ],
+   "total": {
+    "low": "19580",
+    "expected": "28600",
+    "high": "40000"
+   },
+   "display_total": {
+    "low": 19580,
+    "expected": 28600,
+    "high": 40000
+   },
+   "per_person": {
+    "low": "2797.142857142857142857142857",
+    "expected": "4085.714285714285714285714286",
+    "high": "5714.285714285714285714285714"
+   },
+   "display_per_person": {
+    "low": 2800,
+    "expected": 4090,
+    "high": 5710
+   },
+   "shared_expected": "20200",
+   "individual_expected": "8400",
+   "display_shared_expected": 20200,
+   "display_individual_expected": 8400,
+   "confidence": {
+    "score": "0.7203",
+    "label": "Medium",
+    "text": {
+     "bn": "মাঝারি আস্থা",
+     "en": "Medium confidence"
+    }
+   },
+   "assumptions": [
+    {
+     "code": "tier",
+     "record_id": null,
+     "text": {
+      "bn": "মান: সাশ্রয়ী",
+      "en": "Comfort tier: Economy"
+     }
+    },
+    {
+     "code": "eligible_travellers",
+     "record_id": null,
+     "text": {
+      "bn": "ভ্রমণকারীর ধরন (প্রাপ্তবয়স্ক, শিক্ষার্থী, শিশু) দেখানো হয়, তবে দাম বদলায় না।",
+      "en": "Traveller types (adult, student, child) are shown but do not change any price."
+     }
+    },
+    {
+     "code": "meals_per_day",
+     "record_id": null,
+     "text": {
+      "bn": "দিনে 3 বেলা খাবার",
+      "en": "3 meals a day"
+     }
+    },
+    {
+     "code": "vehicle_days",
+     "record_id": null,
+     "text": {
+      "bn": "গাড়ি 2 দিন",
+      "en": "Vehicle for 2 days"
+     }
+    },
+    {
+     "code": "rounding",
+     "record_id": null,
+     "text": {
+      "bn": "দেখানো অঙ্কগুলো নিকটতম ১০ টাকায় গোল করা; তাই লাইনগুলোর যোগফল মোটের সাথে সামান্য না-ও মিলতে পারে।",
+      "en": "Displayed amounts are rounded to the nearest BDT 10, so the lines may not add up exactly to the total."
+     }
+    }
+   ],
+   "expired": [],
+   "no_data": [],
+   "warnings": [],
+   "disclaimer": {
+    "bn": "এটি সিদ্ধান্ত নেওয়ার সহায়ক একটি আনুমানিক হিসাব, কোনো বিক্রেতার দাম বা নিশ্চয়তা নয়। কর, সার্ভিস চার্জ ও মুদ্রা রূপান্তর ধরা হয়নি।",
+    "en": "This is decision support, not a vendor quotation or a price guarantee. Taxes, service charges and currency conversion are not included."
+   }
+  }
+ },
+ "S24 string party": {
+  "code": 200,
+  "ms": 380,
+  "resp": {
+   "rules_version": "planner-rules-1.0.0",
+   "catalogue_version": "a2709166efaebd5ed3a319a21b48223d8024982a6bdf002500e4b09fb7ca2a2a",
+   "as_of": "2026-12-24",
+   "is_demo": false,
+   "destination": {
+    "id": "a3933bfe-c594-5826-ac28-f889ab588737",
+    "name": {
+     "bn": "কক্সবাজার",
+     "en": "Cox's Bazar"
+    }
+   },
+   "trip": {
+    "start_date": "2027-01-05",
+    "end_date": "2027-01-06",
+    "days": 2,
+    "nights": 1,
+    "party": 4,
+    "tier": "standard",
+    "tier_label": {
+     "bn": "মাঝারি",
+     "en": "Standard"
+    },
+    "meals_per_day": 3,
+    "vehicle_days": 2,
+    "choices": {
+     "intercity_transport": null,
+     "accommodation": null,
+     "local_transport": null,
+     "activities": []
+    },
+    "traveller_types": null
+   },
+   "lines": [
+    {
+     "item_key": "meals",
+     "name": {
+      "bn": "খাবার",
+      "en": "Meals"
+     },
+     "category": "food",
+     "category_label": {
+      "bn": "খাবার",
+      "en": "Food"
+     },
+     "unit": "per_meal",
+     "unit_label": {
+      "bn": "জনপ্রতি প্রতি বেলা",
+      "en": "per person, per meal"
+     },
+     "quantity": 4,
+     "periods": "6",
+     "shared": false,
+     "cost": {
+      "low": "9600",
+      "expected": "14400",
+      "high": "19200"
+     },
+     "display": {
+      "low": 9600,
+      "expected": 14400,
+      "high": 19200
+     },
+     "record_id": "471d2690-0d62-57ec-8282-b50b2df137d7",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "Mid-range restaurant Tk 400 to 800 a meal. Expected = midpoint.",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD",
+      "verified_on": "2026-11-26",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.6600",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.6667"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "arrival-transfer",
+     "name": {
+      "bn": "বাস, ট্রেন বা বিমানবন্দর থেকে হোটেলে যাওয়া-আসা",
+      "en": "Bus stand, station or airport transfer (return)"
+     },
+     "category": "local_transport",
+     "category_label": {
+      "bn": "স্থানীয় যাতায়াত",
+      "en": "Local transport"
+     },
+     "unit": "per_group",
+     "unit_label": {
+      "bn": "প্রতি দল",
+      "en": "per group"
+     },
+     "quantity": 2,
+     "periods": "1",
+     "shared": true,
+     "cost": {
+      "low": "320",
+      "expected": "800",
+      "high": "1600"
+     },
+     "display": {
+      "low": 320,
+      "expected": 800,
+      "high": 1600
+     },
+     "record_id": "e2126354-9b2a-5c26-82da-4f08fd8fdc2f",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "CNG one way: bus stand Tk 80 to 150, airport Tk 150 to 250, railway station Tk 200 to 400. Return = 2 x one way.",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD",
+      "verified_on": "2026-11-26",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.5667",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.2000"
+     },
+     "is_demo": false
+    }
+   ],
+   "total": {
+    "low": "9920",
+    "expected": "15200",
+    "high": "20800"
+   },
+   "display_total": {
+    "low": 9920,
+    "expected": 15200,
+    "high": 20800
+   },
+   "per_person": {
+    "low": "2480",
+    "expected": "3800",
+    "high": "5200"
+   },
+   "display_per_person": {
+    "low": 2480,
+    "expected": 3800,
+    "high": 5200
+   },
+   "shared_expected": "800",
+   "individual_expected": "14400",
+   "display_shared_expected": 800,
+   "display_individual_expected": 14400,
+   "confidence": {
+    "score": "0.6551",
+    "label": "Medium",
+    "text": {
+     "bn": "মাঝারি আস্থা",
+     "en": "Medium confidence"
+    }
+   },
+   "assumptions": [
+    {
+     "code": "tier",
+     "record_id": null,
+     "text": {
+      "bn": "মান: মাঝারি",
+      "en": "Comfort tier: Standard"
+     }
+    },
+    {
+     "code": "eligible_travellers",
+     "record_id": null,
+     "text": {
+      "bn": "ভ্রমণকারীর ধরন (প্রাপ্তবয়স্ক, শিক্ষার্থী, শিশু) দেখানো হয়, তবে দাম বদলায় না।",
+      "en": "Traveller types (adult, student, child) are shown but do not change any price."
+     }
+    },
+    {
+     "code": "meals_per_day",
+     "record_id": null,
+     "text": {
+      "bn": "দিনে 3 বেলা খাবার",
+      "en": "3 meals a day"
+     }
+    },
+    {
+     "code": "vehicle_days",
+     "record_id": null,
+     "text": {
+      "bn": "গাড়ি 2 দিন",
+      "en": "Vehicle for 2 days"
+     }
+    },
+    {
+     "code": "rounding",
+     "record_id": null,
+     "text": {
+      "bn": "দেখানো অঙ্কগুলো নিকটতম ১০ টাকায় গোল করা; তাই লাইনগুলোর যোগফল মোটের সাথে সামান্য না-ও মিলতে পারে।",
+      "en": "Displayed amounts are rounded to the nearest BDT 10, so the lines may not add up exactly to the total."
+     }
+    }
+   ],
+   "expired": [],
+   "no_data": [],
+   "warnings": [],
+   "disclaimer": {
+    "bn": "এটি সিদ্ধান্ত নেওয়ার সহায়ক একটি আনুমানিক হিসাব, কোনো বিক্রেতার দাম বা নিশ্চয়তা নয়। কর, সার্ভিস চার্জ ও মুদ্রা রূপান্তর ধরা হয়নি।",
+    "en": "This is decision support, not a vendor quotation or a price guarantee. Taxes, service charges and currency conversion are not included."
+   }
+  }
+ },
+ "S25 extra field": {
+  "code": 422,
+  "ms": 369,
+  "resp": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "9005496e-30a0-4c80-b960-d333bc82345d",
+    "field_errors": [
+     {
+      "field": "budget",
+      "code": "UNKNOWN_FIELD"
+     }
+    ]
+   }
+  }
+ },
+ "S26 empty body": {
+  "code": 422,
+  "ms": 302,
+  "resp": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "5213140c-966e-4cef-86bc-e6d6d8dce01c",
+    "field_errors": [
+     {
+      "field": "start_date",
+      "code": "REQUIRED"
+     },
+     {
+      "field": "days",
+      "code": "REQUIRED"
+     },
+     {
+      "field": "party",
+      "code": "REQUIRED"
+     },
+     {
+      "field": "tier",
+      "code": "REQUIRED"
+     },
+     {
+      "field": "destination_id",
+      "code": "REQUIRED"
+     }
+    ]
+   }
+  }
+ },
+ "S27 activity from other dest": {
+  "code": 422,
+  "ms": 373,
+  "resp": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "প্রদত্ত তথ্য সঠিক নয়।",
+    "request_id": "bf145029-2d5c-43b9-b4fc-0a2c489930b4",
+    "field_errors": [
+     {
+      "field": "choices.activities",
+      "code": "INVALID_CHOICE"
+     }
+    ]
+   }
+  }
+ },
+ "S28 accommodation but 0 nights": {
+  "code": 200,
+  "ms": 357,
+  "resp": {
+   "rules_version": "planner-rules-1.0.0",
+   "catalogue_version": "a2709166efaebd5ed3a319a21b48223d8024982a6bdf002500e4b09fb7ca2a2a",
+   "as_of": "2026-12-24",
+   "is_demo": false,
+   "destination": {
+    "id": "a3933bfe-c594-5826-ac28-f889ab588737",
+    "name": {
+     "bn": "কক্সবাজার",
+     "en": "Cox's Bazar"
+    }
+   },
+   "trip": {
+    "start_date": "2027-01-05",
+    "end_date": "2027-01-05",
+    "days": 1,
+    "nights": 0,
+    "party": 2,
+    "tier": "standard",
+    "tier_label": {
+     "bn": "মাঝারি",
+     "en": "Standard"
+    },
+    "meals_per_day": 3,
+    "vehicle_days": 1,
+    "choices": {
+     "intercity_transport": null,
+     "accommodation": "hotel-room",
+     "local_transport": null,
+     "activities": []
+    },
+    "traveller_types": null
+   },
+   "lines": [
+    {
+     "item_key": "hotel-room",
+     "name": {
+      "bn": "হোটেল রুম (২ জন)",
+      "en": "Hotel room (2 people)"
+     },
+     "category": "accommodation",
+     "category_label": {
+      "bn": "থাকার জায়গা",
+      "en": "Accommodation"
+     },
+     "unit": "per_room",
+     "unit_label": {
+      "bn": "প্রতি রুম, প্রতি রাত",
+      "en": "per room, per night"
+     },
+     "quantity": 1,
+     "periods": "0",
+     "shared": true,
+     "cost": {
+      "low": "0",
+      "expected": "0",
+      "high": "0"
+     },
+     "display": {
+      "low": 0,
+      "expected": 0,
+      "high": 0
+     },
+     "record_id": "fc929b6f-c6df-5fe1-a974-e4e187d851bd",
+     "source": {
+      "type": "verified_operator",
+      "label": {
+       "bn": "যাচাইকৃত পরিচালনাকারী",
+       "en": "Verified operator"
+      },
+      "reference": "Hotel Shaibal and Motel Upal room tariff: AC couple Tk 3,500 (Motel Upal); AC standard Tk 4,800 and AC deluxe Tk 5,000 (Hotel Shaibal).",
+      "url": "https://hotels.gov.bd/frontend/hotel/6-hotel-shaibal",
+      "publisher": "Bangladesh Parjatan Corporation (hotels.gov.bd)",
+      "verified_on": "2026-12-07",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.7654",
+     "confidence_components": {
+      "authority": "0.8000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.8438"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "meals",
+     "name": {
+      "bn": "খাবার",
+      "en": "Meals"
+     },
+     "category": "food",
+     "category_label": {
+      "bn": "খাবার",
+      "en": "Food"
+     },
+     "unit": "per_meal",
+     "unit_label": {
+      "bn": "জনপ্রতি প্রতি বেলা",
+      "en": "per person, per meal"
+     },
+     "quantity": 2,
+     "periods": "3",
+     "shared": false,
+     "cost": {
+      "low": "2400",
+      "expected": "3600",
+      "high": "4800"
+     },
+     "display": {
+      "low": 2400,
+      "expected": 3600,
+      "high": 4800
+     },
+     "record_id": "471d2690-0d62-57ec-8282-b50b2df137d7",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "Mid-range restaurant Tk 400 to 800 a meal. Expected = midpoint.",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD",
+      "verified_on": "2026-11-26",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.6600",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.6667"
+     },
+     "is_demo": false
+    },
+    {
+     "item_key": "arrival-transfer",
+     "name": {
+      "bn": "বাস, ট্রেন বা বিমানবন্দর থেকে হোটেলে যাওয়া-আসা",
+      "en": "Bus stand, station or airport transfer (return)"
+     },
+     "category": "local_transport",
+     "category_label": {
+      "bn": "স্থানীয় যাতায়াত",
+      "en": "Local transport"
+     },
+     "unit": "per_group",
+     "unit_label": {
+      "bn": "প্রতি দল",
+      "en": "per group"
+     },
+     "quantity": 1,
+     "periods": "1",
+     "shared": true,
+     "cost": {
+      "low": "160",
+      "expected": "400",
+      "high": "800"
+     },
+     "display": {
+      "low": 160,
+      "expected": 400,
+      "high": 800
+     },
+     "record_id": "e2126354-9b2a-5c26-82da-4f08fd8fdc2f",
+     "source": {
+      "type": "community_report",
+      "label": {
+       "bn": "যাচাই করা ভ্রমণকারীর তথ্য",
+       "en": "Moderated traveller report"
+      },
+      "reference": "CNG one way: bus stand Tk 80 to 150, airport Tk 150 to 250, railway station Tk 200 to 400. Return = 2 x one way.",
+      "url": "https://thetravelerbd.com/coxs-bazar-trip-cost-from-dhaka/",
+      "publisher": "The Traveler BD",
+      "verified_on": "2026-11-26",
+      "valid_until": null
+     },
+     "stale": false,
+     "confidence": "0.5667",
+     "confidence_components": {
+      "authority": "0.6000",
+      "freshness": "1.0000",
+      "reports": "0.3333",
+      "agreement": "0.2000"
+     },
+     "is_demo": false
+    }
+   ],
+   "total": {
+    "low": "2560",
+    "expected": "4000",
+    "high": "5600"
+   },
+   "display_total": {
+    "low": 2560,
+    "expected": 4000,
+    "high": 5600
+   },
+   "per_person": {
+    "low": "1280",
+    "expected": "2000",
+    "high": "2800"
+   },
+   "display_per_person": {
+    "low": 1280,
+    "expected": 2000,
+    "high": 2800
+   },
+   "shared_expected": "400",
+   "individual_expected": "3600",
+   "display_shared_expected": 400,
+   "display_individual_expected": 3600,
+   "confidence": {
+    "score": "0.6507",
+    "label": "Medium",
+    "text": {
+     "bn": "মাঝারি আস্থা",
+     "en": "Medium confidence"
+    }
+   },
+   "assumptions": [
+    {
+     "code": "tier",
+     "record_id": null,
+     "text": {
+      "bn": "মান: মাঝারি",
+      "en": "Comfort tier: Standard"
+     }
+    },
+    {
+     "code": "eligible_travellers",
+     "record_id": null,
+     "text": {
+      "bn": "ভ্রমণকারীর ধরন (প্রাপ্তবয়স্ক, শিক্ষার্থী, শিশু) দেখানো হয়, তবে দাম বদলায় না।",
+      "en": "Traveller types (adult, student, child) are shown but do not change any price."
+     }
+    },
+    {
+     "code": "meals_per_day",
+     "record_id": null,
+     "text": {
+      "bn": "দিনে 3 বেলা খাবার",
+      "en": "3 meals a day"
+     }
+    },
+    {
+     "code": "vehicle_days",
+     "record_id": null,
+     "text": {
+      "bn": "গাড়ি 1 দিন",
+      "en": "Vehicle for 1 days"
+     }
+    },
+    {
+     "code": "rounding",
+     "record_id": null,
+     "text": {
+      "bn": "দেখানো অঙ্কগুলো নিকটতম ১০ টাকায় গোল করা; তাই লাইনগুলোর যোগফল মোটের সাথে সামান্য না-ও মিলতে পারে।",
+      "en": "Displayed amounts are rounded to the nearest BDT 10, so the lines may not add up exactly to the total."
+     }
+    }
+   ],
+   "expired": [],
+   "no_data": [],
+   "warnings": [],
+   "disclaimer": {
+    "bn": "এটি সিদ্ধান্ত নেওয়ার সহায়ক একটি আনুমানিক হিসাব, কোনো বিক্রেতার দাম বা নিশ্চয়তা নয়। কর, সার্ভিস চার্জ ও মুদ্রা রূপান্তর ধরা হয়নি।",
+    "en": "This is decision support, not a vendor quotation or a price guarantee. Taxes, service charges and currency conversion are not included."
+   }
+  }
+ }
+}

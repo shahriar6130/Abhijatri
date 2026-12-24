@@ -1,0 +1,596 @@
+[
+ {
+  "vp": "desktop",
+  "route": "/",
+  "ms": 1467,
+  "lang": "bn",
+  "title": "হোম | অভিযাত্রী",
+  "overflow": false,
+  "sw": 1366,
+  "h1": [
+   "যাওয়ার আগে জানুন, ফিরে এসে জানান"
+  ],
+  "errors": [],
+  "axe": [],
+  "file": "desktop-home.png"
+ },
+ {
+  "vp": "desktop",
+  "route": "/overview",
+  "ms": 11230,
+  "lang": "bn",
+  "title": "সারসংক্ষেপ | অভিযাত্রী",
+  "overflow": false,
+  "sw": 1366,
+  "h1": [
+   "স্বাগতম অভিযাত্রীতে"
+  ],
+  "errors": [],
+  "axe": [],
+  "file": "desktop-overview.png"
+ },
+ {
+  "vp": "desktop",
+  "route": "/destinations",
+  "ms": 11194,
+  "lang": "bn",
+  "title": "গন্তব্য | অভিযাত্রী",
+  "overflow": false,
+  "sw": 1366,
+  "h1": [
+   "গন্তব্য ও ভ্রমণ গাইড"
+  ],
+  "errors": [],
+  "axe": [],
+  "file": "desktop-destinations.png"
+ },
+ {
+  "vp": "desktop",
+  "route": "/destinations/a3933bfe-c594-5826-ac28-f889ab588737",
+  "ms": 11174,
+  "lang": "bn",
+  "title": "কক্সবাজার | অভিযাত্রী",
+  "overflow": false,
+  "sw": 1366,
+  "h1": [
+   "কক্সবাজার"
+  ],
+  "errors": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ],
+  "axe": [],
+  "file": "desktop-destinations-a3933bfe-c594-5826-ac28-f889ab588737.png"
+ },
+ {
+  "vp": "desktop",
+  "route": "/planner",
+  "ms": 11194,
+  "lang": "bn",
+  "title": "খরচের পরিকল্পনা | অভিযাত্রী",
+  "overflow": false,
+  "sw": 1366,
+  "h1": [
+   "ভ্রমণের খরচের হিসাব"
+  ],
+  "errors": [],
+  "axe": [],
+  "file": "desktop-planner.png"
+ },
+ {
+  "vp": "desktop",
+  "route": "/offline-packs",
+  "ms": 11180,
+  "lang": "bn",
+  "title": "অফলাইন প্যাক | অভিযাত্রী",
+  "overflow": false,
+  "sw": 1366,
+  "h1": [
+   "অফলাইন প্যাক"
+  ],
+  "errors": [],
+  "axe": [],
+  "file": "desktop-offline-packs.png"
+ },
+ {
+  "vp": "desktop",
+  "route": "/trips",
+  "ms": 11172,
+  "lang": "bn",
+  "title": "সংরক্ষিত ভ্রমণ | অভিযাত্রী",
+  "overflow": false,
+  "sw": 1366,
+  "h1": [
+   "ভ্রমণ সংক্ষেপ"
+  ],
+  "errors": [],
+  "axe": [],
+  "file": "desktop-trips.png"
+ },
+ {
+  "vp": "desktop",
+  "route": "/guest",
+  "ms": 1310,
+  "lang": "bn",
+  "title": "অতিথি হিসেবে শুরু | অভিযাত্রী",
+  "overflow": false,
+  "sw": 1366,
+  "h1": [
+   "যাওয়ার আগে জানুন, ফিরে এসে জানান",
+   "অতিথি হিসেবে প্রবেশ"
+  ],
+  "errors": [],
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 1,
+    "sample": "code"
+   }
+  ],
+  "file": "desktop-guest.png"
+ },
+ {
+  "vp": "desktop",
+  "route": "/login",
+  "ms": 1337,
+  "lang": "bn",
+  "title": "সাইন ইন | অভিযাত্রী",
+  "overflow": false,
+  "sw": 1366,
+  "h1": [
+   "যাওয়ার আগে জানুন, ফিরে এসে জানান",
+   "সাইন ইন"
+  ],
+  "errors": [],
+  "axe": [],
+  "file": "desktop-login.png"
+ },
+ {
+  "vp": "desktop",
+  "route": "/register",
+  "ms": 1355,
+  "lang": "bn",
+  "title": "অ্যাকাউন্ট খুলুন | অভিযাত্রী",
+  "overflow": false,
+  "sw": 1366,
+  "h1": [
+   "যাওয়ার আগে জানুন, ফিরে এসে জানান",
+   "অ্যাকাউন্ট খুলুন"
+  ],
+  "errors": [],
+  "axe": [],
+  "file": "desktop-register.png"
+ },
+ {
+  "vp": "desktop",
+  "route": "/forgot-password",
+  "ms": 1286,
+  "lang": "bn",
+  "title": "পাসওয়ার্ড ভুলে গেছেন | অভিযাত্রী",
+  "overflow": false,
+  "sw": 1366,
+  "h1": [
+   "যাওয়ার আগে জানুন, ফিরে এসে জানান",
+   "পাসওয়ার্ড রিসেট"
+  ],
+  "errors": [],
+  "axe": [],
+  "file": "desktop-forgot-password.png"
+ },
+ {
+  "vp": "desktop",
+  "route": "/reviews/write",
+  "ms": 11205,
+  "lang": "bn",
+  "title": "রিভিউ লিখুন | অভিযাত্রী",
+  "overflow": false,
+  "sw": 1366,
+  "h1": [
+   "আপনার ভ্রমণ অভিজ্ঞতা লিখুন"
+  ],
+  "errors": [],
+  "axe": [],
+  "file": "desktop-reviews-write.png"
+ },
+ {
+  "vp": "desktop",
+  "route": "/tours",
+  "ms": 11168,
+  "lang": "bn",
+  "title": "ট্যুর | অভিযাত্রী",
+  "overflow": false,
+  "sw": 1366,
+  "h1": [],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "axe": [],
+  "file": "desktop-tours.png"
+ },
+ {
+  "vp": "desktop",
+  "route": "/communities",
+  "ms": 11210,
+  "lang": "bn",
+  "title": "কমিউনিটি | অভিযাত্রী",
+  "overflow": false,
+  "sw": 1366,
+  "h1": [
+   "কমিউনিটি"
+  ],
+  "errors": [],
+  "axe": [],
+  "file": "desktop-communities.png"
+ },
+ {
+  "vp": "desktop",
+  "route": "/ledgers",
+  "ms": 11164,
+  "lang": "bn",
+  "title": "খরচ ভাগাভাগি | অভিযাত্রী",
+  "overflow": false,
+  "sw": 1366,
+  "h1": [],
+  "errors": [],
+  "axe": [],
+  "file": "desktop-ledgers.png"
+ },
+ {
+  "vp": "desktop",
+  "route": "/verify",
+  "ms": 11170,
+  "lang": "bn",
+  "title": "পরিচয় যাচাই | অভিযাত্রী",
+  "overflow": false,
+  "sw": 1366,
+  "h1": [],
+  "errors": [],
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 1,
+    "sample": ".text-primary"
+   }
+  ],
+  "file": "desktop-verify.png"
+ },
+ {
+  "vp": "desktop",
+  "route": "/account/reviews",
+  "ms": 11178,
+  "lang": "bn",
+  "title": "আমার রিভিউ | অভিযাত্রী",
+  "overflow": false,
+  "sw": 1366,
+  "h1": [
+   "আমার রিভিউ"
+  ],
+  "errors": [],
+  "axe": [],
+  "file": "desktop-account-reviews.png"
+ },
+ {
+  "vp": "desktop",
+  "route": "/privacy",
+  "ms": 11190,
+  "lang": "bn",
+  "title": "গোপনীয়তা নীতি | অভিযাত্রী",
+  "overflow": false,
+  "sw": 1366,
+  "h1": [
+   "গোপনীয়তা নীতি"
+  ],
+  "errors": [],
+  "axe": [],
+  "file": "desktop-privacy.png"
+ },
+ {
+  "vp": "desktop",
+  "route": "/no-such-page",
+  "ms": 11159,
+  "lang": "bn",
+  "title": "পাতাটি পাওয়া যায়নি | অভিযাত্রী",
+  "overflow": false,
+  "sw": 1366,
+  "h1": [
+   "পাতাটি পাওয়া যায়নি"
+  ],
+  "errors": [],
+  "axe": [],
+  "file": "desktop-no-such-page.png"
+ },
+ {
+  "vp": "mobile",
+  "route": "/",
+  "ms": 1325,
+  "lang": "bn",
+  "title": "হোম | অভিযাত্রী",
+  "overflow": false,
+  "sw": 360,
+  "h1": [
+   "যাওয়ার আগে জানুন, ফিরে এসে জানান"
+  ],
+  "errors": [],
+  "axe": null,
+  "file": "mobile-home.png"
+ },
+ {
+  "vp": "mobile",
+  "route": "/overview",
+  "ms": 11240,
+  "lang": "bn",
+  "title": "সারসংক্ষেপ | অভিযাত্রী",
+  "overflow": false,
+  "sw": 360,
+  "h1": [
+   "স্বাগতম অভিযাত্রীতে"
+  ],
+  "errors": [],
+  "axe": null,
+  "file": "mobile-overview.png"
+ },
+ {
+  "vp": "mobile",
+  "route": "/destinations",
+  "ms": 11185,
+  "lang": "bn",
+  "title": "গন্তব্য | অভিযাত্রী",
+  "overflow": false,
+  "sw": 360,
+  "h1": [
+   "গন্তব্য ও ভ্রমণ গাইড"
+  ],
+  "errors": [],
+  "axe": null,
+  "file": "mobile-destinations.png"
+ },
+ {
+  "vp": "mobile",
+  "route": "/destinations/a3933bfe-c594-5826-ac28-f889ab588737",
+  "ms": 11164,
+  "lang": "bn",
+  "title": "কক্সবাজার | অভিযাত্রী",
+  "overflow": false,
+  "sw": 360,
+  "h1": [
+   "কক্সবাজার"
+  ],
+  "errors": [
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ],
+  "axe": null,
+  "file": "mobile-destinations-a3933bfe-c594-5826-ac28-f889ab588737.png"
+ },
+ {
+  "vp": "mobile",
+  "route": "/planner",
+  "ms": 11172,
+  "lang": "bn",
+  "title": "খরচের পরিকল্পনা | অভিযাত্রী",
+  "overflow": false,
+  "sw": 360,
+  "h1": [
+   "ভ্রমণের খরচের হিসাব"
+  ],
+  "errors": [],
+  "axe": null,
+  "file": "mobile-planner.png"
+ },
+ {
+  "vp": "mobile",
+  "route": "/offline-packs",
+  "ms": 11167,
+  "lang": "bn",
+  "title": "অফলাইন প্যাক | অভিযাত্রী",
+  "overflow": false,
+  "sw": 360,
+  "h1": [
+   "অফলাইন প্যাক"
+  ],
+  "errors": [],
+  "axe": null,
+  "file": "mobile-offline-packs.png"
+ },
+ {
+  "vp": "mobile",
+  "route": "/trips",
+  "ms": 11203,
+  "lang": "bn",
+  "title": "সংরক্ষিত ভ্রমণ | অভিযাত্রী",
+  "overflow": false,
+  "sw": 360,
+  "h1": [
+   "ভ্রমণ সংক্ষেপ"
+  ],
+  "errors": [],
+  "axe": null,
+  "file": "mobile-trips.png"
+ },
+ {
+  "vp": "mobile",
+  "route": "/guest",
+  "ms": 1318,
+  "lang": "bn",
+  "title": "অতিথি হিসেবে শুরু | অভিযাত্রী",
+  "overflow": false,
+  "sw": 360,
+  "h1": [
+   "যাওয়ার আগে জানুন, ফিরে এসে জানান",
+   "অতিথি হিসেবে প্রবেশ"
+  ],
+  "errors": [],
+  "axe": null,
+  "file": "mobile-guest.png"
+ },
+ {
+  "vp": "mobile",
+  "route": "/login",
+  "ms": 1258,
+  "lang": "bn",
+  "title": "সাইন ইন | অভিযাত্রী",
+  "overflow": false,
+  "sw": 360,
+  "h1": [
+   "যাওয়ার আগে জানুন, ফিরে এসে জানান",
+   "সাইন ইন"
+  ],
+  "errors": [],
+  "axe": null,
+  "file": "mobile-login.png"
+ },
+ {
+  "vp": "mobile",
+  "route": "/register",
+  "ms": 1257,
+  "lang": "bn",
+  "title": "অ্যাকাউন্ট খুলুন | অভিযাত্রী",
+  "overflow": false,
+  "sw": 360,
+  "h1": [
+   "যাওয়ার আগে জানুন, ফিরে এসে জানান",
+   "অ্যাকাউন্ট খুলুন"
+  ],
+  "errors": [],
+  "axe": null,
+  "file": "mobile-register.png"
+ },
+ {
+  "vp": "mobile",
+  "route": "/forgot-password",
+  "ms": 1291,
+  "lang": "bn",
+  "title": "পাসওয়ার্ড ভুলে গেছেন | অভিযাত্রী",
+  "overflow": false,
+  "sw": 360,
+  "h1": [
+   "যাওয়ার আগে জানুন, ফিরে এসে জানান",
+   "পাসওয়ার্ড রিসেট"
+  ],
+  "errors": [],
+  "axe": null,
+  "file": "mobile-forgot-password.png"
+ },
+ {
+  "vp": "mobile",
+  "route": "/reviews/write",
+  "ms": 11181,
+  "lang": "bn",
+  "title": "রিভিউ লিখুন | অভিযাত্রী",
+  "overflow": false,
+  "sw": 360,
+  "h1": [
+   "আপনার ভ্রমণ অভিজ্ঞতা লিখুন"
+  ],
+  "errors": [],
+  "axe": null,
+  "file": "mobile-reviews-write.png"
+ },
+ {
+  "vp": "mobile",
+  "route": "/tours",
+  "ms": 11175,
+  "lang": "bn",
+  "title": "ট্যুর | অভিযাত্রী",
+  "overflow": false,
+  "sw": 360,
+  "h1": [],
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "axe": null,
+  "file": "mobile-tours.png"
+ },
+ {
+  "vp": "mobile",
+  "route": "/communities",
+  "ms": 11188,
+  "lang": "bn",
+  "title": "কমিউনিটি | অভিযাত্রী",
+  "overflow": false,
+  "sw": 360,
+  "h1": [
+   "কমিউনিটি"
+  ],
+  "errors": [],
+  "axe": null,
+  "file": "mobile-communities.png"
+ },
+ {
+  "vp": "mobile",
+  "route": "/ledgers",
+  "ms": 11174,
+  "lang": "bn",
+  "title": "খরচ ভাগাভাগি | অভিযাত্রী",
+  "overflow": false,
+  "sw": 360,
+  "h1": [],
+  "errors": [],
+  "axe": null,
+  "file": "mobile-ledgers.png"
+ },
+ {
+  "vp": "mobile",
+  "route": "/verify",
+  "ms": 11172,
+  "lang": "bn",
+  "title": "পরিচয় যাচাই | অভিযাত্রী",
+  "overflow": false,
+  "sw": 360,
+  "h1": [],
+  "errors": [],
+  "axe": null,
+  "file": "mobile-verify.png"
+ },
+ {
+  "vp": "mobile",
+  "route": "/account/reviews",
+  "ms": 11162,
+  "lang": "bn",
+  "title": "আমার রিভিউ | অভিযাত্রী",
+  "overflow": false,
+  "sw": 360,
+  "h1": [
+   "আমার রিভিউ"
+  ],
+  "errors": [],
+  "axe": null,
+  "file": "mobile-account-reviews.png"
+ },
+ {
+  "vp": "mobile",
+  "route": "/privacy",
+  "ms": 11174,
+  "lang": "bn",
+  "title": "গোপনীয়তা নীতি | অভিযাত্রী",
+  "overflow": false,
+  "sw": 360,
+  "h1": [
+   "গোপনীয়তা নীতি"
+  ],
+  "errors": [],
+  "axe": null,
+  "file": "mobile-privacy.png"
+ },
+ {
+  "vp": "mobile",
+  "route": "/no-such-page",
+  "ms": 11169,
+  "lang": "bn",
+  "title": "পাতাটি পাওয়া যায়নি | অভিযাত্রী",
+  "overflow": false,
+  "sw": 360,
+  "h1": [
+   "পাতাটি পাওয়া যায়নি"
+  ],
+  "errors": [],
+  "axe": null,
+  "file": "mobile-no-such-page.png"
+ }
+]

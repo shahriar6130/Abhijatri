@@ -30,7 +30,7 @@ from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from app.errors import ApiError
-from app.ledgers import engine, feed, policy, tour_link
+from app.ledgers import engine, feed, names, policy, tour_link
 from app.ledgers.models import (
     CATEGORIES,
     FORMER_LABEL,
@@ -172,7 +172,7 @@ def open_ledger(session: Session, user_id: uuid.UUID, ledger_id: uuid.UUID, *, l
     ).first()
     if me is None:
         raise ApiError("NOT_FOUND")
-    if ledger.kind == "TOUR" and not tour_link.viewer_allowed(session, user_id):
+    if ledger.kind == "TOUR" and not tour_link.viewer_allowed(session, user_id, ledger.tour_id):
         raise ApiError("NOT_FOUND")  # the tour's Verified Member and adult gates (7.1.3)
     role = policy.role_of(me.role, me.left_at)
     if role == policy.FORMER:
@@ -226,16 +226,8 @@ class State:
 
 def names_for(session: Session, participants: list[LedgerParticipant]) -> dict[uuid.UUID, str]:
     """First names of members as they are now; the stored label for placeholders, companions and anyone
-    whose account is gone ("Former participant", CS-A7)."""
-    user_ids = [p.user_id for p in participants if p.user_id]
-    current = dict(session.execute(select(User.id, User.display_name).where(User.id.in_(user_ids))).tuples().all()) if user_ids else {}
-    out: dict[uuid.UUID, str] = {}
-    for p in participants:
-        if p.user_id and current.get(p.user_id):
-            out[p.id] = (current[p.user_id].strip().split(" ")[0] or p.label)[:60]
-        else:
-            out[p.id] = p.label
-    return out
+    whose account is gone ("Former participant", CS-A7). Never two identical names in one ledger (#184)."""
+    return names.display_names(session, participants)
 
 
 def load_state(session: Session, ledger: Ledger) -> State:
@@ -462,6 +454,9 @@ def create_ledger(session: Session, user: User, body: Any) -> dict[str, Any]:
     session.flush()
     owner = _new_participant(session, ledger, kind="MEMBER", user_id=user.id, role="OWNER", label=(user.display_name or "").strip().split(" ")[0][:60] or "Traveller")
     ledger.owner_participant_id = owner.id
+    repeat = names.first_repeat([label or "" for label in labels], {names.name_key(owner.label)})
+    if repeat is not None:
+        raise names.duplicate_name(f"placeholders[{repeat}].label")  # two "Rafi"s cannot be told apart (#184)
     feed.bump(session, ledger, "ledger.created", actor=owner.id, subject=ledger.id)
     for label in labels:
         row = _new_participant(session, ledger, kind="PLACEHOLDER", label=label)
@@ -495,7 +490,7 @@ def list_ledgers(session: Session, user_id: uuid.UUID, *, state: str | None, aft
     tours = tour_link.public_ids(session, [g.tour_id for g, _ in page if g.tour_id])
     items = []
     for ledger, me in page:
-        if ledger.kind == "TOUR" and not tour_link.viewer_allowed(session, user_id):
+        if ledger.kind == "TOUR" and not tour_link.viewer_allowed(session, user_id, ledger.tour_id):
             continue
         state_now = load_state(session, ledger)
         position = state_now.position(me.id)
@@ -599,6 +594,7 @@ def add_participant(session: Session, actor: Actor, body: Any) -> dict[str, Any]
     policy.require(actor.role, "ledger.participants")
     _writable(actor)
     label = clean_text(body.label, "label", minimum=1, maximum=60)
+    names.require_unique(session, ledger.id, label or "", "label")  # #184
     if body.kind == "PLACEHOLDER":
         if ledger.kind == "TOUR":
             raise ApiError("TOUR_LEDGER_USES_TOUR_MEMBERSHIP")  # tours have no placeholders (7.1.3)
@@ -640,7 +636,9 @@ def patch_participant(session: Session, actor: Actor, participant_id: uuid.UUID,
         if body.label is not None:
             if target.kind == "MEMBER":
                 raise invalid("label")  # members are named by their account
-            target.label = clean_text(body.label, "label", minimum=1, maximum=60) or target.label
+            new_label = clean_text(body.label, "label", minimum=1, maximum=60) or target.label
+            names.require_unique(session, ledger.id, new_label, "label", except_id=target.id)  # #184
+            target.label = new_label
     if body.remove:
         if ledger.kind == "TOUR":
             raise ApiError("TOUR_LEDGER_USES_TOUR_MEMBERSHIP")  # leaving happens in the tour
@@ -695,7 +693,7 @@ class Draft:
             "inputs": {str(k): v for k, v in self.inputs.items()},
             "extra_paisa_to": self.extra_paisa_to,
             "original": self.original,
-            "receipt": bool(self.receipt_object),
+            "receipt": policy.RECEIPTS_ENABLED and bool(self.receipt_object),
         }
 
 
@@ -832,6 +830,8 @@ def build_draft(
         allocation = engine.split(amount, method, entries, positions, rotation)
     except engine.InputError as error:
         raise _input(error) from error
+    if given("receipt_object") and getattr(body, "receipt_object", None) is not None and not policy.RECEIPTS_ENABLED:
+        raise invalid("receipt_object", "NOT_SUPPORTED")  # no upload pipeline yet: nothing to point at (#185)
     receipt = getattr(body, "receipt_object", None) if given("receipt_object") else (existing.receipt_object if existing else None)
     return Draft(
         description=description or "",
@@ -944,7 +944,7 @@ def expense_view(expense: LedgerExpense, payers: dict[uuid.UUID, int], shares: d
         "deleted": expense.deleted_at is not None,
         "deleted_at": _iso(expense.deleted_at),
         "original": {"amount_minor": expense.original_amount_minor, "currency": expense.original_currency, "exponent": expense.original_exponent, "rate": str(expense.fx_rate), "source": expense.fx_source, "at": _iso(expense.fx_at)} if expense.original_currency else None,
-        "has_receipt": bool(expense.receipt_object),
+        "has_receipt": policy.RECEIPTS_ENABLED and bool(expense.receipt_object),  # #185
         "created_at": _iso(expense.created_at),
         "updated_at": _iso(expense.updated_at),
     }

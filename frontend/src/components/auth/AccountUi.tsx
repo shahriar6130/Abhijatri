@@ -16,7 +16,8 @@ export const inputClass =
 /** shadcn Button (default variant, large) for links and native buttons on account pages. */
 export const primaryButtonClass = buttonVariants({ size: 'lg' });
 
-export const linkClass = 'text-primary font-semibold underline underline-offset-4 hover:text-primary/80';
+// The darker green in the light theme: text-primary is 4.48:1 on the muted surface, below 4.5:1 (#177).
+export const linkClass = 'text-forest-container dark:text-primary font-semibold underline underline-offset-4 hover:decoration-2';
 
 /** A field problem as a sentence in the reader's language. */
 export function problemMessage(field: 'email' | 'password' | 'display_name', problem: FieldProblem | string, t: Translate): string {

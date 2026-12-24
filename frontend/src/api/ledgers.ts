@@ -7,6 +7,7 @@
  * Amounts go out as decimal strings, never JSON numbers with a fraction.
  */
 
+import type { ManualPlan } from '../features/ledgers/budget';
 import { call } from './auth';
 
 const BASE = '/api/v1/ledgers';
@@ -99,7 +100,7 @@ const write = <T>(path: string, body: unknown, idempotencyKey?: string, method: 
 export const listLedgers = (state?: string, after?: string | null) =>
   call<{ items: LedgerListItem[]; next: string | null; open_count: number; open_limit: number }>(`${BASE}${q({ state, after })}`, { method: 'GET' });
 export const getLedger = (ledgerId: string) => call<LedgerSummary>(`${BASE}/${id(ledgerId)}`, { method: 'GET' });
-export const createLedger = (body: { client_id: string; title: string; start_date?: string | null; end_date?: string | null; placeholders?: { label: string }[] }, key: string) =>
+export const createLedger = (body: { client_id: string; title: string; start_date?: string | null; end_date?: string | null; placeholders?: { label: string }[]; plan?: ManualPlan | null }, key: string) =>
   write<LedgerSummary>(BASE, body, key);
 export const patchLedger = (ledgerId: string, body: Record<string, unknown>) => write<LedgerSummary>(`${BASE}/${id(ledgerId)}`, body, undefined, 'PATCH');
 export const closeLedger = (ledgerId: string, confirm_unsettled: boolean) => write<LedgerSummary>(`${BASE}/${id(ledgerId)}/close`, { confirm_unsettled });

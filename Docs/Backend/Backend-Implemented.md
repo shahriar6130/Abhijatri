@@ -2141,7 +2141,7 @@ manual Chrome handover are accepted.
 
 ## 9. Three-role Chrome run and report handling (8 November 2026)
 
-Full record, test cases and defect list: [Testing-and-Implementation-Irfan.md](Testing-and-Implementation-Irfan.md).
+Full record, test cases and defect list: [Testing-and-Implementation-Irfan.md](../Testing/Testing-and-Implementation-Irfan.md).
 
 - Queue summaries for `tour_report`, `chat_report` and `tour_safety` tasks (`tour_ops.report_summary`, wired in
   `admin/routes._case_summary`).
@@ -2351,6 +2351,23 @@ deploys from `main` with `backend/Dockerfile`, and the container runs the Alembi
 smoke run over HTTPS checked the API through the Vercel `/api` rewrite and directly on Railway, plus Supabase, the
 database and Redis; everything passed. The checks and results are in `Docs/QA-Phase1-Manual-Test-Cases.md` section 13
 (13.12 for the smoke run).
+
+**Deploy checklist: destination content (22 December 2026, #176).** The container runs the migrations on its own, but
+not the content seed. Production once kept its October advisories for two weeks after the seed gained two December
+safety notices (Sajek closed to tourists, parasailing stopped in Cox's Bazar). After a deploy that changes
+`backend/scripts/destination_seed_content.py`:
+
+1. Run `uv run python scripts/seed_destinations.py --force` against production (for example through `railway run`).
+   It replaces each destination's guide items, advisories and contacts, so re-add any advisory created through
+   `POST /api/v1/admin/advisories` that is not also in the seed.
+2. Run `uv run python scripts/check_live_advisories.py https://<api host>` from `backend/`. It makes only GET requests
+   and fails when an advisory in force is missing on the live API or a destination shows only STALE advisories.
+3. When it reports STALE advisories, re-check each one at its `source_ref` and only then move its `verified_on`
+   forward in the seed (the seed's own rule), then repeat steps 1 and 2.
+
+The workflow `.github/workflows/live-content.yml` runs step 2 (and the planner price check) every day at 09:00 Dhaka
+time and can be started by hand, so a forgotten seed or an overdue re-check shows up as a failed run. It needs the
+`OPS_API_URL` repository secret and skips itself without it.
 
 ## 13. Test register and run log (2 December 2026)
 

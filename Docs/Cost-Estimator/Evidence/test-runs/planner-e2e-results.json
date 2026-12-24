@@ -1,0 +1,56 @@
+{
+  "base": "http://127.0.0.1:4175",
+  "run_at": "2026-12-24T03:20:42.059Z",
+  "passed": 8,
+  "failed": 0,
+  "results": [
+    {
+      "id": "E2E-01",
+      "title": "Boat package is disabled for a 2-day trip, with the reason",
+      "result": "Pass",
+      "saw": "disabled=true, hint shown=true"
+    },
+    {
+      "id": "E2E-02",
+      "title": "Boat package fits 3 days / 2 nights, is priced, and is unchosen when the trip changes",
+      "result": "Pass",
+      "saw": "enabled=true, total=৳65,800, cleared after 4 days=true"
+    },
+    {
+      "id": "E2E-03",
+      "title": "Arrival transfer is optional and explained",
+      "result": "Pass",
+      "saw": "in \"Add if you like\"=true, explanation shown=true, in a required group=false"
+    },
+    {
+      "id": "E2E-04",
+      "title": "Untouched required groups block the estimate",
+      "result": "Pass",
+      "saw": "\"Choose an option\" messages=3"
+    },
+    {
+      "id": "E2E-05",
+      "title": "Estimate shows a total and a budget verdict",
+      "result": "Pass",
+      "saw": "total=৳58,640, budget line=\"Budget ৳5,000 per person: Over budget\""
+    },
+    {
+      "id": "E2E-06",
+      "title": "Reload keeps the inputs (URL state)",
+      "result": "Pass",
+      "saw": "url=/planner?destination=a3933bfe-c594-5826-ac28-f889ab588737&start=2027-01-15&days=3&party=4&tier=standard&meals=3&go=bus-dhaka&stay=hotel-room&around=-&budget=5000&per=person, days=3, budget=5000, hotel kept=true"
+    },
+    {
+      "id": "E2E-07",
+      "title": "API rejects the package for a 2-day trip with PACKAGE_LENGTH",
+      "result": "Pass",
+      "saw": "HTTP 422 {\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"প্রদত্ত তথ্য সঠিক নয়।\",\"request_id\":\"db9ef31a-bce2-4787-af11-d8571f8b4042\",\"field_errors\":[{\"field\":\"choices.accommodation\",\"code\":\"PACKAGE_LENGTH\"}]}}"
+    },
+    {
+      "id": "E2E-08",
+      "title": "No sideways scroll at 360 px with a result",
+      "result": "Pass",
+      "saw": "extra width=0px"
+    }
+  ]
+}

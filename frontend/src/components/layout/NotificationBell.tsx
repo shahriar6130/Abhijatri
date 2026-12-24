@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bell } from 'lucide-react';
 import { getNotifications, markAllRead, markRead, subscribeToNotifications } from '../../api/account';
+import { DecisionDetails } from '../common/DecisionDetails';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSession } from '../../context/SessionContext';
 import type { AppNotification } from '../../types';
@@ -139,10 +140,11 @@ export const NotificationBell: React.FC = () => {
               const content = (
                 <>
                   <span className="flex items-center gap-2">
-                    {!item.read && <span className="w-2 h-2 rounded-full bg-forest-primary dark:bg-neon-lime shrink-0" aria-label={t('অপঠিত', 'unread')} />}
+                    {!item.read && <span role="img" className="w-2 h-2 rounded-full bg-forest-primary dark:bg-neon-lime shrink-0" aria-label={t('অপঠিত', 'unread')} />}
                     <span className="font-bold text-on-surface dark:text-on-dark">{item.title[lang]}</span>
                   </span>
                   <span className="block text-on-surface-variant dark:text-on-dark-muted">{item.body[lang]}</span>
+                  {item.about && <span className="block text-on-surface dark:text-on-dark mt-1"><DecisionDetails about={item.about} said={item.body[lang]} /></span>}
                   <span className="block text-[10px] text-on-surface-variant dark:text-on-dark-muted mt-1">{formatTimestamp(item.created_at, language)}</span>
                 </>
               );

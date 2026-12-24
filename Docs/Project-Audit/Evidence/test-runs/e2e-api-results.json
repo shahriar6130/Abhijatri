@@ -1,0 +1,583 @@
+{
+ "run": "7aa1ae31",
+ "at": "2026-12-22T09:52:02.004290+00:00",
+ "results": [
+  {
+   "id": "TC-DST-01",
+   "req": "FR01",
+   "scenario": "Destination list returns the five seeded destinations",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-DST-02",
+   "req": "FR01",
+   "scenario": "Destination profile has guide items, advisories, contacts, seasonality",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-DST-03",
+   "req": "FR02",
+   "scenario": "Profile carries Bangla and English text",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-DST-04",
+   "req": "FR01",
+   "scenario": "Guide covers attractions, accommodation, food, transport",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-DST-05",
+   "req": "FR15",
+   "scenario": "Every advisory has source, verified date, effective and valid-until dates and a state",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-DST-06",
+   "req": "NFR-PERF",
+   "scenario": "Public profile is cacheable (ETag, 304 on revalidation)",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-DST-07",
+   "req": "FR01",
+   "scenario": "Unknown destination answers 404 with the standard error body",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-LNG-01",
+   "req": "FR02",
+   "scenario": "Error messages follow Accept-Language (Bangla default, English on request)",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-PRF-01",
+   "req": "NFR-PERF",
+   "scenario": "Catalogue API answers well under 2 s locally (20 sequential calls)",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-AUT-01",
+   "req": "FR03",
+   "scenario": "Registration accepted (202)",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-AUT-02",
+   "req": "FR03",
+   "scenario": "Re-registering an existing address answers the same (no account enumeration)",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-AUT-03",
+   "req": "FR03",
+   "scenario": "Login before email verification is refused (EMAIL_NOT_VERIFIED)",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-AUT-04",
+   "req": "FR03",
+   "scenario": "Email verification link from the real email verifies the account",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-AUT-05",
+   "req": "FR03",
+   "scenario": "Wrong password refused with INVALID_CREDENTIALS",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-AUT-06",
+   "req": "FR03",
+   "scenario": "Login after verification creates a session",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-SEC-01",
+   "req": "NFR-SEC",
+   "scenario": "Session cookies are HttpOnly, Secure and SameSite",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-AUT-07",
+   "req": "FR03",
+   "scenario": "Session endpoint returns the signed-in member",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-SEC-02",
+   "req": "NFR-SEC",
+   "scenario": "A state-changing call without the CSRF token is refused",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-AUT-08",
+   "req": "FR03",
+   "scenario": "Password reset request accepted",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-AUT-09",
+   "req": "FR03",
+   "scenario": "Password reset with the emailed token sets a new password",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-REV-01",
+   "req": "FR04",
+   "scenario": "Guest submits a structured review (seven category ratings, travel context) without an account",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-REV-02",
+   "req": "FR04",
+   "scenario": "A new review starts PENDING (moderated before publication)",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-REV-03",
+   "req": "FR13",
+   "scenario": "Identical retry with the same Idempotency-Key returns the same review (no duplicate)",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-REV-04",
+   "req": "FR13",
+   "scenario": "Retry with a new key but the same client draft id still maps to one review",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-REV-05",
+   "req": "FR04",
+   "scenario": "Invalid review (blank title, visit in 1900) refused with field errors",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-REV-06",
+   "req": "FR04",
+   "scenario": "Guest checks status with the receipt",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-REV-07",
+   "req": "NFR-SEC",
+   "scenario": "A wrong receipt secret is refused",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-REV-08",
+   "req": "FR04",
+   "scenario": "Guest withdraws a pending review with the receipt",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-REV-09",
+   "req": "FR04",
+   "scenario": "Signed-in member submits a review",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-REV-10",
+   "req": "FR04",
+   "scenario": "Member edits the review while it is pending",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-REV-11",
+   "req": "FR04",
+   "scenario": "'My reviews' lists the member's review",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-SEC-03",
+   "req": "NFR-SEC",
+   "scenario": "Another member cannot edit someone else's review",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-ADM-01",
+   "req": "FR16",
+   "scenario": "A superadmin is created with the bootstrap/grant command",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-ADM-02",
+   "req": "NFR-SEC",
+   "scenario": "Staff routes need TOTP (MFA_REQUIRED before enrolment)",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-ADM-03",
+   "req": "NFR-SEC",
+   "scenario": "A plain member gets 404 for staff routes",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-MOD-01",
+   "req": "FR05",
+   "scenario": "Pending guest review appears in the moderation queue",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-MOD-02",
+   "req": "FR05",
+   "scenario": "Stale version is refused with 409 (concurrency control)",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-MOD-03",
+   "req": "FR05",
+   "scenario": "Moderator publishes with a recorded reason",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-MOD-04",
+   "req": "FR04",
+   "scenario": "Published review appears in the public feed",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-RAT-01",
+   "req": "FR07",
+   "scenario": "Guest Feedback count updates after publication; Community Rating stays separate",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-RPT-01",
+   "req": "FR06",
+   "scenario": "A member reports a published review",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-RPT-02",
+   "req": "FR06",
+   "scenario": "A duplicate open report is refused (409)",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-RPT-03",
+   "req": "FR06",
+   "scenario": "A guest (no account) can report a published review",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-RPT-04",
+   "req": "FR06",
+   "scenario": "The report reaches the moderator queue",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-MOD-05",
+   "req": "FR05",
+   "scenario": "Moderator hides the reported review",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-RAT-02",
+   "req": "FR07",
+   "scenario": "A hidden review leaves the public feed",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-RPT-05",
+   "req": "FR06",
+   "scenario": "The report is resolved as actioned",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-ADM-04",
+   "req": "FR16",
+   "scenario": "Audit log records claim, publish, hide and report actions with actor",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-MOD-06",
+   "req": "FR05",
+   "scenario": "Moderator rejects a review with a reason",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-APL-00",
+   "req": "ROLE-APPEAL",
+   "scenario": "The rejection is listed as appealable for the author",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-APL-01",
+   "req": "ROLE-APPEAL",
+   "scenario": "Author appeals the rejection",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-ADM-05",
+   "req": "FR16",
+   "scenario": "Staff creates a dated advisory through the API (audited)",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-ADM-06",
+   "req": "FR16",
+   "scenario": "New advisory appears on the public destination profile",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-PLN-01",
+   "req": "FR08",
+   "scenario": "Estimate is itemised in BDT with low/expected/high per line",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-PLN-02",
+   "req": "FR08",
+   "scenario": "Result separates shared and per-person costs and gives a per-person total",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-PLN-03",
+   "req": "FR08",
+   "scenario": "Each line carries a source with a verified date and a confidence",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-PLN-04",
+   "req": "FR09",
+   "scenario": "Several pricing units are applied (per meal, per group, per night/room, per person ...)",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-PLN-05",
+   "req": "FR08",
+   "scenario": "Changing party size changes the estimate",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-PLN-06",
+   "req": "FR08",
+   "scenario": "Invalid planner input refused with field errors",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-BRF-01",
+   "req": "FR11",
+   "scenario": "Member saves a trip brief (estimate, notes, contacts)",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-BRF-02",
+   "req": "FR11",
+   "scenario": "Brief list contains the saved brief",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-BRF-03",
+   "req": "FR11",
+   "scenario": "Brief can be copied",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-BRF-04",
+   "req": "FR11",
+   "scenario": "Brief can be deleted",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-SEC-04",
+   "req": "NFR-PRIV",
+   "scenario": "Another member cannot read the brief",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-BRF-05",
+   "req": "FR11",
+   "scenario": "A guest cannot save a server-side trip brief (role table: Member only)",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-PCK-01",
+   "req": "FR10",
+   "scenario": "Pack manifest gives version, sha256 and expiry; pack download matches the hash",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-PCK-02",
+   "req": "FR10",
+   "scenario": "Pack holds guidance, contacts, coordinates and advisories, and no personal data",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-PCK-03",
+   "req": "FR10",
+   "scenario": "Pack carries cost data for the destination (proposal: 'and costs')",
+   "status": "Fail",
+   "detail": "['advisories', 'advisories_verified_on', 'advisory_states', 'contacts', 'content_version', 'destination', 'destination_id', 'expires_at', 'generated_at', 'generated_on', 'guide_items', 'languages', 'max_age_seconds', 'pack_version', 'reviews', 'schema_version', 'stale_after_days']"
+  },
+  {
+   "id": "TC-PCK-04",
+   "req": "FR14",
+   "scenario": "Freshness endpoint reports current pack version",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-NTF-01",
+   "req": "ROLE-NOTIFY",
+   "scenario": "Member notification list loads",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-NTF-02",
+   "req": "ROLE-REPORTS",
+   "scenario": "Member sees a list of their own reports",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-SEC-05",
+   "req": "NFR-SEC",
+   "scenario": "Guests get no notification list (401)",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-TRM-01",
+   "req": "XFR-03",
+   "scenario": "Verified Member creates a tour draft with capacity, deadline and policy",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-TRM-02",
+   "req": "XFR-03",
+   "scenario": "Organiser publishes the tour",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-TRM-03",
+   "req": "XFR-03",
+   "scenario": "Another Verified Member sends a join request",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-TRM-04",
+   "req": "XFR-03",
+   "scenario": "A guest cannot open tour details (Verified Members only)",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-COM-01",
+   "req": "XFR-02",
+   "scenario": "Verified Member creates a private community",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-LED-01",
+   "req": "ADD-SPLIT",
+   "scenario": "Member creates a cost-splitter ledger",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-DEL-01",
+   "req": "ROLE-DELETE",
+   "scenario": "Member can see the account deletion status",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-OPS-01",
+   "req": "ADD-OPS",
+   "scenario": "Ops dashboard API refuses calls without the secret key",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-SEC-07",
+   "req": "NFR-SEC",
+   "scenario": "CORS refuses an unknown origin",
+   "status": "Pass",
+   "detail": ""
+  },
+  {
+   "id": "TC-SEC-06",
+   "req": "NFR-SEC",
+   "scenario": "Guest submissions from one network are rate limited (429 within 8 rapid posts)",
+   "status": "Pass",
+   "detail": ""
+  }
+ ],
+ "ctx": {
+  "perf_avg": 0.016
+ }
+}

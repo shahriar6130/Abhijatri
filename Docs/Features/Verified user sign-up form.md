@@ -111,6 +111,8 @@ first word of the display name.
 | Mobile number | Bangladeshi mobile in the form `+8801XXXXXXXXX` (operator prefixes 013 to 019). Normalised to E.164.                                                 |
 | One-time code | 6 digits by SMS, valid 5 minutes, 3 wrong attempts per code, at most 3 codes per number per hour and 5 per account per day. Resend after 60 seconds. |
 
+- Until the application is sent, the person can change a verified number (`DELETE /verifications/{case_id}/phone`, or
+  by verifying another one). The old number is released, so its next owner can use it (#200).
 - A phone number can belong to only **one** Verified Member. The server keeps a keyed hash of the number to enforce
   this, and the number itself encrypted.
 - A number already used by another Verified Member shows: "This number is already linked to a verified account. Contact
@@ -167,14 +169,15 @@ The selfie is deleted with the document images (section 9). It is never used as 
 
 | Field                                   | Rules                                                                                                                 |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Emergency contact name and relationship | Optional now, required before a person's first tour starts                                                            |
+| Emergency contact name and relationship | Required in a first application (Shahriar, 22 Dec 2026, #203); a renewal or student update may skip it                 |
 | Emergency contact phone                 | Bangladeshi or international number; cannot be the person's own number                                                |
 | Review screen                           | All entered data, thumbnails of images, with an Edit link per step                                                    |
 | Declaration                             | "The information is true and the document is mine. I understand that false information leads to rejection and a ban." |
 | Submit                                  | Turnstile check; creates the application in state **Submitted**                                                       |
 
 The emergency contact is stored encrypted on the profile and copied into a tour's Safety module when the person joins
-(spec 13.4). It is optional here because it serves tours, not identity.
+(spec 13.4). It serves tours, not identity, so it is not part of the moderator's checklist, and an application sent
+before this rule (23 Dec 2026) can still be answered and approved without one.
 
 After submitting, the person sees: "Thanks. A moderator usually reviews applications within 48 hours. We'll email you
 and tell you in the app." They can keep using Abhijatri as a Member meanwhile.
