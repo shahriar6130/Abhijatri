@@ -1,0 +1,7 @@
+profile,route,first_main_ms,settled_ms,"API calls (path, start ms, duration ms, response)"
+desktop,ledgers,1152,1152,"[[""auth/session"", 18, 603, 200], [""health"", 18, 604, 200], [""health/ready"", 624, 364, 200], [""notifications"", 624, 436, 200], [""ledgers"", 624, 444, 200]]"
+desktop,ledgers/new,609,977,"[[""health"", 32, 391, 200], [""auth/session"", 32, 506, 200], [""health/ready"", 424, 382, 200], [""notifications"", 542, 429, 200]]"
+mobile,ledgers,1648,1648,"[[""health"", 21, 335, 200], [""health/ready"", 357, 351, 200], [""auth/session"", 22, 834, 200], [""notifications"", 858, 427, 200], [""ledgers"", 859, 720, 200]]"
+mobile,ledgers/new,757,1108,"[[""health"", 36, 373, 200], [""auth/session"", 36, 635, 200], [""health/ready"", 409, 356, 200], [""notifications"", 675, 427, 200]]"
+nav,ledgers,14,582,"[[""ledgers"", 168, 400, 200]]"
+slow,ledgers,7241,7241,"[[""health"", 4820, 584, 200], [""auth/session"", 4823, 727, 200], [""health/ready"", 5405, 445, 200], [""guest-visits"", 5560, 593, 204]]"
