@@ -10,14 +10,14 @@ Only one labelled test message was posted on the live tour. Nothing was reported
 
 | ID     | Finding                                                                                                        | Priority |
 | ------ | -------------------------------------------------------------------------------------------------------------- | -------- |
-| DUX-01 | A member's email address is shown as their name; "first name" turns "Md. Abdullah …" into "Md."                | P1       |
-| DUX-02 | Discussion layout: full-width blocks, system notices look like messages, no day separators, flat hierarchy     | P2       |
-| DUX-03 | Loading: blank "Discussion is read only" state, serial request chain, full history re-downloaded every 5 s     | P2       |
-| DUX-04 | Reply, edit, delete, pin, report, mute, polls and photos exist in the API but the Discussion has none of them  | P2       |
-| DUX-05 | The planned optional WhatsApp / Telegram / Messenger group link (VUI 14.4, TM-D7) is not built                 | P2       |
-| DUX-06 | Typography: one weight and one colour for name, text and time; Bangla has only 400/700                         | P3       |
-| DUX-07 | Budget tab: "Settle up" is the main button when "You are all square"                                           | P3       |
-| DUX-08 | Content: advisory that ends before the trip shown without context; itinerary example names a Sajek place        | P3       |
+| DUX-01 (#312) | A member's email address is shown as their name; "first name" turns "Md. Abdullah …" into "Md."                | P1       |
+| DUX-02 (#313) | Discussion layout: full-width blocks, system notices look like messages, no day separators, flat hierarchy     | P2       |
+| DUX-03 (#314) | Loading: blank "Discussion is read only" state, serial request chain, full history re-downloaded every 5 s     | P2       |
+| DUX-04 (#315) | Reply, edit, delete, pin, report, mute, polls and photos exist in the API but the Discussion has none of them  | P2       |
+| DUX-05 (#316) | The planned optional WhatsApp / Telegram / Messenger group link (VUI 14.4, TM-D7) is not built                 | P2       |
+| DUX-06 (#317) | Typography: one weight and one colour for name, text and time; Bangla has only 400/700                         | P3       |
+| DUX-07 (#318) | Budget tab: "Settle up" is the main button when "You are all square"                                           | P3       |
+| DUX-08 (#319) | Content: advisory that ends before the trip shown without context; itinerary example names a Sajek place        | P3       |
 
 ## Measurements
 
