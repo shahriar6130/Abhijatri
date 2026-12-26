@@ -115,6 +115,29 @@ describe('queue (15.3, 15.4)', () => {
   });
 });
 
+describe('names in kept rows (#312)', () => {
+  const spent = {
+    id: 'e1', deleted: false, author_participant_id: 'rafi', author_name: 'Md.',
+    payers: [{ participant_id: 'rafi', name: 'Md.', amount_paisa: 200 }, { participant_id: 'gone', name: 'Karim', amount_paisa: 0 }],
+    split: { method: 'EQUAL', shares: [{ participant_id: 'rafi', name: 'Md.', share_paisa: 100 }, { participant_id: 'nila', name: 'a@b.c', share_paisa: 100 }] },
+  };
+  const paid = { id: 's1', from: 'nila', to: 'rafi', from_name: 'a@b.c', to_name: 'Md.', amount_paisa: 100, state: 'PENDING' };
+
+  it('a new summary renames rows that did not change, and leaves amounts, seq and unknown people alone', async () => {
+    await keepLedger('rafi', summary(), { expenses: [spent as never], settlements: [paid as never] });
+    const renamed = { ...summary(), participants: [person('rafi', 0, { label: 'Abdullah' }), person('nila', 1, { label: 'Member' })] } as unknown as LedgerSummary;
+    await keepLedger('rafi', renamed);
+    const copy = (await readLedger('rafi', 'L1'))!;
+    expect(copy.seq).toBe(3);
+    expect(copy.expenses.e1).toEqual({
+      ...spent, author_name: 'Abdullah',
+      payers: [{ participant_id: 'rafi', name: 'Abdullah', amount_paisa: 200 }, { participant_id: 'gone', name: 'Karim', amount_paisa: 0 }],
+      split: { method: 'EQUAL', shares: [{ participant_id: 'rafi', name: 'Abdullah', share_paisa: 100 }, { participant_id: 'nila', name: 'Member', share_paisa: 100 }] },
+    });
+    expect(copy.settlements.s1).toEqual({ ...paid, from_name: 'Member', to_name: 'Abdullah' });
+  });
+});
+
 describe('provisional view (15.3 display)', () => {
   it('counts queued expenses with the shared engine and labels them provisional', async () => {
     await keepLedger('rafi', summary(), { expenses: [], settlements: [] });

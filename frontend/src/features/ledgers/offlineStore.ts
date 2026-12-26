@@ -46,6 +46,28 @@ export async function readLedgers(userId: string): Promise<StoredLedger[]> {
   return result.ok ? result.value : [];
 }
 
+type Row = Record<string, unknown>;
+type NamedPart = { participant_id: string; name: string | null };
+
+/**
+ * Kept rows with everyone's name as the server shows it now (#312). The change feed only sends rows that changed,
+ * and a new name changes no row, so old rows would keep the old name. Someone not in the summary keeps theirs.
+ */
+function withCurrentNames(rows: Record<string, Row>, summary: LedgerSummary): Record<string, Row> {
+  const names = new Map(summary.participants.map((p) => [p.id, p.label]));
+  const name = (id: unknown, old: unknown) => names.get(String(id)) ?? old;
+  const people = (parts: unknown) => (Array.isArray(parts) ? (parts as NamedPart[]).map((p) => ({ ...p, name: name(p.participant_id, p.name) })) : parts);
+  return Object.fromEntries(Object.entries(rows).map(([id, row]) => {
+    const next: Row = { ...row };
+    if ('payers' in row) next.payers = people(row.payers);
+    if (row.split) next.split = { ...(row.split as Row), shares: people((row.split as Row).shares) };
+    if ('author_name' in row) next.author_name = name(row.author_participant_id, row.author_name);
+    if ('from_name' in row) next.from_name = name(row.from, row.from_name);
+    if ('to_name' in row) next.to_name = name(row.to, row.to_name);
+    return [id, next];
+  }));
+}
+
 /** Keep the server's latest answer for one ledger. Lists replace the copy's rows when given. */
 export async function keepLedger(
   userId: string,
@@ -60,8 +82,8 @@ export async function keepLedger(
     // The copy's seq moves only with its rows; a summary alone must not make the change feed skip rows.
     seq: rows.seq ?? (rows.expenses ? summary.ledger.seq : (before?.seq ?? 0)),
     summary: summary as unknown as Record<string, unknown>,
-    expenses: rows.expenses ? Object.fromEntries(rows.expenses.map((e) => [e.id, e as unknown as Record<string, unknown>])) : (before?.expenses ?? {}),
-    settlements: rows.settlements ? Object.fromEntries(rows.settlements.map((s) => [s.id, s as unknown as Record<string, unknown>])) : (before?.settlements ?? {}),
+    expenses: withCurrentNames(rows.expenses ? Object.fromEntries(rows.expenses.map((e) => [e.id, e as unknown as Row])) : (before?.expenses ?? {}), summary),
+    settlements: withCurrentNames(rows.settlements ? Object.fromEntries(rows.settlements.map((s) => [s.id, s as unknown as Row])) : (before?.settlements ?? {}), summary),
     comparison: rows.comparison !== undefined ? (rows.comparison as unknown as Record<string, unknown> | null) : (before?.comparison ?? null),
     synced_at: now(),
   };
